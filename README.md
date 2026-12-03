@@ -41,6 +41,8 @@ Mọi chỗ trên trang nhắc tới bản đồ in (thư viện, chú thích tr
 - **Sửa dữ liệu hoặc thang màu (.qml)**: `python3 tools/rebuild.py --maps <...> --proj <bộ mẫu QGIS> --stats <thư mục thống kê>`; thêm `--sens` nếu muốn chạy lại phân tích độ nhạy. Bước này cần GDAL cho Python.
 - **Chỉ sửa giao diện** (`src/`): `python3 tools/rebuild.py`.
 
+Sau khi chạy, commit và đẩy lên nhánh `main`: workflow `.github/workflows/pages.yml` tự xuất bản lại trang (Settings → Pages → Source để là "GitHub Actions").
+
 Các bước cần Python 3 với Pillow; bước dữ liệu cần thêm NumPy và GDAL.
 
 ## Dữ liệu
