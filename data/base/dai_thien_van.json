@@ -3,6 +3,7 @@
 "name": "dai_thien_van",
 "features": [
 { "type": "Feature", "properties": { "ten": "ĐTV Hòa Lạc", "kinh": "0,5 m" }, "geometry": { "type": "Point", "coordinates": [ 105.53, 21.01 ] } },
-{ "type": "Feature", "properties": { "ten": "ĐTV Nha Trang", "kinh": "0,5 m" }, "geometry": { "type": "Point", "coordinates": [ 109.2, 12.27 ] } }
+{ "type": "Feature", "properties": { "ten": "ĐTV Nha Trang", "kinh": "0,5 m" }, "geometry": { "type": "Point", "coordinates": [ 109.2, 12.27 ] } },
+{ "type": "Feature", "properties": { "ten": "ĐTV Quy Nhơn", "kinh": null }, "geometry": { "type": "Point", "coordinates": [ 109.215, 13.727 ] } }
 ]
 }
