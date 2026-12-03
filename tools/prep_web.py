@@ -158,16 +158,17 @@ for name, lyr, simp, where in BASE:
     if name in ('lang_gieng', 'lanh_tho', 'tinh', 'ho'):
         # rút gọn đỉnh có thể sinh GeometryCollection; chỉ giữ phần đa giác, gộp thành MultiPolygon
         gj = json.load(open(dst))
+        # GeometryCollection có thể lồng nhau (đã gặp ở Hải Phòng, Hưng Yên, Ninh Bình): tách đệ quy
+        def flat(g):
+            if g['type'] == 'GeometryCollection':
+                return [p for m in g['geometries'] for p in flat(m)]
+            return [g['coordinates']] if g['type'] == 'Polygon' else list(g['coordinates']) if g['type'] == 'MultiPolygon' else []
         for f in gj['features']:
             g = f['geometry']
             if g and g['type'] == 'GeometryCollection':
-                polys = []
-                for m in g['geometries']:
-                    if m['type'] == 'Polygon':
-                        polys.append(m['coordinates'])
-                    elif m['type'] == 'MultiPolygon':
-                        polys.extend(m['coordinates'])
-                f['geometry'] = {'type': 'MultiPolygon', 'coordinates': polys}
+                f['geometry'] = {'type': 'MultiPolygon', 'coordinates': flat(g)}
+            if f['geometry'] and f['geometry']['type'] == 'MultiPolygon' and not f['geometry']['coordinates']:
+                raise SystemExit(f"{name}: mất toàn bộ đa giác của {f['properties']}")
         json.dump(gj, open(dst, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(name, os.path.getsize(dst) // 1024, 'KB')
 

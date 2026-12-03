@@ -207,7 +207,7 @@ function addLabels() {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'cand'; el.dataset.slug = SLUG[c.ten];
     el.setAttribute('aria-label', `Điểm ứng viên ${c.ten}, ${c.tinh}`);
     el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#e8a33d" stroke="#5a3a00" stroke-width="1.2"/></svg><span class="pt-lbl">${c.ten}</span>`;
-    el.addEventListener('click', e => { e.stopPropagation(); location.hash = SLUG[c.ten]; });
+    el.addEventListener('click', e => { e.stopPropagation(); pickCand(SLUG[c.ten]); });
     c.marker = mk(el, [c.lon, c.lat]); c.el = el;
   }
 }
@@ -413,7 +413,7 @@ function buildCands() {
   for (const c of S.cand) {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = SLUG[c.ten]; b.setAttribute('aria-pressed', 'false');
     b.innerHTML = `<span class="rk">${c.rank}</span><span><b>${c.ten}</b><span>${c.tinh}</span></span><span class="si">${fmt(c.SI, 3)}</span>`;
-    b.addEventListener('click', () => (location.hash = SLUG[c.ten]));
+    b.addEventListener('click', () => pickCand(SLUG[c.ten]));
     box.append(b);
     const o = document.createElement('option'); o.value = SLUG[c.ten]; o.textContent = `${c.rank}. ${c.ten} (${c.tinh}), SI ${fmt(c.SI, 3)}`; sel.append(o);
   }
@@ -453,12 +453,23 @@ async function selectCand(slug) {
   };
   if (S.ready) go(); else document.addEventListener('mapready', go, { once: true });
   renderDetail(c);
+  $('#unsel').addEventListener('click', unselect);
   loadForecast(c);
 }
+// bỏ chọn: nút Bỏ chọn, phím Esc, hoặc bấm lại đúng điểm đang chọn
+function unselect() {
+  if (!S.sel) return;
+  clearSel();
+  $('#cselect').value = '';
+  if (S.map) S.map.fitBounds([[101.6, 6.2], [117.6, 23.6]], { padding: 20, duration: REDUCED ? 0 : 1000 });
+  if (location.hash !== '#diem-ung-vien') location.hash = 'diem-ung-vien';
+}
+const pickCand = slug => (S.sel && SLUG[S.sel.ten] === slug ? unselect() : (location.hash = slug));
 function clearSel() {
   S.sel = null;
   $$('#cands button').forEach(b => b.setAttribute('aria-pressed', 'false'));
   $('#detail').hidden = true;
+  S.cand && S.cand.forEach(x => x.el && x.el.classList.remove('on'));
   if (S.ready) {
     for (const f of S.base.tinh.features) S.map.setFeatureState({ source: 'tinh', id: f.properties.ten_tinh }, { dim: false });
     S.map.setFilter('tinh-sel', ['==', ['get', 'ten_tinh'], '']);
@@ -476,7 +487,7 @@ function renderDetail(c) {
   const cls = siClass(c.SI); const cao = (P.cls ? P.cls[3] + P.cls[4] : NaN);
   const d = $('#detail'); d.hidden = false;
   d.innerHTML = `<div class="slide-in" style="display:grid;gap:0.9rem">
-    <div class="dhead"><span class="eyebrow">Hạng ${c.rank} / 6 · ${c.tinh}</span><h2>${c.ten}</h2>
+    <div class="dhead"><button type="button" class="xbtn" id="unsel" title="Bỏ chọn (phím Esc)"><span aria-hidden="true">×</span> Bỏ chọn</button><span class="eyebrow">Hạng ${c.rank} / 6 · ${c.tinh}</span><h2>${c.ten}</h2>
       <span class="meta num">${fmt(c.lat, 3)}°B, ${fmt(c.lon, 3)}°Đ · độ cao ô 1 km ${fmt(Math.round(c.DoCao / 10) * 10, 0)} m</span></div>
     <div><div class="row" style="justify-content:space-between;margin-bottom:0.3rem"><h3>Tiêu chí</h3><span class="kind">Khí hậu · mùa khô 2015–2025</span></div>
       <table class="ctab"><thead><tr><th>Tiêu chí, ngưỡng</th><th>Tại điểm</th><th>Trung vị tỉnh</th><th></th><th>Điểm</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -860,6 +871,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('hashchange', route);
   loadFigs().catch(err => console.error(err));
   revealOnScroll();
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel && !$('#v-app').hidden) unselect(); });
   $('#tourbtn').addEventListener('click', runTour);
   try {
     await loadAll();
