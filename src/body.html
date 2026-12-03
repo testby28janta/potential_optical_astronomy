@@ -153,20 +153,26 @@
       <section class="pane" id="pane-dn" role="tabpanel" aria-labelledby="tab-dn" hidden>
         <p class="livemeta" id="livemeta">Đang tải dự báo…</p>
         <div class="cloudbox" id="cloudbox" hidden>
-          <div class="row" style="justify-content:space-between"><b>Mây dự báo theo giờ</b><label class="sw"><input type="checkbox" id="cshow" checked> Hiện trên bản đồ</label></div>
+          <div class="row" style="justify-content:space-between"><b id="wxtitle">Mây dự báo theo giờ</b><label class="sw"><input type="checkbox" id="cshow" checked> Hiện trên bản đồ</label></div>
+          <div class="wxlayers" id="wxlayers" role="group" aria-label="Lớp thời tiết">
+            <button type="button" class="chip" data-wx="cc" aria-pressed="true">Mây</button>
+            <button type="button" class="chip" data-wx="pr" aria-pressed="false">Mưa</button>
+            <button type="button" class="chip" data-wx="t2" aria-pressed="false">Nhiệt độ</button>
+            <button type="button" class="chip" data-wx="wind" aria-pressed="true">Gió (hạt chuyển động)</button>
+          </div>
           <div class="cloudctl">
-            <button type="button" class="btn play" id="cplay" aria-label="Chạy mây dự báo theo giờ">▶</button>
+            <button type="button" class="btn play" id="cplay" aria-label="Chạy dự báo theo giờ">▶</button>
             <input type="range" id="ctime" min="0" max="0" step="1" value="0" aria-label="Giờ dự báo">
           </div>
           <div class="ctimev"><output id="ctimev" class="num"></output><span class="hint">vạch tối trên thanh trượt: giờ tối thiên văn</span></div>
-          <div class="ckey"><span>Quang</span><i></i><span>Kín mây</span></div>
+          <div class="ckey" id="ckey"></div>
         </div>
         <div>
           <h3 style="margin-bottom:0.2rem">Đêm nay ở 6 điểm ứng viên</h3>
           <p class="hint" style="margin-bottom:0.5rem">Xếp từ hợp quan sát nhất; ngôi sao trên bản đồ đổi màu theo đánh giá. Bấm một điểm để xem chi tiết từng giờ.</p>
           <ol class="tn-list" id="tonight"></ol>
         </div>
-        <p class="src">Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): lớp mây là mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 3 giờ và xuất bản lại trang.</p>
+        <p class="src">Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): mây, mưa, nhiệt độ 2 m và gió 10 m theo mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 6 giờ, theo nhịp cập nhật của các mô hình, và xuất bản lại trang.</p>
       </section>
     </aside>
   </div>

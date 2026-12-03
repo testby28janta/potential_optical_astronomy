@@ -22,8 +22,8 @@ Không cần bước build hay máy chủ. Thư viện tải từ CDN (MapLibre 
 
 ## Phần động
 
-- **Đêm nay** (`#dem-nay`): lớp mây dự báo theo giờ chạy trên bản đồ (nút ▶, thanh trượt có vạch giờ tối thiên văn) và xếp hạng 6 điểm ứng viên cho đêm nay; ngôi sao trên bản đồ đổi màu theo đánh giá.
-- Dữ liệu do workflow `.github/workflows/pages.yml` lấy từ Open-Meteo **mỗi 3 giờ** (`tools/live/fetch_live.py`), ghi vào `data/live/` của bản xuất bản và lưu bản chụp ở nhánh `du-lieu-truc-tiep`. Nếu lần lấy nào lỗi, trang dùng bản chụp gần nhất.
+- **Đêm nay** (`#dem-nay`): hoạt ảnh thời tiết theo giờ trên bản đồ: mây, mưa, nhiệt độ và gió dạng hạt chuyển động (nút ▶, thanh trượt có vạch giờ tối thiên văn) và xếp hạng 6 điểm ứng viên cho đêm nay; ngôi sao trên bản đồ đổi màu theo đánh giá.
+- Dữ liệu do workflow `.github/workflows/pages.yml` lấy từ Open-Meteo **mỗi 6 giờ** (nhịp cập nhật của mô hình; lưới 0,5° có 1 155 điểm, giữ dưới giới hạn miễn phí 10 000 lượt/ngày) (`tools/live/fetch_live.py`), ghi vào `data/live/` của bản xuất bản và lưu bản chụp ở nhánh `du-lieu-truc-tiep`. Nếu lần lấy nào lỗi, trang dùng bản chụp gần nhất.
 - Khung dự báo của từng điểm vẫn gọi Open-Meteo trực tiếp từ trình duyệt; khi không gọi được thì dùng bản chụp.
 - Hiệu ứng: bay qua 6 điểm ứng viên (tab Điểm ứng viên), các chương trong phần Câu chuyện hiện dần khi cuộn. Mọi chuyển động tắt khi hệ điều hành bật "giảm chuyển động".
 - GitHub tạm dừng lịch chạy định kỳ nếu repo không có hoạt động trong 60 ngày; khi đó vào tab Actions bấm bật lại hoặc chạy tay (Run workflow).

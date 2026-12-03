@@ -1,5 +1,6 @@
 # Xuất bản website lên GitHub Pages.
-# Chạy khi đẩy lên main và tự chạy mỗi 3 giờ để làm mới dự báo mây và xếp hạng đêm nay.
+# Chạy khi đẩy lên main và tự chạy mỗi 6 giờ (nhịp cập nhật của các mô hình dự báo) để làm mới
+# hoạt ảnh thời tiết và xếp hạng đêm nay.
 # Cần đặt Settings → Pages → Source = "GitHub Actions".
 name: Xuất bản GitHub Pages
 
@@ -7,7 +8,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 */3 * * *'   # 3 giờ một lần (giờ UTC)
+    - cron: '17 */6 * * *'   # 6 giờ một lần (giờ UTC)
   workflow_dispatch:
 
 permissions:

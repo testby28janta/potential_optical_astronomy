@@ -331,7 +331,10 @@ footer.foot { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; f
 .ctimev output { font-weight: 600; font-size: 0.95rem; }
 .ctimev .hint { font-size: 0.78rem; }
 .ckey { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
-.ckey i { flex: 1; height: 10px; border-radius: 5px; border: 1px solid var(--line); background: linear-gradient(90deg, rgb(246 249 254 / 0) 0%, rgb(232 236 244 / 0.6) 35%, rgb(170 173 178) 100%); }
+.ckey i { flex: 1; height: 10px; border-radius: 5px; border: 1px solid var(--line); }
+.wxlayers { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.wxlayers .chip[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.windcv { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .tn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
 .tn-list button { width: 100%; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto auto; grid-template-areas: "rk nm v cc" "rk hrs hrs hrs"; gap: 0.3rem 0.6rem; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 0.55rem 0.7rem; cursor: pointer; color: var(--ink); }
 .tn-list button:hover { border-color: var(--accent); }
@@ -521,20 +524,26 @@ footer.foot { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; f
       <section class="pane" id="pane-dn" role="tabpanel" aria-labelledby="tab-dn" hidden>
         <p class="livemeta" id="livemeta">Đang tải dự báo…</p>
         <div class="cloudbox" id="cloudbox" hidden>
-          <div class="row" style="justify-content:space-between"><b>Mây dự báo theo giờ</b><label class="sw"><input type="checkbox" id="cshow" checked> Hiện trên bản đồ</label></div>
+          <div class="row" style="justify-content:space-between"><b id="wxtitle">Mây dự báo theo giờ</b><label class="sw"><input type="checkbox" id="cshow" checked> Hiện trên bản đồ</label></div>
+          <div class="wxlayers" id="wxlayers" role="group" aria-label="Lớp thời tiết">
+            <button type="button" class="chip" data-wx="cc" aria-pressed="true">Mây</button>
+            <button type="button" class="chip" data-wx="pr" aria-pressed="false">Mưa</button>
+            <button type="button" class="chip" data-wx="t2" aria-pressed="false">Nhiệt độ</button>
+            <button type="button" class="chip" data-wx="wind" aria-pressed="true">Gió (hạt chuyển động)</button>
+          </div>
           <div class="cloudctl">
-            <button type="button" class="btn play" id="cplay" aria-label="Chạy mây dự báo theo giờ">▶</button>
+            <button type="button" class="btn play" id="cplay" aria-label="Chạy dự báo theo giờ">▶</button>
             <input type="range" id="ctime" min="0" max="0" step="1" value="0" aria-label="Giờ dự báo">
           </div>
           <div class="ctimev"><output id="ctimev" class="num"></output><span class="hint">vạch tối trên thanh trượt: giờ tối thiên văn</span></div>
-          <div class="ckey"><span>Quang</span><i></i><span>Kín mây</span></div>
+          <div class="ckey" id="ckey"></div>
         </div>
         <div>
           <h3 style="margin-bottom:0.2rem">Đêm nay ở 6 điểm ứng viên</h3>
           <p class="hint" style="margin-bottom:0.5rem">Xếp từ hợp quan sát nhất; ngôi sao trên bản đồ đổi màu theo đánh giá. Bấm một điểm để xem chi tiết từng giờ.</p>
           <ol class="tn-list" id="tonight"></ol>
         </div>
-        <p class="src">Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): lớp mây là mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 3 giờ và xuất bản lại trang.</p>
+        <p class="src">Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): mây, mưa, nhiệt độ 2 m và gió 10 m theo mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 6 giờ, theo nhịp cập nhật của các mô hình, và xuất bản lại trang.</p>
       </section>
     </aside>
   </div>
@@ -968,7 +977,7 @@ function buildLayerList() {
   $$('[data-layer]').forEach(b => b.addEventListener('click', () => setLayer(b.dataset.layer)));
   $('#opac').addEventListener('input', e => {
     S.opacity = e.target.value / 100; $('#opacv').textContent = e.target.value + ' %';
-    if (S.map && S.map.getLayer('grid')) S.map.setPaintProperty('grid', 'raster-opacity', S.opacity);
+    if (S.map && S.map.getLayer('grid')) S.map.setPaintProperty('grid', 'raster-opacity', (S.map.getContainer().classList.contains('map-tonight') && CL.on ? 0.35 : 1) * S.opacity);
   });
 }
 
@@ -1276,12 +1285,13 @@ function drawCloudChart(el, E) {
     <div style="display:flex;gap:0.9rem;font-size:0.75rem;color:var(--muted)">${leg}</div>`;
 }
 
-/* ---------- dữ liệu cập nhật định kỳ: data/live (GitHub Actions lấy mỗi 3 giờ) ---------- */
+/* ---------- dữ liệu cập nhật định kỳ: data/live (GitHub Actions lấy mỗi 6 giờ) ---------- */
 let liveP = null;
 function loadLive() {
   if (liveP) return liveP;
-  liveP = Promise.allSettled([getJSON('data/live/may.json'), getJSON('data/live/dem_nay.json')]).then(([a, b]) => {
-    S.cloud = a.status === 'fulfilled' ? a.value : null;
+  const wx = getJSON('data/live/thoi_tiet.json').catch(() => getJSON('data/live/may.json')); // may.json: bản chụp cũ chỉ có mây
+  liveP = Promise.allSettled([wx, getJSON('data/live/dem_nay.json')]).then(([a, b]) => {
+    S.cloud = a.status === 'fulfilled' ? prepWx(a.value) : null;
     S.live = b.status === 'fulfilled' ? b.value : null;
     return S;
   });
@@ -1301,10 +1311,10 @@ function tonightRows() {
 function renderTonight() {
   const meta = $('#livemeta'), box = $('#tonight');
   if (!S.live && !S.cloud) {
-    meta.innerHTML = 'Chưa có bản chụp dự báo. Phần này do GitHub Actions cập nhật mỗi 3 giờ trên bản chạy ở GitHub Pages; khung dự báo của từng điểm ứng viên vẫn tự lấy dữ liệu trực tiếp.';
+    meta.innerHTML = 'Chưa có bản chụp dự báo. Phần này do GitHub Actions cập nhật mỗi 6 giờ trên bản chạy ở GitHub Pages; khung dự báo của từng điểm ứng viên vẫn tự lấy dữ liệu trực tiếp.';
     box.innerHTML = ''; return;
   }
-  const t = Date.parse((S.live || S.cloud).cap_nhat), old = Date.now() - t > 6 * 36e5;
+  const t = Date.parse((S.live || S.cloud).cap_nhat), old = Date.now() - t > 9 * 36e5;
   meta.innerHTML = `<span class="dot${old ? ' old' : ''}"></span>Cập nhật ${hhmm(new Date(t))} ngày ${dmy(new Date(t))} (giờ Việt Nam), ${ago(t)}${old ? '. Bản chụp đã cũ, nên xem thêm dự báo trực tiếp ở từng điểm.' : '.'}`;
   const rows = tonightRows();
   box.innerHTML = rows.map(({ c, E }, i) => {
@@ -1318,12 +1328,35 @@ function renderTonight() {
   for (const { c, E } of rows) if (c.el) { c.el.classList.remove('v-good', 'v-mid', 'v-bad'); if (E.verdict != null) c.el.classList.add('v-' + VC3[E.verdict]); }
 }
 
-/* lớp mây dự báo: lưới 0,5° nội suy song tuyến theo không gian và tuyến tính theo thời gian, vẽ lên canvas
-   có hàng cách đều theo Mercator nên khớp đúng vị trí ở mọi mức thu phóng */
-const CL = { t: 0, playing: false, raf: 0, last: 0, on: true };
+/* ---------- hoạt ảnh thời tiết: mây, mưa, nhiệt độ (lớp màu) và gió (hạt chuyển động) ----------
+   Lưới 0,5° nội suy song tuyến theo không gian, tuyến tính theo thời gian; canvas có hàng cách đều theo
+   Mercator nên khớp đúng vị trí ở mọi mức thu phóng. */
+function prepWx(g) {
+  const F = a => a.map(row => Float32Array.from(row, v => (v == null || v < 0 ? NaN : v)));
+  g.F = { cc: F(g.cc) };
+  if (g.pr) g.F.pr = F(g.pr).map(r => r.map(v => v / 10));
+  if (g.t2) g.F.t2 = F(g.t2).map(r => r.map(v => v / 10));
+  if (g.ws && g.wd) { // hướng gió khí tượng là hướng gió thổi tới từ đó: u = -ws·sin, v = -ws·cos
+    g.U = g.ws.map((row, t) => Float32Array.from(row, (w, k) => (w == null ? 0 : -(w / 10) * Math.sin(g.wd[t][k] * Math.PI / 180))));
+    g.V = g.ws.map((row, t) => Float32Array.from(row, (w, k) => (w == null ? 0 : -(w / 10) * Math.cos(g.wd[t][k] * Math.PI / 180))));
+  }
+  return g;
+}
+const lerpC = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+function ramp(stops, v) { // stops: [[giá trị, [r,g,b,a]], ...]
+  if (!(v > stops[0][0])) return stops[0][1];
+  for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) return lerpC(stops[i - 1][1], stops[i][1], (v - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
+  return stops[stops.length - 1][1];
+}
+const WXL = {
+  cc: { ten: 'Mây', key: ['Quang', 'Kín mây'], stops: [[8, [246, 249, 254, 0]], [40, [228, 232, 240, 130]], [75, [196, 200, 210, 205]], [100, [168, 172, 182, 240]]] },
+  pr: { ten: 'Mưa', key: ['0,1', '≥ 10 mm/h'], stops: [[0.05, [120, 170, 255, 0]], [0.3, [110, 165, 245, 150]], [1.5, [52, 110, 220, 200]], [5, [100, 60, 200, 225]], [12, [200, 40, 150, 240]]] },
+  t2: { ten: 'Nhiệt độ', key: ['≤ 5 °C', '≥ 35 °C'], stops: [[5, [70, 60, 160, 190]], [12, [70, 140, 210, 180]], [18, [120, 200, 190, 170]], [24, [240, 220, 120, 170]], [29, [240, 150, 70, 185]], [35, [200, 40, 50, 200]]] },
+};
+const CL = { t: 0, playing: false, raf: 0, last: 0, on: true, layer: 'cc', wind: true };
 function initCloud() {
   const map = S.map, g = S.cloud; if (!map || !g || CL.canvas) return;
-  const W = 340, H = 680, lon1 = g.lon0 + (g.nx - 1) * g.buoc, lat1 = g.lat0 + (g.ny - 1) * g.buoc;
+  const W = 240, H = 480, lon1 = g.lon0 + (g.nx - 1) * g.buoc, lat1 = g.lat0 + (g.ny - 1) * g.buoc;
   CL.canvas = document.createElement('canvas'); CL.canvas.width = W; CL.canvas.height = H;
   CL.ctx = CL.canvas.getContext('2d'); CL.img = CL.ctx.createImageData(W, H);
   const my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
@@ -1331,52 +1364,76 @@ function initCloud() {
   CL.rowF = new Float32Array(H); CL.colF = new Float32Array(W);
   for (let r = 0; r < H; r++) { const y = yT + (r + 0.5) / H * (yB - yT); const lat = (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI; CL.rowF[r] = (lat - g.lat0) / g.buoc; }
   for (let c = 0; c < W; c++) CL.colF[c] = (c + 0.5) / W * (g.nx - 1);
+  CL.ext = [g.lon0, g.lat0, lon1, lat1];
   CL.times = g.gio.map(t => new Date(t + ':00+07:00'));
   const now = Date.now(); let i0 = CL.times.findIndex(t => +t > now - 36e5); if (i0 < 0) i0 = 0;
   CL.i0 = i0; CL.i1 = CL.times.length - 1;
   map.addSource('cloud', { type: 'canvas', canvas: CL.canvas, coordinates: [[g.lon0, lat1], [lon1, lat1], [lon1, g.lat0], [g.lon0, g.lat0]], animate: false });
   map.addLayer({ id: 'cloud', type: 'raster', source: 'cloud', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.92, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, 'ho');
+  // các lớp có trong dữ liệu (bản chụp cũ chỉ có mây)
+  $$('#wxlayers [data-wx]').forEach(b => { const k = b.dataset.wx; b.hidden = k === 'wind' ? !g.U : !g.F[k]; });
   // thanh trượt: mỗi nấc 1 giờ; vạch tối = giờ tối thiên văn ở giữa Việt Nam (16°B, 106°Đ)
   const r = $('#ctime'); r.min = CL.i0; r.max = CL.i1;
-  const n = CL.i1 - CL.i0 + 1, stops = [];
-  for (let k = 0; k < n; k++) { const dark = SunCalc.getPosition(CL.times[CL.i0 + k], 16, 106).altitude < -18 * Math.PI / 180; stops.push(`${dark ? 'var(--night)' : 'var(--surface-2)'} ${k / n * 100}% ${(k + 1) / n * 100}%`); }
+  const n = CL.i1 - CL.i0 + 1, stops = [], dark = k => SunCalc.getPosition(CL.times[k], 16, 106).altitude < -18 * Math.PI / 180;
+  for (let k = 0; k < n; k++) stops.push(`${dark(CL.i0 + k) ? 'var(--night)' : 'var(--surface-2)'} ${k / n * 100}% ${(k + 1) / n * 100}%`);
   r.style.setProperty('--track', `linear-gradient(90deg, ${stops.join(', ')})`);
-  // mặc định: giờ tối thiên văn đầu tiên sắp tới
-  let start = CL.i0; for (let k = CL.i0; k <= CL.i1; k++) { if (SunCalc.getPosition(CL.times[k], 16, 106).altitude < -18 * Math.PI / 180) { start = k; break; } }
-  setCloudT(start);
+  let start = CL.i0; for (let k = CL.i0; k <= CL.i1; k++) if (dark(k)) { start = k; break; }
+  initWind();
+  setCloudT(start); setWxLayer('cc');
   r.addEventListener('input', () => { stopCloud(); setCloudT(+r.value); });
   $('#cplay').addEventListener('click', () => (CL.playing ? stopCloud() : playCloud()));
   $('#cshow').addEventListener('change', e => { CL.on = e.target.checked; showCloud(true); });
+  $$('#wxlayers [data-wx]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.wx === 'wind') { CL.wind = !CL.wind; b.setAttribute('aria-pressed', String(CL.wind)); showCloud(true); }
+    else setWxLayer(b.dataset.wx);
+  }));
 }
+function setWxLayer(k) {
+  CL.layer = k; const L = WXL[k];
+  $$('#wxlayers [data-wx]').forEach(b => { if (b.dataset.wx !== 'wind') b.setAttribute('aria-pressed', String(b.dataset.wx === k)); });
+  const st = L.stops, lo = st[0][0], hi = st[st.length - 1][0];
+  const css = st.map(([v, c]) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0.08, c[3] / 255).toFixed(2)}) ${((v - lo) / (hi - lo) * 100).toFixed(0)}%`).join(', ');
+  $('#ckey').innerHTML = `<span>${L.key[0]}</span><i style="background:linear-gradient(90deg, ${css})"></i><span>${L.key[1]}</span>`;
+  $('#wxtitle').textContent = `${L.ten} dự báo theo giờ`;
+  drawCloud(CL.t);
+}
+function fieldAt(A, B, f, k) { const x = A[k], y = B[k]; return x !== x ? y : y !== y ? x : x + (y - x) * f; }
 function drawCloud(t) {
-  const g = S.cloud, W = CL.canvas.width, H = CL.canvas.height, px = CL.img.data, nx = g.nx;
-  const a = Math.floor(t), b = Math.min(a + 1, g.gio.length - 1), f = t - a, A = g.cc[a], B = g.cc[b];
-  const val = k => { const x = A[k], y = B[k]; return x < 0 ? (y < 0 ? 0 : y) : y < 0 ? x : x + (y - x) * f; };
-  const cur = new Float32Array(g.nx * g.ny); for (let k = 0; k < cur.length; k++) cur[k] = val(k);
+  const g = S.cloud; if (!CL.canvas) return;
+  const W = CL.canvas.width, H = CL.canvas.height, px = CL.img.data, nx = g.nx, arr = g.F[CL.layer] || g.F.cc, st = (WXL[CL.layer] || WXL.cc).stops;
+  const a = Math.floor(t), b = Math.min(a + 1, g.gio.length - 1), f = t - a, A = arr[a], B = arr[b];
+  const cur = new Float32Array(nx * g.ny); for (let k = 0; k < cur.length; k++) { const v = fieldAt(A, B, f, k); cur[k] = v !== v ? (CL.layer === 't2' ? NaN : 0) : v; }
+  // bảng màu tra sẵn 256 mức để vẽ nhanh
+  const lo = st[0][0], hi = st[st.length - 1][0], lut = new Uint8ClampedArray(256 * 4);
+  for (let i = 0; i < 256; i++) { const c = ramp(st, lo + (hi - lo) * i / 255); lut.set([c[0], c[1], c[2], c[3]], i * 4); }
   let o = 0;
   for (let r = 0; r < H; r++) {
-    let fy = CL.rowF[r]; const j = Math.min(g.ny - 2, Math.max(0, Math.floor(fy))); const wy = Math.min(1, Math.max(0, fy - j));
+    const fy = CL.rowF[r], j = Math.min(g.ny - 2, Math.max(0, Math.floor(fy))), wy = Math.min(1, Math.max(0, fy - j));
     for (let c = 0; c < W; c++, o += 4) {
       const fx = CL.colF[c], i = Math.min(nx - 2, Math.floor(fx)), wx = fx - i, k = j * nx + i;
       const v = (cur[k] * (1 - wx) + cur[k + 1] * wx) * (1 - wy) + (cur[k + nx] * (1 - wx) + cur[k + nx + 1] * wx) * wy;
-      const edge = Math.min(1, fx / 1.2, (nx - 1 - fx) / 1.2, fy / 1.2, (g.ny - 1 - fy) / 1.2); // mờ dần ở mép lưới
-      const q = Math.max(0, (v - 8) / 92) * Math.max(0, edge);
-      const g8 = 246 - 76 * q; px[o] = g8; px[o + 1] = g8 + 3; px[o + 2] = g8 + 8; px[o + 3] = 240 * Math.pow(q, 0.8);
+      if (v !== v) { px[o + 3] = 0; continue; }
+      const edge = Math.max(0, Math.min(1, fx / 1.2, (nx - 1 - fx) / 1.2, fy / 1.2, (g.ny - 1 - fy) / 1.2)); // mờ dần ở mép lưới
+      const q = Math.max(0, Math.min(255, Math.round((v - lo) / (hi - lo) * 255))) * 4;
+      px[o] = lut[q]; px[o + 1] = lut[q + 1]; px[o + 2] = lut[q + 2]; px[o + 3] = lut[q + 3] * edge;
     }
   }
   CL.ctx.putImageData(CL.img, 0, 0);
   const src = S.map.getSource('cloud');
-  if (src) { src.play(); S.map.triggerRepaint(); requestAnimationFrame(() => requestAnimationFrame(() => { if (!CL.playing) src.pause(); })); }
+  // chỉ cho nguồn canvas cập nhật đúng lúc vừa vẽ lại, không bắt bản đồ vẽ lại liên tục mọi khung hình
+  if (src) { src.play(); S.map.triggerRepaint(); requestAnimationFrame(() => requestAnimationFrame(() => src.pause())); }
 }
 function setCloudT(t) {
-  CL.t = t; drawCloud(t);
+  CL.t = t;
+  // khi đang chạy chỉ vẽ lại lớp màu khoảng 12 lần/giây; gió vẫn chạy mượt theo từng khung hình
+  const now = performance.now(); if (!CL.playing || now - (CL.drawn || 0) > 80) { drawCloud(t); CL.drawn = now; }
   const k = Math.round(t); $('#ctime').value = k;
   const d = CL.times[k]; $('#ctimev').textContent = `${hhmm(d)} ${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(d.getTime() + 7 * 36e5).getUTCDay()]} ${dmy(d)}`;
+  if (REDUCED) drawWindStatic();
 }
 function playCloud() {
   if (REDUCED) { setCloudT(CL.t >= CL.i1 ? CL.i0 : Math.round(CL.t) + 1); return; } // giảm chuyển động: mỗi lần bấm sang 1 giờ
   CL.playing = true; $('#cplay').textContent = '❚❚'; $('#cplay').setAttribute('aria-label', 'Dừng');
-  const src = S.map.getSource('cloud'); if (src) src.play();
   CL.last = performance.now();
   const step = now => {
     if (!CL.playing) return;
@@ -1388,19 +1445,101 @@ function playCloud() {
 }
 function stopCloud() {
   CL.playing = false; cancelAnimationFrame(CL.raf);
-  const b = $('#cplay'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Chạy mây dự báo theo giờ'); }
+  const b = $('#cplay'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Chạy dự báo theo giờ'); }
   const src = S.map && S.map.getSource('cloud'); if (src) src.pause();
+}
+
+/* gió: các hạt trôi theo trường gió nội suy (u, v), để lại vệt mờ; vẽ trên canvas phủ lên bản đồ */
+const WD = { n: 0, raf: 0, on: false };
+function initWind() {
+  const box = S.map.getContainer();
+  WD.cv = document.createElement('canvas'); WD.cv.className = 'windcv'; box.append(WD.cv);
+  WD.ctx = WD.cv.getContext('2d');
+  const fit = () => { const r = box.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); WD.w = r.width; WD.h = r.height; WD.cv.width = r.width * d; WD.cv.height = r.height * d; WD.cv.style.width = r.width + 'px'; WD.cv.style.height = r.height + 'px'; WD.ctx.setTransform(d, 0, 0, d, 0, 0); seedWind(); };
+  WD.fit = fit; fit();
+  S.map.on('resize', fit);
+  S.map.on('movestart', () => WD.ctx.clearRect(0, 0, WD.w, WD.h));
+  S.map.on('moveend', () => { seedWind(); if (REDUCED) drawWindStatic(); });
+}
+function windAt(lon, lat) {
+  const g = S.cloud; const fx = (lon - g.lon0) / g.buoc, fy = (lat - g.lat0) / g.buoc;
+  if (fx < 0 || fy < 0 || fx > g.nx - 1 || fy > g.ny - 1) return null;
+  const a = Math.floor(CL.t), b = Math.min(a + 1, g.gio.length - 1), f = CL.t - a;
+  const i = Math.min(g.nx - 2, Math.floor(fx)), j = Math.min(g.ny - 2, Math.floor(fy)), wx = fx - i, wy = fy - j, k = j * g.nx + i;
+  const bil = (A, B) => { const v = q => A[q] + (B[q] - A[q]) * f; return (v(k) * (1 - wx) + v(k + 1) * wx) * (1 - wy) + (v(k + g.nx) * (1 - wx) + v(k + g.nx + 1) * wx) * wy; };
+  return [bil(g.U[a], g.U[b]), bil(g.V[a], g.V[b])];
+}
+function seedWind() {
+  if (!S.cloud || !S.cloud.U) return;
+  const n = Math.round(Math.min(1300, WD.w * WD.h / 520));
+  WD.p = Array.from({ length: n }, () => newParticle());
+}
+function newParticle() {
+  const b = S.map.getBounds(), e = CL.ext;
+  const w = Math.max(e[0], b.getWest()), s = Math.max(e[1], b.getSouth()), ea = Math.min(e[2], b.getEast()), no = Math.min(e[3], b.getNorth());
+  if (w >= ea || s >= no) return { lon: 0, lat: 0, age: 999 };
+  return { lon: w + Math.random() * (ea - w), lat: s + Math.random() * (no - s), age: Math.floor(Math.random() * 80) };
+}
+function mercProj() { // phép chiếu nhanh (bản đồ không xoay, không nghiêng) thay cho map.project từng hạt
+  const map = S.map, ws = 512 * Math.pow(2, map.getZoom()), c = map.getCenter();
+  const X = lon => (lon + 180) / 360 * ws, Y = lat => (0.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI)) * ws;
+  const cx = X(c.lng) - WD.w / 2, cy = Y(c.lat) - WD.h / 2;
+  return [lon => X(lon) - cx, lat => Y(lat) - cy];
+}
+function windFrame() {
+  if (!WD.on) return;
+  const ctx = WD.ctx, z = S.map.getZoom(), k = 0.0055 / Math.pow(2, z - 5), [px, py] = mercProj();
+  ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = 'rgba(0,0,0,0.9)'; ctx.fillRect(0, 0, WD.w, WD.h); // vệt mờ dần
+  ctx.globalCompositeOperation = 'source-over'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+  ctx.strokeStyle = CL.layer === 'cc' ? 'rgba(29,36,51,0.42)' : 'rgba(255,255,255,0.8)';
+  ctx.beginPath();
+  for (const p of WD.p) {
+    const uv = p.age < 90 ? windAt(p.lon, p.lat) : null;
+    if (!uv) { Object.assign(p, newParticle()); p.age = 0; continue; }
+    const ax = px(p.lon), ay = py(p.lat);
+    p.lon += uv[0] * k / Math.cos(p.lat * Math.PI / 180); p.lat += uv[1] * k; p.age++;
+    ctx.moveTo(ax, ay); ctx.lineTo(px(p.lon), py(p.lat));
+  }
+  ctx.stroke();
+  WD.raf = requestAnimationFrame(windFrame);
+}
+function drawWindStatic() { // giảm chuyển động: mũi tên tĩnh theo lưới
+  if (!WD.ctx || !WD.on) return;
+  const ctx = WD.ctx, map = S.map; ctx.clearRect(0, 0, WD.w, WD.h);
+  ctx.strokeStyle = CL.layer === 'cc' ? 'rgba(29,36,51,0.7)' : 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.3; ctx.beginPath();
+  for (let y = 20; y < WD.h; y += 38) for (let x = 20; x < WD.w; x += 38) {
+    const ll = map.unproject([x, y]), uv = windAt(ll.lng, ll.lat); if (!uv) continue;
+    const sp = Math.hypot(uv[0], uv[1]); if (sp < 0.3) continue;
+    const L = Math.min(16, 4 + sp * 1.4), dx = uv[0] / sp * L, dy = -uv[1] / sp * L;
+    ctx.moveTo(x - dx / 2, y - dy / 2); ctx.lineTo(x + dx / 2, y + dy / 2);
+    const hx = x + dx / 2, hy = y + dy / 2, an = Math.atan2(dy, dx);
+    ctx.moveTo(hx, hy); ctx.lineTo(hx - 4 * Math.cos(an - 0.5), hy - 4 * Math.sin(an - 0.5));
+    ctx.moveTo(hx, hy); ctx.lineTo(hx - 4 * Math.cos(an + 0.5), hy - 4 * Math.sin(an + 0.5));
+  }
+  ctx.stroke();
+}
+function setWind(on) {
+  on = on && !!(S.cloud && S.cloud.U && WD.ctx);
+  if (on === WD.on) return;
+  WD.on = on; cancelAnimationFrame(WD.raf);
+  if (!WD.ctx) return;
+  WD.ctx.clearRect(0, 0, WD.w, WD.h); WD.cv.hidden = !on;
+  if (on) { WD.fit(); if (REDUCED) drawWindStatic(); else WD.raf = requestAnimationFrame(windFrame); }
 }
 function showCloud(on) {
   const map = S.map; if (!map) return;
   map.getContainer().classList.toggle('map-tonight', on);
+  // lớp SI lùi xuống làm nền để lớp thời tiết đọc rõ
+  if (map.getLayer('grid')) map.setPaintProperty('grid', 'raster-opacity', on && CL.on ? 0.35 * S.opacity : S.opacity);
   if (map.getLayer('cloud')) map.setLayoutProperty('cloud', 'visibility', on && CL.on ? 'visible' : 'none');
+  setWind(on && CL.on && CL.wind);
   if (!on) stopCloud();
 }
 async function openTonight() {
   await loadLive();
-  if (S.cloud && S.ready) { initCloud(); $('#cloudbox').hidden = false; }
-  else if (S.cloud) document.addEventListener('mapready', () => { initCloud(); $('#cloudbox').hidden = false; showCloud(MAPVIEWS[(location.hash || '').slice(1)] === 'dn'); }, { once: true });
+  const ready = () => { initCloud(); $('#cloudbox').hidden = false; showCloud(MAPVIEWS[(location.hash || '').slice(1)] === 'dn'); };
+  if (S.cloud && S.ready) ready();
+  else if (S.cloud) document.addEventListener('mapready', ready, { once: true });
   renderTonight(); showCloud(true);
 }
 

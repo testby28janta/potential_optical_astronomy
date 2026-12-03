@@ -318,7 +318,10 @@ footer.foot { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; f
 .ctimev output { font-weight: 600; font-size: 0.95rem; }
 .ctimev .hint { font-size: 0.78rem; }
 .ckey { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
-.ckey i { flex: 1; height: 10px; border-radius: 5px; border: 1px solid var(--line); background: linear-gradient(90deg, rgb(246 249 254 / 0) 0%, rgb(232 236 244 / 0.6) 35%, rgb(170 173 178) 100%); }
+.ckey i { flex: 1; height: 10px; border-radius: 5px; border: 1px solid var(--line); }
+.wxlayers { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.wxlayers .chip[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.windcv { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .tn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
 .tn-list button { width: 100%; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto auto; grid-template-areas: "rk nm v cc" "rk hrs hrs hrs"; gap: 0.3rem 0.6rem; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 0.55rem 0.7rem; cursor: pointer; color: var(--ink); }
 .tn-list button:hover { border-color: var(--accent); }

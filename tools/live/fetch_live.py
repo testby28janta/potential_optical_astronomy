@@ -1,8 +1,9 @@
 """Lấy dự báo cho website (chạy định kỳ trên GitHub Actions, chỉ cần thư viện chuẩn của Python).
 
 Ghi ra thư mục --out:
-  may.json     mây tổng (%) theo giờ trên lưới 0,5° phủ Việt Nam, mô hình best_match của Open-Meteo;
-               trang web dùng để vẽ lớp mây dự báo chạy theo giờ.
+  thoi_tiet.json  thời tiết theo giờ trên lưới 0,5° phủ Việt Nam (mô hình best_match của Open-Meteo):
+               mây tổng (%), mưa (0,1 mm/h), gió 10 m (0,1 m/s và hướng gió thổi tới, độ), nhiệt độ 2 m (0,1 °C);
+               trang web dùng để chạy hoạt ảnh mây, mưa, nhiệt độ và hạt gió.
   dem_nay.json phản hồi Open-Meteo (3 mô hình ECMWF, GFS, ICON) và CAMS AOD cho 6 điểm ứng viên,
                đúng dạng trang web tự gọi, để xếp hạng đêm nay ngay khi mở trang và làm dự phòng.
   trang_thai.json thời điểm cập nhật và số điểm đã lấy.
@@ -16,8 +17,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 API = 'https://api.open-meteo.com/v1/forecast'
 AQ = 'https://air-quality-api.open-meteo.com/v1/air-quality'
-# lưới mây: kinh độ 102–110°Đ, vĩ độ 8–23,5°B, bước 0,5° (544 điểm)
-LON0, LAT0, STEP, NX, NY = 102.0, 8.0, 0.5, 17, 32
+# lưới thời tiết: kinh độ 101–117°Đ, vĩ độ 6,5–23,5°B (đất liền, Biển Đông, Hoàng Sa, Trường Sa), bước 0,5° (1 155 điểm).
+# Open-Meteo tính mỗi điểm là một lượt gọi (giới hạn miễn phí 600 lượt/phút, 10 000 lượt/ngày):
+# mỗi lần chạy ~1 170 lượt, chạy 6 giờ một lần (khớp nhịp cập nhật của mô hình) là ~4 700 lượt/ngày.
+LON0, LAT0, STEP, NX, NY = 101.0, 6.5, 0.5, 33, 35
 # giống hằng số MODELS, VARS trong src/app.js
 MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless']
 VARS = ['cloud_cover', 'cloud_cover_high', 'precipitation_probability', 'relative_humidity_2m', 'temperature_2m', 'dew_point_2m', 'wind_speed_10m']
@@ -38,29 +41,38 @@ def get(url, params, tries=3):
             time.sleep(10 * (k + 1))
 
 
-def cloud_grid():
+GRID_VARS = {  # tên trong tệp: (biến Open-Meteo, hệ số nhân trước khi làm tròn)
+    'cc': ('cloud_cover', 1), 'pr': ('precipitation', 10), 'ws': ('wind_speed_10m', 10),
+    'wd': ('wind_direction_10m', 1), 't2': ('temperature_2m', 10)}
+
+
+def weather_grid():
     pts = [(LAT0 + j * STEP, LON0 + i * STEP) for j in range(NY) for i in range(NX)]
-    out, times = [None] * len(pts), None
+    out = {k: [None] * len(pts) for k in GRID_VARS}
+    times = None
     for s in range(0, len(pts), 100):
         chunk = pts[s:s + 100]
         res = get(API, {'latitude': ','.join(f'{a:.2f}' for a, _ in chunk), 'longitude': ','.join(f'{b:.2f}' for _, b in chunk),
-                        'hourly': 'cloud_cover', 'timezone': 'Asia/Bangkok', 'forecast_days': 3})
+                        'hourly': ','.join(v for v, _ in GRID_VARS.values()), 'wind_speed_unit': 'ms',
+                        'timezone': 'Asia/Bangkok', 'forecast_days': 3})
         res = res if isinstance(res, list) else [res]
         if len(res) != len(chunk):
             raise RuntimeError(f'Open-Meteo trả {len(res)} điểm, cần {len(chunk)}')
         for k, r in enumerate(res):
             h = r['hourly']
             times = times or h['time']
-            out[s + k] = [None if v is None else int(round(v)) for v in h['cloud_cover']]
-        time.sleep(1)
-    nt = len(times)
-    # cc[t] = mảng NY×NX theo hàng (vĩ độ tăng dần), giá trị 0–100, -1 khi thiếu
-    cc = [[(-1 if out[p][t] is None else out[p][t]) for p in range(len(pts))] for t in range(nt)]
-    miss = sum(v < 0 for row in cc for v in row)
-    if miss > 0.2 * nt * len(pts):
+            for key, (var, mul) in GRID_VARS.items():
+                out[key][s + k] = [None if v is None else int(round(v * mul)) for v in h[var]]
+        time.sleep(12)  # giữ dưới 600 lượt/phút
+    nt, n = len(times), len(pts)
+    # mỗi biến: [giờ][điểm], điểm xếp theo hàng (vĩ độ tăng dần), null khi thiếu
+    grid = {key: [[out[key][p][t] for p in range(n)] for t in range(nt)] for key in GRID_VARS}
+    miss = sum(v is None for row in grid['cc'] for v in row)
+    if miss > 0.2 * nt * n:
         raise RuntimeError(f'thiếu quá nhiều giá trị mây ({miss})')
-    return dict(lon0=LON0, lat0=LAT0, buoc=STEP, nx=NX, ny=NY, gio=times, cc=cc,
-                nguon='Open-Meteo best_match, mây tổng (%)')
+    return dict(lon0=LON0, lat0=LAT0, buoc=STEP, nx=NX, ny=NY, gio=times, **grid,
+                don_vi={'cc': '%', 'pr': '0,1 mm/h', 'ws': '0,1 m/s', 'wd': 'độ, hướng gió đến từ', 't2': '0,1 °C'},
+                nguon='Open-Meteo best_match')
 
 
 def candidates():
@@ -84,9 +96,9 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--out', default=str(ROOT / 'data' / 'live'))
     out = Path(ap.parse_args().out); out.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
-    g = cloud_grid(); g['cap_nhat'] = now
+    g = weather_grid(); g['cap_nhat'] = now
     d = candidates()
-    (out / 'may.json').write_text(json.dumps(g, separators=(',', ':')), encoding='utf-8')
+    (out / 'thoi_tiet.json').write_text(json.dumps(g, separators=(',', ':')), encoding='utf-8')
     (out / 'dem_nay.json').write_text(json.dumps({'cap_nhat': now, 'diem': d}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     (out / 'trang_thai.json').write_text(json.dumps({'cap_nhat': now, 'so_gio': len(g['gio']), 'so_o': NX * NY, 'diem': list(d)}, ensure_ascii=False), encoding='utf-8')
     print('cập nhật', now, len(g['gio']), 'giờ,', NX * NY, 'ô,', len(d), 'điểm ứng viên')
