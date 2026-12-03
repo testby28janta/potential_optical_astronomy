@@ -1,7 +1,7 @@
 # Atlas thiên văn Việt Nam
 
 Website tĩnh đi kèm tiểu luận môn **Trực quan hóa địa lý** (Trường Đại học Khoa học Tự nhiên, ĐHQGHN, 2026):
-tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015–2025.
+tiềm năng quan sát thiên văn quang học Việt Nam độ phân giải 1km, mùa khô 2015–2025.
 
 ## Chức năng
 
