@@ -62,6 +62,6 @@ Số liệu diện tích trong `data/stats.json` và `data/sensitivity.json` tí
 
 ## Nguồn
 
-- Dữ liệu tiêu chí, trọng số Fuzzy AHP và điểm ứng viên: Tô Khánh Ly (2026), khóa luận tốt nghiệp, USTH.
+- Dữ liệu tiêu chí: ERA5 (ECMWF), ALOS AW3D30 (JAXA), VIIRS DNB (NOAA/NASA), MODIS MCD19A2 (NASA), xử lý trên Google Earth Engine.
 - Dữ liệu thời tiết: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 - Tác giả: Vương Sỹ Tú Anh.

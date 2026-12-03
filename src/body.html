@@ -99,7 +99,7 @@
       </figure>
     </section>
   </div>
-  <footer class="foot wrap">Vương Sỹ Tú Anh · Tiểu luận môn Trực quan hóa địa lý, Trường Đại học Khoa học Tự nhiên, ĐHQGHN · Dữ liệu kế thừa từ Tô Khánh Ly (2026) · <a href="#phuong-phap">Dữ liệu và phương pháp</a></footer>
+  <footer class="foot wrap">Vương Sỹ Tú Anh · Tiểu luận môn Trực quan hóa địa lý, Trường Đại học Khoa học Tự nhiên, ĐHQGHN · <a href="#phuong-phap">Dữ liệu và phương pháp</a></footer>
 </main>
 
 <!-- ============ BẢN ĐỒ ============ -->
@@ -110,7 +110,7 @@
       <div class="loading" id="loading">Đang tải dữ liệu lưới 1 km…</div>
       <div class="legend" id="legend" aria-live="polite"></div>
       <div class="tourcap" id="tourcap" hidden aria-live="polite"></div>
-      <div class="mapnote">Web Mercator; bản đồ in theo QCVN 80:2024 ở <a href="#thu-vien">Thư viện</a> · Dữ liệu: Tô Khánh Ly (2026)</div>
+      <div class="mapnote">Web Mercator; bản đồ in theo QCVN 80:2024 ở <a href="#thu-vien">Thư viện</a> · Dữ liệu: ERA5, ALOS AW3D30, VIIRS, MODIS</div>
     </div>
     <aside class="panel" aria-label="Bảng điều khiển">
       <div class="tabs" role="tablist">
@@ -201,7 +201,7 @@
     <div class="doc">
       <section>
         <h2>Dữ liệu</h2>
-        <p>Sáu lớp được xử lý trên Google Earth Engine cho các mùa khô 2015–2025 và đưa về lưới 1 km (Tô Khánh Ly, 2026). Mây và PWV chỉ dùng các giờ 19:00–04:00 giờ địa phương. Giá trị mỗi ô là trung vị nhiều năm của các trung vị theo năm.</p>
+        <p>Sáu lớp được xử lý trên Google Earth Engine cho các mùa khô 2015–2025 và đưa về lưới 1 km. Mây và PWV chỉ dùng các giờ 19:00–04:00 giờ địa phương. Giá trị mỗi ô là trung vị nhiều năm của các trung vị theo năm.</p>
         <div class="tbl"><table>
           <thead><tr><th>Tiêu chí</th><th>Nguồn</th><th>Độ phân giải gốc</th><th>Đơn vị</th></tr></thead>
           <tbody>
@@ -254,7 +254,7 @@
       <section>
         <h2>Nguồn và ghi công</h2>
         <ul>
-          <li>Dữ liệu tiêu chí, trọng số và điểm ứng viên: Tô Khánh Ly (2026), khóa luận tốt nghiệp, USTH.</li>
+          <li>Dữ liệu tiêu chí: ERA5 (ECMWF), ALOS AW3D30 (JAXA), VIIRS DNB (NOAA/NASA), MODIS MCD19A2 (NASA), xử lý trên Google Earth Engine.</li>
           <li>Dữ liệu thời tiết: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), gồm ECMWF IFS, NOAA GFS, DWD ICON và CAMS (AOD).</li>
           <li>Thư viện: MapLibre GL JS 4.7.1, SunCalc 1.9.0 (Vladimir Agafonkin), proj4js 2.11.0.</li>
           <li>Bản đồ in: QGIS 3.34; xử lý: GDAL, Python.</li>
