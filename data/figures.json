@@ -76,7 +76,7 @@
    "so": "4.7",
    "nguon": "H_F9",
    "ten": "Tiềm năng tổng hợp",
-   "mo_ta": "Năm mức Jenks; 1:15 000 000",
+   "mo_ta": "Năm mức đều trên thang 0–1; 1:15 000 000",
    "chu_thich": "Tiềm năng quan sát thiên văn quang học Việt Nam, mùa khô 2015–2025.",
    "w": 1600,
    "h": 1660
@@ -117,7 +117,7 @@
    "nguon": "H4_DoNhay",
    "ten": "Độ bền khi trọng số thay đổi",
    "mo_ta": "Monte Carlo 1 000 lần; 1:26 000 000 và 1:9 000 000",
-   "chu_thich": "Độ bền của kết quả khi trọng số thay đổi: a) tỷ lệ lần giữ mức gốc, b) xác suất thuộc mức Rất cao ở miền Bắc.",
+   "chu_thich": "Độ bền của kết quả khi trọng số thay đổi: a) tỷ lệ lần giữ mức gốc, b) xác suất đạt mức Trung bình trở lên ở Tây Bắc.",
    "w": 1600,
    "h": 1275
   }

@@ -7,7 +7,7 @@ tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, m�
 
 - **Câu chuyện**: bốn đoạn ngắn kèm bản đồ in, từ sáu yếu tố tới kết quả Tây Bắc.
 - **Bản đồ khám phá**: 13 lớp (6 giá trị gốc, 6 điểm 0–1, chỉ số SI), cùng thang màu với bản đồ in; bấm vào bản đồ để xem giá trị tại ô 1 km, kèm tọa độ WGS 84 và VN-2000.
-- **Độ bền khi trọng số thay đổi**: hai lớp từ 1 000 lần Monte Carlo (tỷ lệ lần giữ mức gốc, xác suất thuộc mức Rất cao); tạo bằng `tools/sens.py`.
+- **Độ bền khi trọng số thay đổi**: hai lớp từ 1 000 lần Monte Carlo (tỷ lệ lần giữ mức gốc, xác suất đạt mức Trung bình trở lên, SI ≥ 0,4); tạo bằng `tools/sens.py`.
 - **Tự đặt trọng số**: 6 thanh trượt, SI tính lại trên toàn lưới trong trình duyệt; xếp hạng 6 điểm ứng viên và diện tích theo mức (hiệu chỉnh theo vĩ độ).
 - **Điểm ứng viên**: 6 tỉnh, bảng tiêu chí khí hậu, dự báo đêm nay từ ba mô hình ECMWF, GFS, ICON (Open-Meteo) và đánh giá có hợp quan sát không. Đường link giữ tỉnh đang chọn, ví dụ `#lao-cai`, `#lam-dong`.
 - **Thư viện**: các bản đồ in của tiểu luận theo QCVN 80:2024 (PNG 300 dpi, PDF), liệt kê trong `data/figures.json`.

@@ -22,6 +22,7 @@ _a = _ap.parse_args()
 P = _a.proj
 STATS = _a.stats
 OUT = str(Path(__file__).resolve().parents[1] / 'data')
+BREAKS = [0.2, 0.4, 0.6, 0.8]  # năm mức đều trên thang 0–1 của SI (mốc Fuzzy AHP, không tính từ dữ liệu)
 os.makedirs(f'{OUT}/base', exist_ok=True)
 # VN-2000 Lambert theo QCVN 80:2024, kèm 7 tham số chuyển sang WGS 84 (QĐ 05/2007/QĐ-BTNMT)
 TOWGS = '-191.90441429,-39.30318279,-111.45032835,-0.00928836,0.01975479,-0.00427372,0.252906278'
@@ -103,7 +104,7 @@ layers.append(dict(id='SI', group='si', name='Chỉ số phù hợp SI (Fuzzy AH
 
 # độ ổn định (Monte Carlo trọng số, tools/sens.py)
 SENS = [('OnDinh', 'OnDinh_Muc.tif', 'Tỷ lệ lần giữ mức tiềm năng gốc', [(0.5, '#f3e7d3', '< 50 %'), (0.8, '#9cc4c0', '50 – 80 %'), (0.95, '#3a8597', '80 – 95 %'), (1.01, '#173f5f', '≥ 95 %')]),
-        ('PRatCao', 'XacSuat_RatCao.tif', 'Xác suất thuộc mức Rất cao', [(0.05, '#f1ece4', '< 5 %'), (0.5, '#c6b4d6', '5 – 50 %'), (0.9, '#7a5aa6', '50 – 90 %'), (1.01, '#202071', '≥ 90 %')])]
+        ('PTB', 'XacSuat_TuTrungBinh.tif', 'Xác suất đạt mức Trung bình trở lên (SI ≥ 0,4)', [(0.05, '#f1ece4', '< 5 %'), (0.5, '#c6b4d6', '5 – 50 %'), (0.9, '#7a5aa6', '50 – 90 %'), (1.01, '#202071', '≥ 90 %')])]
 for k, f, ten, items in SENS:
     a, _ = warp(f'{P}/du_lieu/do_nhay/{f}', f'{tmp}/{k}.tif', TE)
     pack(a, 0, 0.001, k)
@@ -133,7 +134,7 @@ print('weights fit', dict(zip(KEYS, np.round(w, 5))), 'rmse', np.sqrt(np.mean((f
 WEIGHTS = {k: round(float(v), 5) for k, v in zip(KEYS, w)}
 
 json.dump(dict(layers=layers, weights=WEIGHTS, weights_round={'May': 0.33, 'DoCao': 0.22, 'Seeing': 0.18, 'PWV': 0.13, 'AnhSang': 0.08, 'AOD': 0.06},
-               breaks=[0.10, 0.14, 0.21, 0.29], classes=['Rất thấp', 'Thấp', 'Trung bình', 'Cao', 'Rất cao'],
+               breaks=BREAKS, classes=['Rất thấp', 'Thấp', 'Trung bình', 'Cao', 'Rất cao'],
                colors=['#dfc5ad', '#879f9b', '#497ea3', '#2d5393', '#202071']),
           open(f'{OUT}/layers.json', 'w'), ensure_ascii=False)
 
@@ -188,7 +189,7 @@ vl.SetAttributeFilter(None)
 vl = vds.GetLayerByName('ranh_gioi_tinh')
 prov = mr.ReadAsArray()
 rawv = {k: gdal.Open(f'{P}/du_lieu/{f}').ReadAsArray().astype('float64') for k, f, *_ in RAW}
-br = [0.10, 0.14, 0.21, 0.29]
+br = BREAKS
 pst = {}
 for fid, nm in names.items():
     mm = (prov == fid) & np.isfinite(S)

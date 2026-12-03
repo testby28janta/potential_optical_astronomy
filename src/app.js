@@ -131,7 +131,7 @@ async function loadAll() {
 let restP = null;
 function loadRest() {
   if (restP) return restP;
-  const ids = [...KEYS, ...KEYS.map(k => 'D' + k), 'OnDinh', 'PRatCao'];
+  const ids = [...KEYS, ...KEYS.map(k => 'D' + k), 'OnDinh', 'PTB'];
   restP = Promise.all(ids.map(async id => { S.arrays[id] = await loadBin(id); })).then(() => S);
   return restP;
 }
@@ -258,7 +258,7 @@ async function onMapClick(e) {
   const html = `<div class="pop"><h4>${prov || 'Ngoài ranh giới tỉnh'}</h4><div class="sub">Ô lưới 1 km, khí hậu mùa khô 2015–2025</div>
     <table><tr><td style="color:#586380;font-size:0.7rem">Tiêu chí</td><td class="n" style="color:#586380;font-size:0.7rem">Giá trị gốc</td><td class="n" style="color:#586380;font-size:0.7rem">Điểm</td></tr>${rows}</table>
     <div class="si"><span>SI ${S.customOn ? '(trọng số của bạn) ' : ''}<span class="num">${fmt(si, 2)}</span></span><span class="pill" style="background:${col};${cls === 0 ? 'color:#1d2433' : ''}">${S.cfg.classes[cls]}</span></div>
-    <div class="xy" style="font-family:var(--f-body)">Khi trọng số dao động (1 000 lần Monte Carlo): giữ mức gốc ${fmt(decode('OnDinh', S.arrays.OnDinh[i]) * 100, 0)} % số lần; thuộc mức Rất cao ${fmt(decode('PRatCao', S.arrays.PRatCao[i]) * 100, 0)} % số lần.</div>
+    <div class="xy" style="font-family:var(--f-body)">Khi trọng số dao động (1 000 lần Monte Carlo): giữ mức gốc ${fmt(decode('OnDinh', S.arrays.OnDinh[i]) * 100, 0)} % số lần; đạt mức Trung bình trở lên ${fmt(decode('PTB', S.arrays.PTB[i]) * 100, 0)} % số lần.</div>
     <div class="xy">WGS 84: ${fmt(lat, 4)}°B, ${fmt(lng, 4)}°Đ<br>${xy}</div></div>`;
   if (popup) popup.remove();
   popup = new maplibregl.Popup({ maxWidth: '300px', closeButton: true }).setLngLat(e.lngLat).setHTML(html).addTo(S.map);
@@ -268,8 +268,8 @@ async function onMapClick(e) {
 function legendHTML() {
   const id = S.layer, c = layerCfg(id); let body = '', title = c.name, unit = c.unit;
   if (id === 'SI') {
-    title = S.customOn ? 'SI theo trọng số của bạn' : 'Chỉ số phù hợp SI'; unit = 'Năm mức, ngắt tự nhiên Jenks (thang 0–1)';
-    const b = S.cfg.breaks, lab = ['0,00 – 0,10', '0,10 – 0,14', '0,14 – 0,21', '0,21 – 0,29', '> 0,29'];
+    title = S.customOn ? 'SI theo trọng số của bạn' : 'Chỉ số phù hợp SI'; unit = 'Năm mức đều trên thang 0–1 (mốc Fuzzy AHP)';
+    const b = S.cfg.breaks, lab = [0, ...b, 1].slice(0, 5).map((x, k) => `${fmt(x, 1)} – ${fmt([...b, 1][k], 1)}`);
     body = `<div class="cls">${S.cfg.classes.map((n, k) => `<div><i style="background:${S.cfg.colors[k]}"></i>${n} (${lab[k]})</div>`).join('')}</div>`;
   } else if (c.ramp.type === 'DISCRETE') {
     unit = c.unit;
@@ -293,14 +293,14 @@ function legendHTML() {
   return `<div class="t"><span>${title}</span><button type="button" id="legtog" aria-expanded="true">Thu gọn</button></div><div class="body"><div class="u">${unit}</div>${body}${extra}</div>`;
 }
 const DESC = {
-  SI: '<b>SI</b> là tổng có trọng số của 6 điểm thành phần. Năm mức là xếp hạng tương đối trong Việt Nam: ô tốt nhất đạt 0,54, chưa tới nửa thang.',
+  SI: '<b>SI</b> là tổng có trọng số của 6 điểm thành phần, chia năm mức đều trên thang 0–1. Ô tốt nhất chỉ đạt 0,54: 86,3 % diện tích ở mức Rất thấp, 13,5 % Thấp, 0,3 % Trung bình, không ô nào Cao hay Rất cao.',
   May: '<b>Mây</b> có trọng số lớn nhất (0,33). Trung vị cả nước 71,7 %; Tây Bắc khuất gió chỉ 51–57 %. Ô gốc ERA5 khoảng 28 km nên ranh giới mềm.',
   DoCao: '<b>Độ cao</b>: chỉ 9,7 % diện tích cao trên 1 000 m, mốc bắt đầu có điểm. Ô cao nhất 2 921 m gần Fansipan (trung vị về ô 1 km).',
   Seeing: '<b>Seeing</b> mô hình chỉ dao động 3,04–3,31″, đều vượt ngưỡng 2,0″, nên điểm bằng 0 ở mọi ô. Nên đọc như chỉ báo tương đối.',
   PWV: '<b>PWV</b> giảm dần từ Nam ra Bắc: trung vị 46,0 mm ở miền Nam, 26,1 mm ở miền Bắc. Dưới 30 mm mới bắt đầu có điểm.',
   AnhSang: '<b>Ánh sáng nhân tạo</b> trải hơn ba bậc độ lớn nên chia lớp theo bậc lũy thừa. 54 % diện tích tối hơn 0,3 nW·cm⁻²·sr⁻¹.',
-  OnDinh: '<b>Độ bền của mức</b>: tỷ lệ trong 1 000 bộ trọng số ngẫu nhiên quanh Fuzzy AHP mà ô vẫn giữ mức gốc. Chỉ 2,3 % diện tích giữ mức ở ≥ 95 % số lần: ranh giới giữa các mức thấp rất nhạy vì SI phần lớn nằm sát mốc 0,10 và 0,14.',
-  PRatCao: '<b>Xác suất Rất cao</b>: tỷ lệ số lần ô có SI > 0,29. Lõi bền (≥ 90 %) rộng khoảng 7 000 km², chủ yếu ở Điện Biên, Lai Châu, Sơn La; Fansipan đứng hạng 1 trong cả 1 000 lần.',
+  OnDinh: '<b>Độ bền của mức</b>: tỷ lệ trong 1 000 bộ trọng số ngẫu nhiên quanh Fuzzy AHP mà ô vẫn giữ mức gốc. 64,6 % diện tích giữ mức ở ≥ 95 % số lần; các ô kém bền là ô có SI sát mốc 0,2, chủ yếu ở Tây Bắc và Tây Nguyên.',
+  PTB: '<b>Xác suất đạt mức Trung bình</b>: tỷ lệ số lần ô có SI ≥ 0,4. Chỉ 79 km² đạt ≥ 90 %, gần như cả ở Lai Châu quanh ô SI cao nhất; 866 km² đạt ≥ 50 %. Fansipan đứng hạng 1 trong cả 1 000 lần.',
   AOD: '<b>AOD</b> cao nhất ở đồng bằng sông Hồng (tới 0,76), thấp nhất ở Tây Nguyên. Đo ban ngày, dùng làm đại diện ban đêm.',
 };
 function setLayer(id) {
@@ -330,7 +330,7 @@ function buildLayerList() {
   }
   const nm2 = document.createElement('span'); nm2.className = 'nm'; nm2.textContent = 'Độ bền khi trọng số thay đổi';
   const c1 = document.createElement('button'); c1.type = 'button'; c1.className = 'chip'; c1.dataset.layer = 'OnDinh'; c1.textContent = 'Giữ mức'; c1.setAttribute('aria-pressed', 'false');
-  const c2 = document.createElement('button'); c2.type = 'button'; c2.className = 'chip'; c2.dataset.layer = 'PRatCao'; c2.textContent = 'P(Rất cao)'; c2.setAttribute('aria-pressed', 'false');
+  const c2 = document.createElement('button'); c2.type = 'button'; c2.className = 'chip'; c2.dataset.layer = 'PTB'; c2.textContent = 'P(SI ≥ 0,4)'; c2.setAttribute('aria-pressed', 'false');
   box.append(nm2, c1, c2);
   $$('[data-layer]').forEach(b => b.addEventListener('click', () => setLayer(b.dataset.layer)));
   $('#opac').addEventListener('input', e => {
@@ -403,7 +403,7 @@ function areaBar() {
   }
   const tot = acc.reduce((a, b) => a + b, 0);
   $('#areabar').innerHTML = acc.map((a, k) => { const p = a / tot * 100; return `<div style="flex-basis:${p}%;background:${S.cfg.colors[k]}" title="${S.cfg.classes[k]}: ${fmt(p, 1)} %">${p >= 6 ? fmt(p, 0) : ''}</div>`; }).join('');
-  $('#areanote').textContent = `Rất thấp ${fmt(acc[0] / tot * 100, 1)} %, Thấp ${fmt(acc[1] / tot * 100, 1)} %, Trung bình ${fmt(acc[2] / tot * 100, 1)} %, Cao ${fmt(acc[3] / tot * 100, 1)} %, Rất cao ${fmt(acc[4] / tot * 100, 1)} %. Mốc lớp giữ nguyên 0,10; 0,14; 0,21; 0,29; diện tích hiệu chỉnh theo vĩ độ để khử phóng đại của Web Mercator.`;
+  $('#areanote').textContent = `Rất thấp ${fmt(acc[0] / tot * 100, 1)} %, Thấp ${fmt(acc[1] / tot * 100, 1)} %, Trung bình ${fmt(acc[2] / tot * 100, 1)} %, Cao ${fmt(acc[3] / tot * 100, 1)} %, Rất cao ${fmt(acc[4] / tot * 100, 1)} %. Mốc mức cố định 0,2; 0,4; 0,6; 0,8; diện tích hiệu chỉnh theo vĩ độ để khử phóng đại của Web Mercator.`;
 }
 
 /* ---------- điểm ứng viên ---------- */
@@ -484,7 +484,7 @@ function renderDetail(c) {
     return `<tr><td>${KNAME[k]}<small>${thrText(k)}</small></td><td class="n">${fmtVal(k, c[k])}${unit}</td><td class="n">${fmtVal(k, P[k])}</td>
       <td style="width:28%"><div class="bar"><i data-w="${(sc * 100).toFixed(1)}" style="background:rgb(${col.join(',')})"></i></div></td><td class="n">${fmt(sc, 2)}</td></tr>`;
   }).join('');
-  const cls = siClass(c.SI); const cao = (P.cls ? P.cls[3] + P.cls[4] : NaN);
+  const cls = siClass(c.SI); const cao = (P.cls ? P.cls[1] + P.cls[2] + P.cls[3] + P.cls[4] : NaN);
   const d = $('#detail'); d.hidden = false;
   d.innerHTML = `<div class="slide-in" style="display:grid;gap:0.9rem">
     <div class="dhead"><button type="button" class="xbtn" id="unsel" title="Bỏ chọn (phím Esc)"><span aria-hidden="true">×</span> Bỏ chọn</button><span class="eyebrow">Hạng ${c.rank} / 6 · ${c.tinh}</span><h2>${c.ten}</h2>
@@ -493,7 +493,7 @@ function renderDetail(c) {
       <table class="ctab"><thead><tr><th>Tiêu chí, ngưỡng</th><th>Tại điểm</th><th>Trung vị tỉnh</th><th></th><th>Điểm</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="sumrow">
       <div><b class="num" id="cu-si">0</b><span>SI tại điểm · mức <strong style="color:var(--ink)">${S.cfg.classes[cls]}</strong></span></div>
-      <div><b class="num" id="cu-cao">0</b><span>% diện tích ${c.tinh} ở mức Cao hoặc Rất cao (lưới VN-2000)</span></div>
+      <div><b class="num" id="cu-cao">0</b><span>% diện tích ${c.tinh} từ mức Thấp trở lên, SI ≥ 0,2 (lưới VN-2000)</span></div>
     </div>
     <div class="fc" id="fc"></div></div>`;
   countUp($('#cu-si'), c.SI, 3); countUp($('#cu-cao'), cao, 1);

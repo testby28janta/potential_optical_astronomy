@@ -35,16 +35,17 @@
    0.118
   ]
  },
- "stable_ge95": 2.3,
- "stable_ge80": 6.5,
- "stable_lt50": 51.8,
- "rc_base_km2": 19990,
- "rc_robust90_km2": 6994,
- "rc_base_robust90": 35.0,
- "rc_any_km2": 110084,
- "rc_area_p5_p95": [
-  5051,
-  37000
+ "stable_ge95": 64.6,
+ "stable_ge80": 88.6,
+ "stable_lt50": 0.3,
+ "top_base_km2": 828,
+ "top_robust90_km2": 79,
+ "top_base_robust90": 9.5,
+ "top_any_km2": 28432,
+ "top_robust50_km2": 866,
+ "top_area_p5_p95": [
+  36,
+  10516
  ],
  "rank_freq": {
   "Fansipan": [
@@ -100,10 +101,10 @@
   {
    "k": "May",
    "f": 0.8,
-   "changed": 10.1,
-   "up": 9.3,
-   "down": 0.8,
-   "rc_km2": 18106,
+   "changed": 0.7,
+   "up": 0.5,
+   "down": 0.2,
+   "top_km2": 652,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -120,10 +121,10 @@
   {
    "k": "May",
    "f": 1.2,
-   "changed": 9.9,
-   "up": 0.5,
-   "down": 9.5,
-   "rc_km2": 20889,
+   "changed": 0.6,
+   "up": 0.2,
+   "down": 0.3,
+   "top_km2": 1236,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -140,10 +141,10 @@
   {
    "k": "DoCao",
    "f": 0.8,
-   "changed": 8.0,
-   "up": 7.9,
+   "changed": 1.3,
+   "up": 1.2,
    "down": 0.1,
-   "rc_km2": 21555,
+   "top_km2": 1044,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -160,10 +161,10 @@
   {
    "k": "DoCao",
    "f": 1.2,
-   "changed": 8.3,
+   "changed": 1.0,
    "up": 0.1,
-   "down": 8.2,
-   "rc_km2": 18014,
+   "down": 0.9,
+   "top_km2": 782,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -180,10 +181,10 @@
   {
    "k": "Seeing",
    "f": 0.8,
-   "changed": 6.7,
-   "up": 6.7,
+   "changed": 1.3,
+   "up": 1.3,
    "down": 0.0,
-   "rc_km2": 21749,
+   "top_km2": 1498,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -200,10 +201,10 @@
   {
    "k": "Seeing",
    "f": 1.2,
-   "changed": 7.0,
+   "changed": 1.0,
    "up": 0.0,
-   "down": 7.0,
-   "rc_km2": 17880,
+   "down": 1.0,
+   "top_km2": 439,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -220,10 +221,10 @@
   {
    "k": "PWV",
    "f": 0.8,
-   "changed": 3.9,
-   "up": 3.6,
-   "down": 0.4,
-   "rc_km2": 20121,
+   "changed": 0.7,
+   "up": 0.7,
+   "down": 0.0,
+   "top_km2": 933,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -240,10 +241,10 @@
   {
    "k": "PWV",
    "f": 1.2,
-   "changed": 4.2,
-   "up": 0.4,
-   "down": 3.8,
-   "rc_km2": 19860,
+   "changed": 0.6,
+   "up": 0.0,
+   "down": 0.5,
+   "top_km2": 742,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -260,10 +261,10 @@
   {
    "k": "AnhSang",
    "f": 0.8,
-   "changed": 29.7,
+   "changed": 1.5,
    "up": 0.0,
-   "down": 29.7,
-   "rc_km2": 17710,
+   "down": 1.5,
+   "top_km2": 554,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -280,10 +281,10 @@
   {
    "k": "AnhSang",
    "f": 1.2,
-   "changed": 20.6,
-   "up": 20.6,
+   "changed": 2.3,
+   "up": 2.3,
    "down": 0.0,
-   "rc_km2": 21902,
+   "top_km2": 1244,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -300,10 +301,10 @@
   {
    "k": "AOD",
    "f": 0.8,
-   "changed": 7.0,
+   "changed": 0.8,
    "up": 0.0,
-   "down": 6.9,
-   "rc_km2": 19581,
+   "down": 0.8,
+   "top_km2": 748,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -320,10 +321,10 @@
   {
    "k": "AOD",
    "f": 1.2,
-   "changed": 5.6,
-   "up": 5.6,
+   "changed": 1.1,
+   "up": 1.1,
    "down": 0.0,
-   "rc_km2": 20404,
+   "top_km2": 920,
    "top": [
     "Fansipan",
     "Phong Thổ"
@@ -339,32 +340,38 @@
   }
  ],
  "stable_by_class": [
-  5.0,
-  0.0,
-  0.0,
-  0.0,
-  19.9
+  70.0,
+  31.1,
+  3.6,
+  null,
+  null
  ],
- "robust_by_prov": [
-  [
-   "Điện Biên",
-   3307
-  ],
+ "robust50_by_prov": [
   [
    "Lai Châu",
-   1745
+   406
+  ],
+  [
+   "Điện Biên",
+   198
   ],
   [
    "Sơn La",
-   1426
+   185
   ],
   [
    "Lào Cai",
-   422
+   47
+  ]
+ ],
+ "robust_by_prov": [
+  [
+   "Lai Châu",
+   75
   ],
   [
-   "Nghệ An",
-   24
+   "Điện Biên",
+   1
   ]
  ]
 }
