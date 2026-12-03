@@ -18,7 +18,7 @@ a = ap.parse_args()
 src = Path(a.maps)
 man_p = ROOT / 'data' / 'figures.json'
 man = json.loads(man_p.read_text(encoding='utf-8'))
-(ROOT / 'maps' / 'xem').mkdir(parents=True, exist_ok=True)
+(ROOT / 'maps' / 'xem' / 'nho').mkdir(parents=True, exist_ok=True)
 missing = []
 for f in man['figures']:
     png, pdf = src / f"{f['nguon']}.png", src / f"{f['nguon']}.pdf"
@@ -30,6 +30,8 @@ for f in man['figures']:
     im = Image.open(png).convert('RGB')
     h = round(im.height * a.width / im.width)
     im.resize((a.width, h), Image.LANCZOS).save(ROOT / 'maps' / 'xem' / f"{f['id']}.jpg", quality=84, optimize=True, progressive=True)
+    # ảnh nhỏ cho thẻ thư viện (đủ nét ở màn hình mật độ cao, nhẹ hơn khoảng 4 lần)
+    im.resize((720, round(im.height * 720 / im.width)), Image.LANCZOS).save(ROOT / 'maps' / 'xem' / 'nho' / f"{f['id']}.jpg", quality=82, optimize=True, progressive=True)
     f['w'], f['h'] = a.width, h
     print(f"Hình {f['so']:<5} {f['nguon']:<16} -> {f['id']} ({a.width}×{h})")
 man_p.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding='utf-8')

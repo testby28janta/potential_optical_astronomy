@@ -29,10 +29,10 @@ TOWGS = '-191.90441429,-39.30318279,-111.45032835,-0.00928836,0.01975479,-0.0042
 VN2000 = f'+proj=lcc +lat_0=4 +lon_0=108 +lat_1=11 +lat_2=21 +x_0=0 +y_0=0 +ellps=WGS84 +towgs84={TOWGS} +units=m +no_defs'
 
 RAW = [  # id, tệp, tên, đơn vị, offset, scale, qml
-    ('May', 'May_MuaKho.tif', 'Độ che phủ mây ban đêm', '%', 0, 0.001, '01_May.qml'),
+    ('May', 'May_MuaKho.tif', 'Tần suất mây ban đêm', '%', 0, 0.001, '01_May.qml'),
     ('DoCao', 'DoCao.tif', 'Độ cao địa hình', 'm', -20, 1, '02_DoCao.qml'),
-    ('Seeing', 'Seeing_MuaKho.tif', 'Seeing (mô hình)', '″', 2, 0.0001, '03_Seeing.qml'),
-    ('PWV', 'PWV_MuaKho.tif', 'Hơi nước khả giáng (PWV)', 'mm', 0, 0.01, '04_PWV.qml'),
+    ('Seeing', 'Seeing_MuaKho.tif', 'Seeing thiên văn (mô hình)', '″', 2, 0.0001, '03_Seeing.qml'),
+    ('PWV', 'PWV_MuaKho.tif', 'Lượng hơi nước khả giáng (PWV)', 'mm', 0, 0.01, '04_PWV.qml'),
     ('AnhSang', 'AnhSang_MuaKho.tif', 'Ánh sáng nhân tạo ban đêm', 'nW·cm⁻²·sr⁻¹', 0, 0.01, '05_AnhSang.qml'),
     ('AOD', 'AOD_MuaKho.tif', 'Độ sâu quang học sol khí (AOD)', 'không thứ nguyên', 0, 0.0001, '06_AOD.qml'),
 ]
@@ -103,7 +103,7 @@ layers.append(dict(id='SI', group='si', name='Chỉ số phù hợp SI (Fuzzy AH
                    ramp=qml(f'{P}/kieu_hien_thi/07_FAHP.qml')))
 
 # độ ổn định (Monte Carlo trọng số, tools/sens.py)
-SENS = [('OnDinh', 'OnDinh_Muc.tif', 'Tỷ lệ lần giữ mức tiềm năng gốc', [(0.5, '#f3e7d3', '< 50 %'), (0.8, '#9cc4c0', '50 – 80 %'), (0.95, '#3a8597', '80 – 95 %'), (1.01, '#173f5f', '≥ 95 %')]),
+SENS = [('OnDinh', 'OnDinh_Muc.tif', 'Tỷ lệ giá trị tiềm năng giữ nguyên', [(0.5, '#f3e7d3', '< 50 %'), (0.8, '#9cc4c0', '50 – 80 %'), (0.95, '#3a8597', '80 – 95 %'), (1.01, '#173f5f', '≥ 95 %')]),
         ('PTB', 'XacSuat_TuTrungBinh.tif', 'Xác suất đạt mức Trung bình trở lên (SI ≥ 0,4)', [(0.05, '#f1ece4', '< 5 %'), (0.5, '#c6b4d6', '5 – 50 %'), (0.9, '#7a5aa6', '50 – 90 %'), (1.01, '#202071', '≥ 90 %')])]
 for k, f, ten, items in SENS:
     a, _ = warp(f'{P}/du_lieu/do_nhay/{f}', f'{tmp}/{k}.tif', TE)

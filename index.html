@@ -289,8 +289,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .page-head p { color: var(--muted); }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; padding-bottom: 3rem; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-.card a.thumb { display: flex; align-items: center; justify-content: center; background: #fff; padding: 0.5rem; border-bottom: 1px solid var(--line); }
-.card img { width: 100%; height: auto; max-width: 100%; object-fit: contain; display: block; }
+.card a.thumb { display: flex; align-items: center; justify-content: center; background: #fff; padding: 0.5rem; aspect-ratio: 5 / 4; min-height: 0; overflow: hidden; border-bottom: 1px solid var(--line); }
+.card img { width: 100%; height: 100%; min-height: 0; max-width: 100%; object-fit: contain; display: block; }
 .card .c { padding: 0.75rem 0.9rem 0.9rem; display: grid; gap: 0.45rem; flex: 1; align-content: start; }
 .card .c b { font-size: 0.95rem; }
 .card .c span { font-size: 0.82rem; color: var(--muted); }
@@ -399,7 +399,7 @@ footer.foot { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; f
         <div class="facts">
           <div><b class="num">0,54</b><span>Chỉ số phù hợp SI cao nhất, vùng núi Lai Châu (thang 0–1)</span></div>
           <div><b class="num">0,3 %</b><span>Diện tích đạt mức Trung bình (SI ≥ 0,4); không nơi nào đạt mức Cao</span></div>
-          <div><b class="num">71,7 %</b><span>Trung vị độ che phủ mây ban đêm mùa khô của cả nước</span></div>
+          <div><b class="num">71,7 %</b><span>Trung vị tần suất mây ban đêm mùa khô của cả nước</span></div>
         </div>
       </div>
       <figure>
@@ -931,7 +931,7 @@ function legendHTML() {
     }
     body = `<div class="ramp" style="background:linear-gradient(90deg,${grad})"></div><div class="ends"><span>${a}</span><span>${z}</span></div>`;
   }
-  const extra = `<div class="extra"><div><i style="background:rgb(${NO_DATA.join(',')})"></i>Không có dữ liệu</div><div><svg width="18" height="12" aria-hidden="true"><path d="M9 1l2 4.4 4.7.4-3.6 3.1 1.1 4.6L9 11l-4.2 2.5 1.1-4.6L2.3 5.8 7 5.4z" fill="#e8a33d" stroke="#5a3a00" stroke-width="0.8"/></svg>Điểm ứng viên</div></div>`;
+  const extra = `<div class="extra"><div><svg width="18" height="12" aria-hidden="true"><path d="M9 1l2 4.4 4.7.4-3.6 3.1 1.1 4.6L9 11l-4.2 2.5 1.1-4.6L2.3 5.8 7 5.4z" fill="#e8a33d" stroke="#5a3a00" stroke-width="0.8"/></svg>Điểm ứng viên</div></div>`;
   return `<div class="t"><span>${title}</span><button type="button" id="legtog" aria-expanded="true">Thu gọn</button></div><div class="body"><div class="u">${unit}</div>${body}${extra}</div>`;
 }
 const DESC = {
@@ -941,7 +941,7 @@ const DESC = {
   Seeing: '<b>Seeing</b> mô hình chỉ dao động 3,04–3,31″, đều vượt ngưỡng 2,0″, nên điểm bằng 0 ở mọi ô. Nên đọc như chỉ báo tương đối.',
   PWV: '<b>PWV</b> giảm dần từ Nam ra Bắc: trung vị 46,0 mm ở miền Nam, 26,1 mm ở miền Bắc. Dưới 30 mm mới bắt đầu có điểm.',
   AnhSang: '<b>Ánh sáng nhân tạo</b> trải hơn ba bậc độ lớn nên chia lớp theo bậc lũy thừa. 54 % diện tích tối hơn 0,3 nW·cm⁻²·sr⁻¹.',
-  OnDinh: '<b>Độ bền của mức</b>: tỷ lệ trong 1 000 bộ trọng số ngẫu nhiên quanh Fuzzy AHP mà ô vẫn giữ mức gốc. 64,6 % diện tích giữ mức ở ≥ 95 % số lần; các ô kém bền là ô có SI sát mốc 0,2, chủ yếu ở Tây Bắc và Tây Nguyên.',
+  OnDinh: '<b>Độ ổn định của mức</b>: tỷ lệ trong 1 000 bộ trọng số ngẫu nhiên quanh Fuzzy AHP mà ô vẫn giữ mức gốc. 64,6 % diện tích giữ mức ở ≥ 95 % số lần; các ô kém bền là ô có SI sát mốc 0,2, chủ yếu ở Tây Bắc và Tây Nguyên.',
   PTB: '<b>Xác suất đạt mức Trung bình</b>: tỷ lệ số lần ô có SI ≥ 0,4. Chỉ 79 km² đạt ≥ 90 %, gần như cả ở Lai Châu quanh ô SI cao nhất; 866 km² đạt ≥ 50 %. Fansipan đứng hạng 1 trong cả 1 000 lần.',
   AOD: '<b>AOD</b> cao nhất ở đồng bằng sông Hồng (tới 0,76), thấp nhất ở Tây Nguyên. Đo ban ngày, dùng làm đại diện ban đêm.',
 };
@@ -970,7 +970,7 @@ function buildLayerList() {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.layer = 'D' + k; b.textContent = 'Điểm'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', layerCfg(k).name + ', điểm 0–1');
     box.append(nm, a, b);
   }
-  const nm2 = document.createElement('span'); nm2.className = 'nm'; nm2.textContent = 'Độ bền khi trọng số thay đổi';
+  const nm2 = document.createElement('span'); nm2.className = 'nm'; nm2.textContent = 'Độ ổn định khi trọng số thay đổi';
   const c1 = document.createElement('button'); c1.type = 'button'; c1.className = 'chip'; c1.dataset.layer = 'OnDinh'; c1.textContent = 'Giữ mức'; c1.setAttribute('aria-pressed', 'false');
   const c2 = document.createElement('button'); c2.type = 'button'; c2.className = 'chip'; c2.dataset.layer = 'PTB'; c2.textContent = 'P(SI ≥ 0,4)'; c2.setAttribute('aria-pressed', 'false');
   box.append(nm2, c1, c2);
@@ -1585,7 +1585,7 @@ async function loadFigs() {
   buildGallery(man.figures);
 }
 function buildGallery(figs) {
-  $('#gallery').innerHTML = figs.map(f => { const t = `Hình ${f.so}. ${f.ten}`; return `<article class="card"><a class="thumb" href="maps/${f.id}.png" target="_blank" rel="noopener"><img src="maps/xem/${f.id}.jpg" alt="${t}" loading="lazy" width="${f.w || 1600}" height="${f.h || 1400}"></a>
+  $('#gallery').innerHTML = figs.map(f => { const t = `Hình ${f.so}. ${f.ten}`; return `<article class="card"><a class="thumb" href="maps/${f.id}.png" target="_blank" rel="noopener"><img src="maps/xem/nho/${f.id}.jpg" srcset="maps/xem/nho/${f.id}.jpg 720w, maps/xem/${f.id}.jpg 1600w" sizes="(max-width: 640px) 92vw, 380px" alt="${t}" loading="lazy" decoding="async" width="${f.w || 1600}" height="${f.h || 1400}"></a>
     <div class="c"><b>${t}</b><span>${f.mo_ta}</span><div class="links"><a href="maps/${f.id}.png" target="_blank" rel="noopener">PNG 300 dpi</a><a href="maps/${f.id}.pdf" target="_blank" rel="noopener">PDF</a></div></div></article>`; }).join('');
   const n = $('#gallery-count'); if (n) n.textContent = figs.length;
 }
@@ -1608,6 +1608,9 @@ function setTab(t) {
 function showView(id, nav) {
   $$('.view').forEach(v => (v.hidden = v.id !== id));
   $$('[data-nav]').forEach(a => (a.getAttribute('data-nav') === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  // màn hình hẹp: thanh điều hướng cuộn ngang, đưa mục đang chọn vào giữa để không bị khuất
+  const cur = $('.nav [aria-current]'), bar = $('.nav');
+  if (cur && bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
 }
 async function route() {
   const h = (location.hash || '#ke-chuyen').slice(1);
@@ -1635,6 +1638,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const f = FIG[b.dataset.fig]; const im = $('#fig6'); im.src = `maps/xem/${b.dataset.fig}.jpg`; if (f) { if (f.w) { im.width = f.w; im.height = f.h; } $('#fig6cap').textContent = f.chu_thich; }
   }));
   document.addEventListener('click', e => { const a = e.target.closest('[data-goto]'); if (a) { setTimeout(() => setLayer(a.dataset.goto), 50); } });
+  // phím mũi tên, Home, End chuyển giữa các thẻ (theo mẫu tab của WAI-ARIA)
+  $('.tabs').addEventListener('keydown', e => {
+    const tabs = $$('.tabs [data-tab]'); const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    const j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+    if (j < 0) return; e.preventDefault(); tabs[j].focus(); tabs[j].click();
+  });
   $$('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
     const t = b.dataset.tab; const target = t === 'lop' ? 'ban-do' : t === 'ts' ? 'trong-so' : t === 'dn' ? 'dem-nay' : (S.sel ? SLUG[S.sel.ten] : 'diem-ung-vien');
     if (location.hash !== '#' + target) location.hash = target; else setTab(t);
