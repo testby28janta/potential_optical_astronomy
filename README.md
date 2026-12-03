@@ -13,14 +13,7 @@ tiềm năng quan sát thiên văn quang học Việt Nam độ phân giải 1km
 - **Thư viện**: các bản đồ in của tiểu luận theo QCVN 80:2024 (PNG 300 dpi, PDF), liệt kê trong `data/figures.json`.
 - **Phương pháp**: nguồn dữ liệu, ngưỡng, trọng số, quy tắc dự báo, hạn chế.
 
-## Chạy và đưa lên mạng
-
-Không cần bước build hay máy chủ. Thư viện tải từ CDN (MapLibre GL JS 4.7.1, SunCalc 1.9.0, proj4js 2.11.0).
-
-- Xem trên máy: `python3 -m http.server` trong thư mục này rồi mở `http://localhost:8000`.
-- GitHub Pages: Settings → Pages → Deploy from a branch → `main`, thư mục `/ (root)`.
-
-## Phần động
+## Animation
 
 - **Đêm nay** (`#dem-nay`): hoạt ảnh thời tiết theo giờ trên bản đồ: mây, mưa, nhiệt độ và gió dạng hạt chuyển động (nút ▶, thanh trượt có vạch giờ tối thiên văn) và xếp hạng 6 điểm ứng viên cho đêm nay; ngôi sao trên bản đồ đổi màu theo đánh giá.
 - Dữ liệu do workflow `.github/workflows/pages.yml` lấy từ Open-Meteo **mỗi 6 giờ** (nhịp cập nhật của mô hình; lưới 0,5° có 1 155 điểm, giữ dưới giới hạn miễn phí 10 000 lượt/ngày) (`tools/live/fetch_live.py`), ghi vào `data/live/` của bản xuất bản và lưu bản chụp ở nhánh `du-lieu-truc-tiep`. Nếu lần lấy nào lỗi, trang dùng bản chụp gần nhất.
@@ -40,7 +33,7 @@ maps/                 bản đồ in PNG 300 dpi, PDF và ảnh xem trước map
 tools/                các bước dựng lại
 ```
 
-## Khi sửa bản đồ
+## Lưu ý sửa bản đồ
 
 Mọi chỗ trên trang nhắc tới bản đồ in (thư viện, chú thích trong phần câu chuyện, số lượng bản đồ, tỷ lệ khung ảnh) đều đọc từ `data/figures.json`, nên:
 
