@@ -1,0 +1,370 @@
+{
+ "n_runs": 1000,
+ "conc": 50,
+ "w_sd": {
+  "May": 0.065,
+  "DoCao": 0.056,
+  "Seeing": 0.055,
+  "PWV": 0.047,
+  "AnhSang": 0.037,
+  "AOD": 0.033
+ },
+ "w_p5_p95": {
+  "May": [
+   0.229,
+   0.435
+  ],
+  "DoCao": [
+   0.137,
+   0.323
+  ],
+  "Seeing": [
+   0.101,
+   0.282
+  ],
+  "PWV": [
+   0.059,
+   0.209
+  ],
+  "AnhSang": [
+   0.029,
+   0.147
+  ],
+  "AOD": [
+   0.017,
+   0.118
+  ]
+ },
+ "stable_ge95": 2.3,
+ "stable_ge80": 6.5,
+ "stable_lt50": 51.8,
+ "rc_base_km2": 19990,
+ "rc_robust90_km2": 6994,
+ "rc_base_robust90": 35.0,
+ "rc_any_km2": 110084,
+ "rc_area_p5_p95": [
+  5051,
+  37000
+ ],
+ "rank_freq": {
+  "Fansipan": [
+   100.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "Phong Thổ": [
+   0.0,
+   79.6,
+   3.0,
+   11.9,
+   1.7,
+   3.8
+  ],
+  "Lang Biang": [
+   0.0,
+   15.5,
+   68.5,
+   16.0,
+   0.0,
+   0.0
+  ],
+  "Kon Ka Kinh": [
+   0.0,
+   4.9,
+   28.5,
+   66.6,
+   0.0,
+   0.0
+  ],
+  "Chư Yang Sin": [
+   0.0,
+   0.0,
+   0.0,
+   5.5,
+   94.5,
+   0.0
+  ],
+  "Ngọc Linh": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.8,
+   96.2
+  ]
+ },
+ "oat": [
+  {
+   "k": "May",
+   "f": 0.8,
+   "changed": 10.1,
+   "up": 9.3,
+   "down": 0.8,
+   "rc_km2": 18106,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "May",
+   "f": 1.2,
+   "changed": 9.9,
+   "up": 0.5,
+   "down": 9.5,
+   "rc_km2": 20889,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "DoCao",
+   "f": 0.8,
+   "changed": 8.0,
+   "up": 7.9,
+   "down": 0.1,
+   "rc_km2": 21555,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "DoCao",
+   "f": 1.2,
+   "changed": 8.3,
+   "up": 0.1,
+   "down": 8.2,
+   "rc_km2": 18014,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "Seeing",
+   "f": 0.8,
+   "changed": 6.7,
+   "up": 6.7,
+   "down": 0.0,
+   "rc_km2": 21749,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "Seeing",
+   "f": 1.2,
+   "changed": 7.0,
+   "up": 0.0,
+   "down": 7.0,
+   "rc_km2": 17880,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "PWV",
+   "f": 0.8,
+   "changed": 3.9,
+   "up": 3.6,
+   "down": 0.4,
+   "rc_km2": 20121,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "PWV",
+   "f": 1.2,
+   "changed": 4.2,
+   "up": 0.4,
+   "down": 3.8,
+   "rc_km2": 19860,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "AnhSang",
+   "f": 0.8,
+   "changed": 29.7,
+   "up": 0.0,
+   "down": 29.7,
+   "rc_km2": 17710,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "AnhSang",
+   "f": 1.2,
+   "changed": 20.6,
+   "up": 20.6,
+   "down": 0.0,
+   "rc_km2": 21902,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "AOD",
+   "f": 0.8,
+   "changed": 7.0,
+   "up": 0.0,
+   "down": 6.9,
+   "rc_km2": 19581,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  },
+  {
+   "k": "AOD",
+   "f": 1.2,
+   "changed": 5.6,
+   "up": 5.6,
+   "down": 0.0,
+   "rc_km2": 20404,
+   "top": [
+    "Fansipan",
+    "Phong Thổ"
+   ],
+   "order": [
+    "Fansipan",
+    "Phong Thổ",
+    "Lang Biang",
+    "Kon Ka Kinh",
+    "Chư Yang Sin",
+    "Ngọc Linh"
+   ]
+  }
+ ],
+ "stable_by_class": [
+  5.0,
+  0.0,
+  0.0,
+  0.0,
+  19.9
+ ],
+ "robust_by_prov": [
+  [
+   "Điện Biên",
+   3307
+  ],
+  [
+   "Lai Châu",
+   1745
+  ],
+  [
+   "Sơn La",
+   1426
+  ],
+  [
+   "Lào Cai",
+   422
+  ],
+  [
+   "Nghệ An",
+   24
+  ]
+ ]
+}

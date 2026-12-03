@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "thanh_pho",
+"features": [
+{ "type": "Feature", "properties": { "ten": "Hà Nội", "loai": "thu_do" }, "geometry": { "type": "Point", "coordinates": [ 105.85, 21.03 ] } },
+{ "type": "Feature", "properties": { "ten": "Hải Phòng", "loai": "tp" }, "geometry": { "type": "Point", "coordinates": [ 106.68, 20.86 ] } },
+{ "type": "Feature", "properties": { "ten": "Huế", "loai": "tp" }, "geometry": { "type": "Point", "coordinates": [ 107.59, 16.46 ] } },
+{ "type": "Feature", "properties": { "ten": "Đà Nẵng", "loai": "tp" }, "geometry": { "type": "Point", "coordinates": [ 108.21, 16.05 ] } },
+{ "type": "Feature", "properties": { "ten": "TP. Hồ Chí Minh", "loai": "tp" }, "geometry": { "type": "Point", "coordinates": [ 106.7, 10.78 ] } },
+{ "type": "Feature", "properties": { "ten": "Cần Thơ", "loai": "tp" }, "geometry": { "type": "Point", "coordinates": [ 105.78, 10.03 ] } }
+]
+}

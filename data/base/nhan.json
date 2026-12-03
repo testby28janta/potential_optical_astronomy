@@ -1,0 +1,18 @@
+{
+"type": "FeatureCollection",
+"name": "nhan_ban_do",
+"features": [
+{ "type": "Feature", "properties": { "nhan": "QĐ. Hoàng Sa\n(TP. Đà Nẵng)", "loai": "quan_dao" }, "geometry": { "type": "Point", "coordinates": [ 111.9, 15.95 ] } },
+{ "type": "Feature", "properties": { "nhan": "QĐ. Trường Sa\n(tỉnh Khánh Hòa)", "loai": "quan_dao" }, "geometry": { "type": "Point", "coordinates": [ 113.6, 7.3 ] } },
+{ "type": "Feature", "properties": { "nhan": "B I Ể N   Đ Ô N G", "loai": "bien" }, "geometry": { "type": "Point", "coordinates": [ 112.8, 13.2 ] } },
+{ "type": "Feature", "properties": { "nhan": "Vịnh\nBắc Bộ", "loai": "vinh" }, "geometry": { "type": "Point", "coordinates": [ 107.6, 19.9 ] } },
+{ "type": "Feature", "properties": { "nhan": "Vịnh\nThái Lan", "loai": "vinh" }, "geometry": { "type": "Point", "coordinates": [ 102.9, 9.6 ] } },
+{ "type": "Feature", "properties": { "nhan": "TRUNG QUỐC", "loai": "nuoc" }, "geometry": { "type": "Point", "coordinates": [ 106.9, 23.25 ] } },
+{ "type": "Feature", "properties": { "nhan": "LÀO", "loai": "nuoc" }, "geometry": { "type": "Point", "coordinates": [ 104.0, 18.7 ] } },
+{ "type": "Feature", "properties": { "nhan": "THÁI LAN", "loai": "nuoc" }, "geometry": { "type": "Point", "coordinates": [ 102.6, 15.6 ] } },
+{ "type": "Feature", "properties": { "nhan": "CAMPUCHIA", "loai": "nuoc" }, "geometry": { "type": "Point", "coordinates": [ 104.7, 12.6 ] } },
+{ "type": "Feature", "properties": { "nhan": "Fansipan 3 143 m", "loai": "dinh" }, "geometry": { "type": "Point", "coordinates": [ 103.775, 22.303 ] } },
+{ "type": "Feature", "properties": { "nhan": "TÂY BẮC", "loai": "vung" }, "geometry": { "type": "Point", "coordinates": [ 103.4, 21.5 ] } },
+{ "type": "Feature", "properties": { "nhan": "TÂY NGUYÊN", "loai": "vung" }, "geometry": { "type": "Point", "coordinates": [ 108.1, 13.4 ] } }
+]
+}

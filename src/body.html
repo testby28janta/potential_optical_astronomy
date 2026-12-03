@@ -1,0 +1,239 @@
+<header class="top">
+  <a class="brand" href="#ke-chuyen" aria-label="Atlas thiên văn Việt Nam, trang chủ">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#202071"/><path d="M5 22 L11 14 L15 18 L19 11 L25 22 Z" fill="#879f9b"/><circle cx="21" cy="8" r="1.3" fill="#fff"/><circle cx="9" cy="9" r="0.9" fill="#fff"/><circle cx="15" cy="6" r="0.7" fill="#fff"/></svg>
+    <span><span class="long">Atlas thiên văn Việt Nam</span><span class="short" aria-hidden="true"></span><small>Tiềm năng quan sát quang học, mùa khô 2015–2025</small></span>
+  </a>
+  <nav class="nav" aria-label="Các trang">
+    <a href="#ke-chuyen" data-nav="ke-chuyen">Câu chuyện</a>
+    <a href="#ban-do" data-nav="ban-do">Bản đồ</a>
+    <a href="#diem-ung-vien" data-nav="diem-ung-vien">Điểm ứng viên</a>
+    <a href="#thu-vien" data-nav="thu-vien">Thư viện</a>
+    <a href="#phuong-phap" data-nav="phuong-phap">Phương pháp</a>
+  </nav>
+</header>
+
+<!-- ============ CÂU CHUYỆN ============ -->
+<main class="view" id="v-ke-chuyen">
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Trực quan hóa địa lý · GIS-MCDA · Fuzzy AHP</p>
+        <h1>Bầu trời nào ở Việt Nam tối và trong nhất?</h1>
+        <p class="lede">Một đài thiên văn quang học cần nhiều đêm quang mây, không khí khô, ít sol khí, bầu trời tối và nơi đặt kính càng cao càng tốt. Atlas này gộp sáu yếu tố đó cho cả nước trên lưới 1 km, mùa khô 2015–2025, và cho thấy những vùng nào nổi lên.</p>
+        <div class="cta">
+          <a class="btn primary" href="#ban-do">Mở bản đồ khám phá</a>
+          <a class="btn" href="#diem-ung-vien">Xem 6 điểm ứng viên và dự báo đêm nay</a>
+        </div>
+        <div class="facts">
+          <div><b class="num">0,54</b><span>Chỉ số phù hợp SI cao nhất, vùng núi Lai Châu (thang 0–1)</span></div>
+          <div><b class="num">99,1 %</b><span>Diện tích mức Rất cao nằm ở miền Bắc</span></div>
+          <div><b class="num">71,7 %</b><span>Trung vị độ che phủ mây ban đêm mùa khô của cả nước</span></div>
+        </div>
+      </div>
+      <figure>
+        <img data-fig="hinh-4-7-si" src="maps/xem/hinh-4-7-si.jpg" width="1600" height="1660" alt="Bản đồ tiềm năng quan sát thiên văn quang học Việt Nam, năm mức từ Rất thấp đến Rất cao; vùng Rất cao màu xanh tím đậm tập trung ở Tây Bắc.">
+        <figcaption>Bản đồ in theo QCVN 80:2024 (hệ VN-2000, lưới chiếu Lambert).</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter">
+      <div class="txt">
+        <span class="step">1 / 4 · Sáu yếu tố</span>
+        <h2>Mỗi yếu tố được đổi về điểm 0–1</h2>
+        <p>Mây, độ cao, seeing, hơi nước khả giáng (PWV), ánh sáng nhân tạo và sol khí (AOD) có đơn vị khác nhau. Mỗi lớp được đổi sang điểm phù hợp bằng một hàm tuyến tính giữa hai ngưỡng: tốt hơn ngưỡng trên được 1 điểm, kém hơn ngưỡng dưới được 0 điểm.</p>
+        <div class="strip6" role="group" aria-label="Chọn yếu tố để xem bản đồ">
+          <button type="button" data-fig="hinh-4-1-may" aria-pressed="true"><b>Mây</b><span>trọng số 0,33</span></button>
+          <button type="button" data-fig="hinh-4-2-do-cao" aria-pressed="false"><b>Độ cao</b><span>0,22</span></button>
+          <button type="button" data-fig="hinh-4-3-seeing" aria-pressed="false"><b>Seeing</b><span>0,18</span></button>
+          <button type="button" data-fig="hinh-4-4-pwv" aria-pressed="false"><b>PWV</b><span>0,13</span></button>
+          <button type="button" data-fig="hinh-4-5-anh-sang" aria-pressed="false"><b>Ánh sáng</b><span>0,08</span></button>
+          <button type="button" data-fig="hinh-4-6-aod" aria-pressed="false"><b>AOD</b><span>0,06</span></button>
+        </div>
+        <p class="callout">Chỉ ba yếu tố tạo ra khác biệt thật giữa các vùng: mây, độ cao và PWV. Seeing mô hình vượt ngưỡng 2,0″ ở mọi ô nên nhận 0 điểm ở khắp nơi.</p>
+      </div>
+      <figure>
+        <img id="fig6" data-fig="hinh-4-1-may" src="maps/xem/hinh-4-1-may.jpg" width="1600" height="1376" alt="Cặp bản đồ của yếu tố đang chọn: giá trị gốc và điểm phù hợp." loading="lazy">
+        <figcaption id="fig6cap">Độ che phủ mây ban đêm mùa khô: a) giá trị gốc, b) điểm phù hợp.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter">
+      <div class="txt">
+        <span class="step">2 / 4 · Tây Bắc</span>
+        <h2>Vùng Rất cao gần như chỉ có ở Tây Bắc</h2>
+        <p>Các cao nguyên phía tây dãy Hoàng Liên Sơn nằm khuất gió mùa đông bắc nên ít mây hơn hẳn, độ che phủ ban đêm khoảng 51–57 % so với trung vị 71,7 % của cả nước. Nơi đây cũng cao và khô. Ba yếu tố nặng ký nhất cùng thuận lợi một chỗ.</p>
+        <p>Bản đồ liên tục còn chỉ ra điều danh sách điểm ứng viên bỏ sót: 97 % diện tích Điện Biên và khoảng một phần ba Sơn La ở mức Rất cao, dù hai tỉnh không có điểm ứng viên nào.</p>
+        <p><a class="btn" href="#ban-do">Xem trên bản đồ khám phá</a></p>
+      </div>
+      <figure>
+        <img data-fig="hinh-4-8-mien-bac" src="maps/xem/hinh-4-8-mien-bac.jpg" width="1600" height="1710" alt="Bản đồ miền Bắc kèm lát cắt Phong Thổ, Fansipan, Hà Nội: SI cao trên 85 km đầu tuyến và giảm dần khi vào đồng bằng." loading="lazy">
+        <figcaption>Miền Bắc, tỷ lệ 1:6 000 000, kèm lát cắt Phong Thổ – Fansipan – Hà Nội.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter">
+      <div class="txt">
+        <span class="step">3 / 4 · Ba miền</span>
+        <h2>Tây Nguyên cao nhưng nhiều mây; miền Nam thấp và sáng đèn</h2>
+        <p>Bốn điểm ứng viên Tây Nguyên có SI từ 0,178 đến 0,213. Ở cả bốn nơi, mây vượt 70 % và PWV vượt 30 mm, nên hai tiêu chí nặng ký nhất đều cho 0 điểm. Miền Nam không có ô nào cao trên 1 000 m; trong bán kính 25 km quanh TP. Hồ Chí Minh, 89,5 % số ô có bức xạ đèn trên 3 nW·cm⁻²·sr⁻¹.</p>
+        <p>Trung vị SI của ba miền gần như bằng nhau (0,122; 0,121; 0,115). Khác biệt nằm ở phần đuôi cao: chỉ miền Bắc có diện tích Rất cao đáng kể.</p>
+      </div>
+      <figure>
+        <img data-fig="hinh-4-9-mien-trung" src="maps/xem/hinh-4-9-mien-trung.jpg" width="1600" height="2378" alt="Bản đồ miền Trung với bốn điểm ứng viên Tây Nguyên và biểu đồ đóng góp từng tiêu chí." loading="lazy">
+        <figcaption>Miền Trung, kèm hai quần đảo Hoàng Sa, Trường Sa và đóng góp từng tiêu chí tại bốn điểm ứng viên.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter">
+      <div class="txt">
+        <span class="step">4 / 4 · Đọc cho đúng</span>
+        <h2>Khí hậu tốt không có nghĩa là đêm nào cũng quan sát được</h2>
+        <p>Năm mức tiềm năng là xếp hạng tương đối trong Việt Nam: ô tốt nhất chưa đạt một nửa thang 0–1. Mây, PWV và seeing lấy từ ERA5 với ô gốc khoảng 28 km, nên ranh giới mềm trên bản đồ không phải ranh giới thật.</p>
+        <p>Vì vậy trang Điểm ứng viên đặt hai loại thông tin cạnh nhau: khí hậu mùa khô 2015–2025 cho biết nơi nào tốt về lâu dài, còn dự báo ba mô hình cho biết đêm nay có quan sát được không.</p>
+        <div class="cta" style="display:flex;gap:0.6rem;flex-wrap:wrap"><a class="btn primary" href="#diem-ung-vien">Dự báo đêm nay ở 6 điểm</a><a class="btn" href="#trong-so">Tự đặt trọng số</a></div>
+      </div>
+      <figure>
+        <img data-fig="hinh-4-10-mien-nam" src="maps/xem/hinh-4-10-mien-nam.jpg" width="1600" height="1222" alt="Bản đồ miền Nam kèm biểu đồ tỷ lệ ô sáng đèn theo khoảng cách tới TP. Hồ Chí Minh." loading="lazy">
+        <figcaption>Miền Nam, kèm tỷ lệ ô sáng theo khoảng cách tới TP. Hồ Chí Minh.</figcaption>
+      </figure>
+    </section>
+  </div>
+  <footer class="foot wrap">Vương Sỹ Tú Anh · Tiểu luận môn Trực quan hóa địa lý, Trường Đại học Khoa học Tự nhiên, ĐHQGHN · Dữ liệu kế thừa từ Tô Khánh Ly (2026) · <a href="#phuong-phap">Dữ liệu và phương pháp</a></footer>
+</main>
+
+<!-- ============ BẢN ĐỒ ============ -->
+<main class="view" id="v-app" hidden>
+  <div class="app">
+    <div class="mapbox">
+      <div id="map" role="region" aria-label="Bản đồ tương tác. Bấm vào một điểm để xem giá trị."></div>
+      <div class="loading" id="loading">Đang tải dữ liệu lưới 1 km…</div>
+      <div class="legend" id="legend" aria-live="polite"></div>
+      <div class="mapnote">Web Mercator; bản đồ in theo QCVN 80:2024 ở <a href="#thu-vien">Thư viện</a> · Dữ liệu: Tô Khánh Ly (2026)</div>
+    </div>
+    <aside class="panel" aria-label="Bảng điều khiển">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-lop" aria-selected="true" data-tab="lop">Lớp bản đồ</button>
+        <button role="tab" id="tab-ts" aria-selected="false" data-tab="ts">Trọng số</button>
+        <button role="tab" id="tab-uv" aria-selected="false" data-tab="uv">Điểm ứng viên</button>
+      </div>
+
+      <section class="pane" id="pane-lop" role="tabpanel" aria-labelledby="tab-lop">
+        <div class="si-pick"><b>Chỉ số phù hợp SI</b><button type="button" class="chip" data-layer="SI" aria-pressed="true">Xem</button></div>
+        <div class="lyr" id="lyrlist"><span class="h">Yếu tố</span><span class="h">Giá trị gốc</span><span class="h">Điểm 0–1</span></div>
+        <div class="row"><label for="opac">Độ mờ lớp</label><input type="range" id="opac" min="20" max="100" value="100"><output id="opacv" class="num">100 %</output></div>
+        <div class="desc" id="lyrdesc"></div>
+        <p class="hint">Bấm vào bất kỳ đâu trên đất liền để xem 6 giá trị gốc, 6 điểm và SI tại ô 1 km đó.</p>
+      </section>
+
+      <section class="pane" id="pane-ts" role="tabpanel" aria-labelledby="tab-ts" hidden>
+        <p class="hint">Kéo thanh trượt để đổi tầm quan trọng của từng yếu tố. Trọng số tự chuẩn hóa để tổng bằng 1; bản đồ SI tính lại trên toàn bộ lưới.</p>
+        <div id="wlist" style="display:grid;gap:0.55rem"></div>
+        <div class="row" style="justify-content:space-between"><span class="num" id="wsum" style="font-size:0.85rem;color:var(--muted)"></span><button type="button" class="btn" id="wreset">Về trọng số Fuzzy AHP</button></div>
+        <div>
+          <h3 style="margin-bottom:0.4rem">Xếp hạng 6 điểm ứng viên</h3>
+          <table class="rank" id="ranktab"><thead><tr><th>Hạng</th><th>Điểm</th><th style="text-align:right">SI</th><th style="text-align:right">So với gốc</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div>
+          <h3 style="margin-bottom:0.4rem">Diện tích theo mức tiềm năng</h3>
+          <div class="areabar" id="areabar"></div>
+          <p class="hint" style="margin-top:0.4rem" id="areanote">Mốc lớp giữ nguyên 0,10; 0,14; 0,21; 0,29. Diện tích hiệu chỉnh theo vĩ độ nên không bị Web Mercator phóng to.</p>
+        </div>
+        <div class="desc"><b>Kết quả phân tích độ nhạy.</b> Với 1 000 bộ trọng số ngẫu nhiên quanh Fuzzy AHP (độ lệch chuẩn 0,03–0,07), Fansipan đứng hạng 1 trong 100 % số lần, Phong Thổ hạng 2 trong 80 %. Vùng lõi Rất cao bền (xác suất ≥ 90 %) rộng khoảng 7 000 km², chủ yếu ở Điện Biên, Lai Châu và Sơn La. <a href="#ban-do" data-goto="PRatCao">Xem bản đồ độ bền</a></div>
+      </section>
+
+      <section class="pane" id="pane-uv" role="tabpanel" aria-labelledby="tab-uv" hidden>
+        <p class="hint">Chọn một trong 6 điểm ứng viên. Bảng tiêu chí là khí hậu mùa khô 2015–2025; khung dưới là dự báo cho đêm nay.</p>
+        <div class="cands" id="cands"></div>
+        <label class="cselect-wrap"><span class="eyebrow" style="display:none">Điểm ứng viên</span><select class="cselect" id="cselect" aria-label="Chọn điểm ứng viên"></select></label>
+        <div class="detail" id="detail" hidden></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ THƯ VIỆN ============ -->
+<main class="view" id="v-thu-vien" hidden>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Bản đồ in · QCVN 80:2024</p>
+      <h1>Thư viện bản đồ</h1>
+      <p><span id="gallery-count">12</span> bản đồ của tiểu luận, dựng trên hệ VN-2000, lưới chiếu Lambert hình nón đồng góc (vĩ tuyến chuẩn 11° và 21°B, kinh tuyến trục 108°Đ), lưới tọa độ phẳng VN-2000 tính bằng km. Mỗi bản đồ có bản PNG 300 dpi và PDF.</p>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</main>
+
+<!-- ============ PHƯƠNG PHÁP ============ -->
+<main class="view" id="v-phuong-phap" hidden>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Dữ liệu và phương pháp</p>
+      <h1>Atlas được làm như thế nào</h1>
+      <p>Sáu lớp tiêu chí được chuẩn hóa bằng hàm thành viên mờ, gộp bằng trọng số Fuzzy AHP thành chỉ số phù hợp SI, rồi phân thành năm mức bằng ngắt tự nhiên Jenks.</p>
+    </div>
+    <div class="doc">
+      <section>
+        <h2>Dữ liệu</h2>
+        <p>Sáu lớp được xử lý trên Google Earth Engine cho các mùa khô 2015–2025 và đưa về lưới 1 km (Tô Khánh Ly, 2026). Mây và PWV chỉ dùng các giờ 19:00–04:00 giờ địa phương. Giá trị mỗi ô là trung vị nhiều năm của các trung vị theo năm.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Tiêu chí</th><th>Nguồn</th><th>Độ phân giải gốc</th><th>Đơn vị</th></tr></thead>
+          <tbody>
+            <tr><td>Độ che phủ mây</td><td>ERA5, tổng lượng mây, giờ đêm (Hersbach và cs., 2020)</td><td class="n">0,25° (~28 km)</td><td>%</td></tr>
+            <tr><td>Độ cao</td><td>JAXA ALOS AW3D30 v4.1, trung vị về ô 1 km</td><td class="n">30 m</td><td>m</td></tr>
+            <tr><td>Seeing</td><td>ERA5 37 mực áp suất, mô hình Wu và cs. (2021), hiệu chỉnh IGRA</td><td class="n">0,25°</td><td>″</td></tr>
+            <tr><td>PWV</td><td>ERA5, tổng cột hơi nước, giờ đêm</td><td class="n">0,25°</td><td>mm</td></tr>
+            <tr><td>Ánh sáng nhân tạo</td><td>VIIRS DNB, bức xạ trung bình năm (Elvidge và cs., 2017)</td><td class="n">~463 m</td><td>nW·cm⁻²·sr⁻¹</td></tr>
+            <tr><td>AOD</td><td>MODIS MCD19A2, 550 nm, đo ban ngày</td><td class="n">1 km</td><td>không thứ nguyên</td></tr>
+          </tbody></table></div>
+      </section>
+      <section>
+        <h2>Chuẩn hóa và trọng số</h2>
+        <p>Mỗi tiêu chí được đổi về điểm sᵢ trong [0, 1] bằng hàm tuyến tính giữa ngưỡng tốt aᵢ và ngưỡng kém bᵢ; với độ cao, chiều ngược lại. Chỉ số phù hợp là tổng có trọng số:</p>
+        <div class="formula">SI = Σ wᵢ · sᵢ &nbsp;&nbsp; (Σ wᵢ = 1, 0 ≤ SI ≤ 1)</div>
+        <div class="tbl"><table>
+          <thead><tr><th>Tiêu chí</th><th>Điểm 1 khi</th><th>Điểm 0 khi</th><th>Trọng số wᵢ</th></tr></thead>
+          <tbody id="thr"></tbody></table></div>
+        <p>Trọng số lấy từ ma trận so sánh cặp Saaty 6 × 6 biểu diễn bằng số mờ tam giác, tỷ số nhất quán CR = 0,07 &lt; 0,10. SI được phân thành 5 mức Jenks với các mốc 0,10; 0,14; 0,21; 0,29. Năm mức là xếp hạng tương đối trong Việt Nam.</p>
+      </section>
+      <section>
+        <h2>Hệ tọa độ và diện tích</h2>
+        <p>Dữ liệu gốc ở hệ VN-2000, lưới chiếu Lambert theo QCVN 80:2024; phép chuyển sang WGS 84 dùng 7 tham số của Quyết định 05/2007/QĐ-BTNMT. Bản đồ tương tác trên web dùng Web Mercator (EPSG:3857), vốn phóng to diện tích khoảng 2–18 % ở vĩ độ Việt Nam. Vì vậy mọi số liệu diện tích trong bài được tính trên lưới VN-2000 1 km². Phần diện tích ở thanh trượt trọng số tính trên lưới web nhưng nhân hệ số cos²(vĩ độ) cho từng ô để khử phóng đại.</p>
+        <p>Bản đồ nền tự dựng từ dữ liệu nền của tiểu luận, thể hiện quần đảo Hoàng Sa (TP. Đà Nẵng) và quần đảo Trường Sa (tỉnh Khánh Hòa), không dùng bản đồ nền của bên thứ ba.</p>
+      </section>
+      <section>
+        <h2>Dự báo đêm nay</h2>
+        <p>Trang Điểm ứng viên gọi Open-Meteo tại tọa độ điểm, lấy cùng lúc ba mô hình ECMWF IFS, GFS và ICON, và chỉ xét các giờ tối thiên văn (Mặt Trời dưới −18°, tính bằng SunCalc). Mỗi giờ của mỗi mô hình được xếp như sau.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Biến</th><th>Tốt khi</th><th>Kém khi</th></tr></thead>
+          <tbody>
+            <tr><td>Mây tổng</td><td class="n">≤ 20 %</td><td class="n">≥ 60 %</td></tr>
+            <tr><td>Khả năng mưa</td><td class="n">≤ 10 %</td><td class="n">≥ 40 %</td></tr>
+            <tr><td>Độ ẩm tương đối</td><td class="n">≤ 85 %</td><td class="n">≥ 95 %</td></tr>
+            <tr><td>Nhiệt độ trừ điểm sương</td><td class="n">≥ 4 °C</td><td class="n">≤ 1 °C</td></tr>
+            <tr><td>Gió ở 10 m</td><td class="n">≤ 6 m/s</td><td class="n">≥ 10 m/s</td></tr>
+          </tbody></table></div>
+        <p>Một giờ là Tốt khi đạt mọi mức Tốt, Kém khi chạm một mức Kém, còn lại là Trung bình; mức của giờ lấy theo mô hình ở giữa. Cả đêm là Phù hợp khi có ít nhất 3 giờ Tốt liền nhau, Tạm được khi có giờ Tốt hoặc phần lớn là Trung bình, còn lại là Không phù hợp. Độ tin cậy Cao khi ba mô hình cùng mức ở phần lớn các giờ, Thấp khi có giờ một mô hình xếp Tốt còn mô hình khác xếp Kém. Các mốc là quy tắc tham khảo của tác giả, không phải tiêu chuẩn; mô hình toàn cầu thô hơn địa hình núi nên có thể sai ở đỉnh núi. Cách trình bày tham khảo trạm TROPAS (Quy Nhơn).</p>
+      </section>
+      <section>
+        <h2>Hạn chế</h2>
+        <ul>
+          <li>Mây, PWV và seeing có độ phân giải gốc khoảng 28 km; lưới 1 km chỉ là lưới hiển thị.</li>
+          <li>Seeing là giá trị mô hình (3,04–3,31″), lớn hơn nhiều so với khoảng 0,8″ đo tại đài Timau, Indonesia; tiêu chí này nhận 0 điểm ở mọi ô.</li>
+          <li>AOD đo ban ngày, dùng làm đại diện cho ban đêm.</li>
+          <li>Mỗi ô là trung vị khí hậu mùa khô; bản đồ không thay thế dự báo thời tiết.</li>
+          <li>Phân tích độ nhạy (nhiễu từng trọng số ±20 % và 1 000 lần Monte Carlo Dirichlet) cho thấy thứ hạng điểm ứng viên và lõi Rất cao ở Tây Bắc bền, nhưng ranh giới giữa các mức thấp rất nhạy: chỉ 2,3 % diện tích giữ mức ở ≥ 95 % số lần. Năm mức vì thế nên đọc như xếp hạng tương đối.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Nguồn và ghi công</h2>
+        <ul>
+          <li>Dữ liệu tiêu chí, trọng số và điểm ứng viên: Tô Khánh Ly (2026), khóa luận tốt nghiệp, USTH.</li>
+          <li>Dữ liệu thời tiết: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), gồm ECMWF IFS, NOAA GFS, DWD ICON và CAMS (AOD).</li>
+          <li>Thư viện: MapLibre GL JS 4.7.1, SunCalc 1.9.0 (Vladimir Agafonkin), proj4js 2.11.0.</li>
+          <li>Bản đồ in: QGIS 3.34; xử lý: GDAL, Python.</li>
+          <li>Tác giả: Vương Sỹ Tú Anh, tiểu luận cuối kỳ môn Trực quan hóa địa lý, Trường Đại học Khoa học Tự nhiên, ĐHQGHN, 2026.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>

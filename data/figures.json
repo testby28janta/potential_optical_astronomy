@@ -1,0 +1,125 @@
+{
+ "_ghi_chu": "Danh mục bản đồ in. Thêm, bớt hay đổi tên một bản đồ chỉ cần sửa tệp này rồi chạy tools/rebuild.py; w, h là kích thước ảnh xem trước do tools/maps_to_web.py ghi lại.",
+ "figures": [
+  {
+   "id": "hinh-1-1-khu-vuc",
+   "so": "1.1",
+   "nguon": "H_F1",
+   "ten": "Khu vực nghiên cứu",
+   "mo_ta": "Độ cao địa hình, ba miền và 6 điểm ứng viên; 1:15 000 000",
+   "chu_thich": "Khu vực nghiên cứu: địa hình, ranh giới ba miền, sáu điểm ứng viên và hai đài thiên văn hiện có.",
+   "w": 1600,
+   "h": 1660
+  },
+  {
+   "id": "hinh-4-1-may",
+   "so": "4.1",
+   "nguon": "H4_May",
+   "ten": "Độ che phủ mây ban đêm",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:26 000 000",
+   "chu_thich": "Độ che phủ mây ban đêm mùa khô: a) giá trị gốc, b) điểm phù hợp.",
+   "w": 1600,
+   "h": 1376
+  },
+  {
+   "id": "hinh-4-2-do-cao",
+   "so": "4.2",
+   "nguon": "H4_DoCao",
+   "ten": "Độ cao địa hình",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:26 000 000",
+   "chu_thich": "Độ cao địa hình: a) giá trị gốc, b) điểm phù hợp.",
+   "w": 1600,
+   "h": 1395
+  },
+  {
+   "id": "hinh-4-3-seeing",
+   "so": "4.3",
+   "nguon": "H4_Seeing",
+   "ten": "Seeing (mô hình)",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:26 000 000",
+   "chu_thich": "Seeing theo mô hình: a) giá trị gốc, b) điểm phù hợp (bằng 0 ở mọi ô).",
+   "w": 1600,
+   "h": 1376
+  },
+  {
+   "id": "hinh-4-4-pwv",
+   "so": "4.4",
+   "nguon": "H4_PWV",
+   "ten": "Hơi nước khả giáng",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:26 000 000",
+   "chu_thich": "Hơi nước khả giáng: a) giá trị gốc, b) điểm phù hợp.",
+   "w": 1600,
+   "h": 1376
+  },
+  {
+   "id": "hinh-4-5-anh-sang",
+   "so": "4.5",
+   "nguon": "H4_AnhSang",
+   "ten": "Ánh sáng nhân tạo",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:26 000 000",
+   "chu_thich": "Ánh sáng nhân tạo ban đêm: a) giá trị gốc, b) điểm phù hợp.",
+   "w": 1600,
+   "h": 1376
+  },
+  {
+   "id": "hinh-4-6-aod",
+   "so": "4.6",
+   "nguon": "H4_AOD",
+   "ten": "Sol khí (AOD)",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:26 000 000",
+   "chu_thich": "Độ sâu quang học sol khí: a) giá trị gốc, b) điểm phù hợp.",
+   "w": 1600,
+   "h": 1376
+  },
+  {
+   "id": "hinh-4-7-si",
+   "so": "4.7",
+   "nguon": "H_F9",
+   "ten": "Tiềm năng tổng hợp",
+   "mo_ta": "Năm mức Jenks; 1:15 000 000",
+   "chu_thich": "Tiềm năng quan sát thiên văn quang học Việt Nam, mùa khô 2015–2025.",
+   "w": 1600,
+   "h": 1660
+  },
+  {
+   "id": "hinh-4-8-mien-bac",
+   "so": "4.8",
+   "nguon": "H4_mien_Bac",
+   "ten": "Miền Bắc",
+   "mo_ta": "Kèm lát cắt Phong Thổ – Fansipan – Hà Nội; 1:6 000 000",
+   "chu_thich": "Tiềm năng quan sát thiên văn quang học miền Bắc, kèm lát cắt Phong Thổ – Fansipan – Hà Nội.",
+   "w": 1600,
+   "h": 1710
+  },
+  {
+   "id": "hinh-4-9-mien-trung",
+   "so": "4.9",
+   "nguon": "H4_mien_Trung",
+   "ten": "Miền Trung",
+   "mo_ta": "Kèm Hoàng Sa, Trường Sa và đóng góp từng tiêu chí; 1:6 000 000",
+   "chu_thich": "Tiềm năng quan sát thiên văn quang học miền Trung, kèm hai quần đảo Hoàng Sa, Trường Sa và đóng góp của từng tiêu chí tại bốn điểm ứng viên.",
+   "w": 1600,
+   "h": 2378
+  },
+  {
+   "id": "hinh-4-10-mien-nam",
+   "so": "4.10",
+   "nguon": "H4_mien_Nam",
+   "ten": "Miền Nam",
+   "mo_ta": "Kèm vành đai ánh sáng quanh TP. Hồ Chí Minh; 1:6 000 000",
+   "chu_thich": "Tiềm năng quan sát thiên văn quang học miền Nam, kèm tỷ lệ ô sáng theo khoảng cách tới TP. Hồ Chí Minh.",
+   "w": 1600,
+   "h": 1222
+  },
+  {
+   "id": "hinh-4-13-do-ben",
+   "so": "4.13",
+   "nguon": "H4_DoNhay",
+   "ten": "Độ bền khi trọng số thay đổi",
+   "mo_ta": "Monte Carlo 1 000 lần; 1:26 000 000 và 1:9 000 000",
+   "chu_thich": "Độ bền của kết quả khi trọng số thay đổi: a) tỷ lệ lần giữ mức gốc, b) xác suất thuộc mức Rất cao ở miền Bắc.",
+   "w": 1600,
+   "h": 1275
+  }
+ ]
+}
