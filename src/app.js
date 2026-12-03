@@ -195,20 +195,20 @@ function addLabels() {
   for (const f of B.thanh_pho.features) {
     const el = document.createElement('div');
     const cap = /Hà Nội/i.test(f.properties.ten);
-    el.className = 'city' + (cap ? ' capital' : ''); el.innerHTML = `<i></i>${f.properties.ten}`;
-    mk(el, f.geometry.coordinates, 'left').setOffset([-4, 0]);
+    el.className = 'city' + (cap ? ' capital' : ''); el.innerHTML = `<i></i><span class="pt-lbl">${f.properties.ten}</span>`;
+    mk(el, f.geometry.coordinates);
   }
   for (const f of B.dai_thien_van.features) {
     const el = document.createElement('div'); el.className = 'obs';
-    el.innerHTML = `<svg width="12" height="9" viewBox="0 0 12 9" aria-hidden="true"><path d="M1 8.5 A5 5 0 0 1 11 8.5 Z" fill="#1d2433"/></svg>${f.properties.ten}`;
-    mk(el, f.geometry.coordinates, 'left').setOffset([-6, 0]);
+    el.innerHTML = `<svg width="12" height="9" viewBox="0 0 12 9" aria-hidden="true"><path d="M1 8.5 A5 5 0 0 1 11 8.5 Z" fill="#1d2433"/></svg><span class="pt-lbl">${f.properties.ten}</span>`;
+    mk(el, f.geometry.coordinates);
   }
   for (const c of S.cand) {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'cand'; el.dataset.slug = SLUG[c.ten];
     el.setAttribute('aria-label', `Điểm ứng viên ${c.ten}, ${c.tinh}`);
-    el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#e8a33d" stroke="#5a3a00" stroke-width="1.2"/></svg><span>${c.ten}</span>`;
+    el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#e8a33d" stroke="#5a3a00" stroke-width="1.2"/></svg><span class="pt-lbl">${c.ten}</span>`;
     el.addEventListener('click', e => { e.stopPropagation(); location.hash = SLUG[c.ten]; });
-    c.marker = mk(el, [c.lon, c.lat], 'left'); c.marker.setOffset([-9, 0]); c.el = el;
+    c.marker = mk(el, [c.lon, c.lat]); c.el = el;
   }
 }
 

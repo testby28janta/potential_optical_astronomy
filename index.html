@@ -171,13 +171,22 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .lbl.quan_dao { color: #1d2433; font-size: 11px; font-weight: 600; }
 .lbl.vung { color: #3b4458; letter-spacing: 0.14em; font-size: 11px; font-weight: 600; }
 .lbl.dinh { color: #3b4458; font-size: 10px; }
-.city { pointer-events: none; display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #1d2433; text-shadow: 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
-.city i { width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid #1d2433; display: inline-block; }
+/* Điểm (thành phố, đài thiên văn, ứng viên): phần tử marker chỉ to bằng ký hiệu và neo đúng tâm ký hiệu;
+   nhãn chữ đặt tuyệt đối bên phải nên cỡ chữ, phông hay việc ẩn nhãn khi thu nhỏ không làm lệch điểm.
+   Không đặt position cho các lớp này: maplibregl-marker cần position:absolute. */
+.city, .obs, .cand { display: block; }
+.city { pointer-events: none; width: 8px; height: 8px; }
+.city i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid #1d2433; }
 .city.capital i { border-color: #c0392b; background: #c0392b; }
-.obs { pointer-events: none; display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: #1d2433; font-style: italic; text-shadow: 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
-.cand { position: relative; display: flex; align-items: center; gap: 4px; cursor: pointer; background: none; border: 0; padding: 0; font-size: 11.5px; font-weight: 700; color: #1d2433; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
-.cand svg { flex: none; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)); }
-.cand .pulse { position: absolute; left: 9px; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid #d98a1c; opacity: 0; pointer-events: none; }
+.obs { pointer-events: none; width: 12px; height: 9px; }
+.obs svg { display: block; }
+.cand { width: 18px; height: 18px; cursor: pointer; background: none; border: 0; padding: 0; }
+.cand svg { display: block; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)); }
+.pt-lbl { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; color: #1d2433; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; }
+.city .pt-lbl { left: 12px; font-size: 11px; font-weight: 600; }
+.obs .pt-lbl { left: 16px; font-size: 10.5px; font-style: italic; }
+.cand .pt-lbl { left: 22px; font-size: 11.5px; font-weight: 700; pointer-events: auto; }
+.cand .pulse { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid #d98a1c; opacity: 0; pointer-events: none; }
 .cand.on .pulse { animation: pulse 1.1s ease-out 2; }
 .cand.on span { color: #8a4b00; }
 @keyframes pulse { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(3); opacity: 0; } }
@@ -747,20 +756,20 @@ function addLabels() {
   for (const f of B.thanh_pho.features) {
     const el = document.createElement('div');
     const cap = /Hà Nội/i.test(f.properties.ten);
-    el.className = 'city' + (cap ? ' capital' : ''); el.innerHTML = `<i></i>${f.properties.ten}`;
-    mk(el, f.geometry.coordinates, 'left').setOffset([-4, 0]);
+    el.className = 'city' + (cap ? ' capital' : ''); el.innerHTML = `<i></i><span class="pt-lbl">${f.properties.ten}</span>`;
+    mk(el, f.geometry.coordinates);
   }
   for (const f of B.dai_thien_van.features) {
     const el = document.createElement('div'); el.className = 'obs';
-    el.innerHTML = `<svg width="12" height="9" viewBox="0 0 12 9" aria-hidden="true"><path d="M1 8.5 A5 5 0 0 1 11 8.5 Z" fill="#1d2433"/></svg>${f.properties.ten}`;
-    mk(el, f.geometry.coordinates, 'left').setOffset([-6, 0]);
+    el.innerHTML = `<svg width="12" height="9" viewBox="0 0 12 9" aria-hidden="true"><path d="M1 8.5 A5 5 0 0 1 11 8.5 Z" fill="#1d2433"/></svg><span class="pt-lbl">${f.properties.ten}</span>`;
+    mk(el, f.geometry.coordinates);
   }
   for (const c of S.cand) {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'cand'; el.dataset.slug = SLUG[c.ten];
     el.setAttribute('aria-label', `Điểm ứng viên ${c.ten}, ${c.tinh}`);
-    el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#e8a33d" stroke="#5a3a00" stroke-width="1.2"/></svg><span>${c.ten}</span>`;
+    el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#e8a33d" stroke="#5a3a00" stroke-width="1.2"/></svg><span class="pt-lbl">${c.ten}</span>`;
     el.addEventListener('click', e => { e.stopPropagation(); location.hash = SLUG[c.ten]; });
-    c.marker = mk(el, [c.lon, c.lat], 'left'); c.marker.setOffset([-9, 0]); c.el = el;
+    c.marker = mk(el, [c.lon, c.lat]); c.el = el;
   }
 }
 
