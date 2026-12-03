@@ -1,14 +1,17 @@
-# Xuất bản website lên GitHub Pages mỗi khi đẩy lên nhánh main.
+# Xuất bản website lên GitHub Pages.
+# Chạy khi đẩy lên main và tự chạy mỗi 3 giờ để làm mới dự báo mây và xếp hạng đêm nay.
 # Cần đặt Settings → Pages → Source = "GitHub Actions".
 name: Xuất bản GitHub Pages
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 */3 * * *'   # 3 giờ một lần (giờ UTC)
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # ghi bản chụp dữ liệu vào nhánh du-lieu-truc-tiep
   pages: write
   id-token: write
 
@@ -24,6 +27,27 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Lấy dự báo từ Open-Meteo
+        id: live
+        continue-on-error: true
+        run: python3 tools/live/fetch_live.py --out data/live
+
+      - name: Lưu bản chụp vào nhánh du-lieu-truc-tiep
+        if: steps.live.outcome == 'success'
+        run: |
+          tmp=$(mktemp -d) && cp data/live/*.json "$tmp"/ && cd "$tmp"
+          git init -q -b du-lieu-truc-tiep
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Dự báo cập nhật $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" du-lieu-truc-tiep
+
+      - name: Dùng bản chụp gần nhất nếu không lấy được dự báo
+        if: steps.live.outcome != 'success'
+        run: |
+          mkdir -p data/live
+          if git fetch -q --depth 1 origin du-lieu-truc-tiep; then git archive FETCH_HEAD | tar -x -C data/live; else echo "Chưa có bản chụp nào"; fi
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

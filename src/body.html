@@ -7,6 +7,7 @@
     <a href="#ke-chuyen" data-nav="ke-chuyen">Câu chuyện</a>
     <a href="#ban-do" data-nav="ban-do">Bản đồ</a>
     <a href="#diem-ung-vien" data-nav="diem-ung-vien">Điểm ứng viên</a>
+    <a href="#dem-nay" data-nav="dem-nay">Đêm nay</a>
     <a href="#thu-vien" data-nav="thu-vien">Thư viện</a>
     <a href="#phuong-phap" data-nav="phuong-phap">Phương pháp</a>
   </nav>
@@ -22,7 +23,7 @@
         <p class="lede">Một đài thiên văn quang học cần nhiều đêm quang mây, không khí khô, ít sol khí, bầu trời tối và nơi đặt kính càng cao càng tốt. Atlas này gộp sáu yếu tố đó cho cả nước trên lưới 1 km, mùa khô 2015–2025, và cho thấy những vùng nào nổi lên.</p>
         <div class="cta">
           <a class="btn primary" href="#ban-do">Mở bản đồ khám phá</a>
-          <a class="btn" href="#diem-ung-vien">Xem 6 điểm ứng viên và dự báo đêm nay</a>
+          <a class="btn" href="#dem-nay">Mây và 6 điểm ứng viên đêm nay</a>
         </div>
         <div class="facts">
           <div><b class="num">0,54</b><span>Chỉ số phù hợp SI cao nhất, vùng núi Lai Châu (thang 0–1)</span></div>
@@ -108,6 +109,7 @@
       <div id="map" role="region" aria-label="Bản đồ tương tác. Bấm vào một điểm để xem giá trị."></div>
       <div class="loading" id="loading">Đang tải dữ liệu lưới 1 km…</div>
       <div class="legend" id="legend" aria-live="polite"></div>
+      <div class="tourcap" id="tourcap" hidden aria-live="polite"></div>
       <div class="mapnote">Web Mercator; bản đồ in theo QCVN 80:2024 ở <a href="#thu-vien">Thư viện</a> · Dữ liệu: Tô Khánh Ly (2026)</div>
     </div>
     <aside class="panel" aria-label="Bảng điều khiển">
@@ -115,6 +117,7 @@
         <button role="tab" id="tab-lop" aria-selected="true" data-tab="lop">Lớp bản đồ</button>
         <button role="tab" id="tab-ts" aria-selected="false" data-tab="ts">Trọng số</button>
         <button role="tab" id="tab-uv" aria-selected="false" data-tab="uv">Điểm ứng viên</button>
+        <button role="tab" id="tab-dn" aria-selected="false" data-tab="dn">Đêm nay</button>
       </div>
 
       <section class="pane" id="pane-lop" role="tabpanel" aria-labelledby="tab-lop">
@@ -142,10 +145,28 @@
       </section>
 
       <section class="pane" id="pane-uv" role="tabpanel" aria-labelledby="tab-uv" hidden>
-        <p class="hint">Chọn một trong 6 điểm ứng viên. Bảng tiêu chí là khí hậu mùa khô 2015–2025; khung dưới là dự báo cho đêm nay.</p>
+        <div class="row" style="justify-content:space-between;align-items:flex-start;gap:0.8rem"><p class="hint" style="margin:0">Chọn một trong 6 điểm ứng viên. Bảng tiêu chí là khí hậu mùa khô 2015–2025; khung dưới là dự báo cho đêm nay.</p><button type="button" class="btn" id="tourbtn" style="flex:none">Bay qua 6 điểm</button></div>
         <div class="cands" id="cands"></div>
         <label class="cselect-wrap"><span class="eyebrow" style="display:none">Điểm ứng viên</span><select class="cselect" id="cselect" aria-label="Chọn điểm ứng viên"></select></label>
         <div class="detail" id="detail" hidden></div>
+      </section>
+      <section class="pane" id="pane-dn" role="tabpanel" aria-labelledby="tab-dn" hidden>
+        <p class="livemeta" id="livemeta">Đang tải dự báo…</p>
+        <div class="cloudbox" id="cloudbox" hidden>
+          <div class="row" style="justify-content:space-between"><b>Mây dự báo theo giờ</b><label class="sw"><input type="checkbox" id="cshow" checked> Hiện trên bản đồ</label></div>
+          <div class="cloudctl">
+            <button type="button" class="btn play" id="cplay" aria-label="Chạy mây dự báo theo giờ">▶</button>
+            <input type="range" id="ctime" min="0" max="0" step="1" value="0" aria-label="Giờ dự báo">
+          </div>
+          <div class="ctimev"><output id="ctimev" class="num"></output><span class="hint">vạch tối trên thanh trượt: giờ tối thiên văn</span></div>
+          <div class="ckey"><span>Quang</span><i></i><span>Kín mây</span></div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:0.2rem">Đêm nay ở 6 điểm ứng viên</h3>
+          <p class="hint" style="margin-bottom:0.5rem">Xếp từ hợp quan sát nhất; ngôi sao trên bản đồ đổi màu theo đánh giá. Bấm một điểm để xem chi tiết từng giờ.</p>
+          <ol class="tn-list" id="tonight"></ol>
+        </div>
+        <p class="src">Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): lớp mây là mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 3 giờ và xuất bản lại trang.</p>
       </section>
     </aside>
   </div>

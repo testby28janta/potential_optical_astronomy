@@ -20,12 +20,21 @@ Không cần bước build hay máy chủ. Thư viện tải từ CDN (MapLibre 
 - Xem trên máy: `python3 -m http.server` trong thư mục này rồi mở `http://localhost:8000`.
 - GitHub Pages: Settings → Pages → Deploy from a branch → `main`, thư mục `/ (root)`.
 
+## Phần động
+
+- **Đêm nay** (`#dem-nay`): lớp mây dự báo theo giờ chạy trên bản đồ (nút ▶, thanh trượt có vạch giờ tối thiên văn) và xếp hạng 6 điểm ứng viên cho đêm nay; ngôi sao trên bản đồ đổi màu theo đánh giá.
+- Dữ liệu do workflow `.github/workflows/pages.yml` lấy từ Open-Meteo **mỗi 3 giờ** (`tools/live/fetch_live.py`), ghi vào `data/live/` của bản xuất bản và lưu bản chụp ở nhánh `du-lieu-truc-tiep`. Nếu lần lấy nào lỗi, trang dùng bản chụp gần nhất.
+- Khung dự báo của từng điểm vẫn gọi Open-Meteo trực tiếp từ trình duyệt; khi không gọi được thì dùng bản chụp.
+- Hiệu ứng: bay qua 6 điểm ứng viên (tab Điểm ứng viên), các chương trong phần Câu chuyện hiện dần khi cuộn. Mọi chuyển động tắt khi hệ điều hành bật "giảm chuyển động".
+- GitHub tạm dừng lịch chạy định kỳ nếu repo không có hoạt động trong 60 ngày; khi đó vào tab Actions bấm bật lại hoặc chạy tay (Run workflow).
+
 ## Cấu trúc
 
 ```
 index.html            trang hoàn chỉnh, do tools/build.py sinh ra (không sửa tay)
 src/                  mã nguồn trang: body.html, style.css, app.js, vendor/maplibre-gl.css
 data/figures.json     danh mục bản đồ in: số hình, tên, mô tả, chú thích, tệp nguồn, kích thước ảnh xem trước
+data/live/            dự báo do GitHub Actions ghi lúc xuất bản (không commit)
 data/*.png, *.json    lưới dữ liệu, thang màu, bản đồ nền, thống kê (tools/prep_web.py)
 maps/                 bản đồ in PNG 300 dpi, PDF và ảnh xem trước maps/xem/*.jpg (tools/maps_to_web.py)
 tools/                các bước dựng lại
