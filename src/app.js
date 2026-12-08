@@ -299,7 +299,7 @@ function legendHTML() {
 }
 const DESC = {
   SI: '<b>SI</b> là tổng có trọng số của 6 điểm thành phần, chia năm mức đều trên thang 0 đến 1. Ô tốt nhất chỉ đạt 0,54: 86,3 % diện tích ở mức Rất thấp, 13,5 % Thấp, 0,3 % Trung bình, không ô nào Cao hay Rất cao.',
-  May: '<b>Mây</b> có trọng số lớn nhất (0,33). Trung vị cả nước 71,7 %; Tây Bắc khuất gió chỉ 51 đến 57 %. Ô gốc ERA5 khoảng 28 km nên ranh giới mềm.',
+  May: '<b>Mây</b> có trọng số lớn nhất (0,33). Trung vị cả nước 71,7 %; Tây Bắc có nơi dưới 40 % (thấp nhất 28,7 % ở Điện Biên). Ô gốc ERA5 khoảng 28 km nên ranh giới mềm.',
   DoCao: '<b>Độ cao</b>: chỉ 9,7 % diện tích cao trên 1 000 m, mốc bắt đầu có điểm. Ô cao nhất 2 921 m gần Fansipan (trung vị về ô 1 km).',
   Seeing: '<b>Seeing</b> mô hình chỉ dao động từ 3,04 đến 3,31″, đều vượt ngưỡng 2,0″, nên điểm bằng 0 ở mọi ô. Nên đọc như chỉ báo tương đối.',
   PWV: '<b>PWV</b> giảm dần từ Nam ra Bắc: trung vị 46,0 mm ở miền Nam, 26,1 mm ở miền Bắc. Dưới 30 mm mới bắt đầu có điểm.',
