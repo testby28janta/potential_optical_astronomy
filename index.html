@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atlas thiên văn Việt Nam</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015 đến 2025: bản đồ khám phá, tự đặt trọng số, 6 điểm ứng viên và dự báo đêm nay.">
+<meta name="claude:search" content="Atlas web về tiềm năng quan sát thiên văn quang học ở Việt Nam, lưới 1 km. Người xem khám phá bản đồ chỉ số phù hợp, tự đặt trọng số, xem 6 điểm ứng viên, dự báo mây và bầu trời đêm tại bất kỳ điểm nào, ảnh mây vệ tinh Himawari và so sánh các điểm đã ghim. Giao diện tối màu đêm với điểm nhấn hổ phách.">
+<meta name="description" content="Tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015 đến 2025: bản đồ khám phá, tự đặt trọng số, 6 điểm ứng viên, dự báo trực tiếp và bầu trời đêm tại mọi điểm, ảnh mây vệ tinh.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://api.open-meteo.com">
+<link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Be+Vietnam+Pro:wght@400;500&display=swap">
@@ -28,6 +32,8 @@
 /* Hallmark · dismissed F4 · the six factor rows carry a level bar, not a fill; the one filled button is Mở bản đồ khám phá */
 /* Hallmark · answered F7 · the pill shape on .share and .bar is the sunk fader slot of the theme's machined parts, not a box */
 /* Hallmark · dismissed 69 · 1 km is the grid the whole atlas is built on and each mention names a different thing measured on it */
+/* Hallmark · waive 72 · the app panel scrolls its panes inside a fixed-height aside · text below the aside's edge is scrolled content, reached by the pane's own scrollbar */
+/* Hallmark · reworded the ids fchart, hrs, verd and fcretry to data-chart, data-hrs, data-verd and data-retry · the forecast box is now drawn twice (candidate and point tabs), so ids would repeat */
 /* Hallmark · waive 39b · the map panel's chips and tabs stand 32 to 40px inside an app screen of filters and sliders · the explorer is a tool someone works in beside the map */
 :root {
   color-scheme: dark;
@@ -61,7 +67,7 @@
   --color-bad: oklch(70% 0.12 40); --color-bad-bg: oklch(27% 0.05 40);
   --color-series-1: oklch(76% 0.09 235); --color-series-2: oklch(80% 0.07 60); --color-series-3: oklch(78% 0.08 155);
   --map-sea: #0c1321; --map-land: #1c2331; --map-land-line: #2a3242; --map-nodata: #3a4253; --map-lake: #15233a;
-  --map-river: #3e6590; --map-prov: #9aa3b8; --map-vn-line: #c3c7d2; --map-border: #ece4d4; --map-dim: #04070d; --map-sel: #f0b45a;
+  --map-river: #3e6590; --map-prov: #9aa3b8; --map-vn-line: #c3c7d2; --map-border: #ece4d4; --map-dim: #04070d; --map-sel: #f0b45a; --map-cloud: #e6ebf2;
   --map-label: oklch(84% 0.014 85); --map-label-soft: oklch(66% 0.02 255); --map-sea-label: oklch(62% 0.05 245); --map-halo: oklch(13.2% 0.022 258);
   --star-fill: oklch(82% 0.11 72); --star-edge: oklch(30% 0.06 60);
   --nav-h: 72px; --horizon-h: clamp(190px, 30svh, 300px);
@@ -324,6 +330,7 @@ figcaption { font-size: var(--text-sm); line-height: 1.45; color: var(--color-mu
 .tabs button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .pane { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: var(--space-lg); align-content: start; padding: var(--space-lg) max(var(--space-lg), env(safe-area-inset-right, 0px)) var(--space-xl) var(--space-lg); }
 .pane[hidden] { display: none !important; }
+.pane > * { min-width: 0; }
 .hint { font-size: var(--text-sm); color: var(--color-muted); }
 .ph { font: 500 var(--text-md)/1.3 var(--font-body); letter-spacing: 0; margin-bottom: var(--space-xs); }
 .row { display: flex; align-items: center; gap: var(--space-sm); }
@@ -578,6 +585,84 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
 .tourcap span { display: block; margin-top: var(--space-3xs); font: 400 var(--text-xs)/1.3 var(--font-body); color: var(--color-muted); }
 @keyframes capin { from { opacity: 0; transform: translate(-50%, -6px); } }
 
+/* ---------- tại điểm: dự báo trực tiếp, bầu trời đêm, so sánh ---------- */
+#map.pick .maplibregl-canvas { cursor: crosshair; }
+#map:not(.pick) .pin, #map:not(.pick) .ptmark { display: none; }
+.ptmark { width: 22px; height: 22px; border: 2px solid var(--color-accent); border-radius: 50%; box-shadow: 0 0 0 3px var(--map-halo), 0 0 14px var(--color-accent); pointer-events: none; }
+.pin { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 2px solid var(--map-halo); border-radius: 50% 50% 50% 2px; background: var(--color-accent); color: var(--color-accent-ink); font: 500 var(--text-xs)/1 var(--font-body); cursor: pointer; transform-origin: 0 100%; transition: transform var(--dur-short) var(--ease-out); }
+.pin:hover { transform: scale(1.12); }
+.pin:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.popact { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm); }
+.popact .btn--sm { min-height: 36px; padding: 0 var(--space-sm); font-size: var(--text-xs); }
+.ptempty { display: grid; gap: var(--space-sm); justify-items: start; }
+.ptwrap { display: grid; gap: var(--space-lg); }
+.ptwrap .dhead { padding-right: 0; }
+.ptact { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs); }
+.ptact .btn[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent); }
+.shared { font-size: var(--text-xs); color: var(--color-good); overflow-wrap: anywhere; }
+.ptsi { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-lg); align-items: center; }
+.ptsi > div:first-child b { display: block; font: 400 var(--text-3xl)/1 var(--font-display); }
+.ptsi > div:first-child span { display: block; max-width: 12ch; margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+.mini { display: grid; gap: var(--space-3xs); }
+.mrow { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 4.6rem; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); }
+.mrow > span:first-child { color: var(--color-muted); }
+.mrow .num { text-align: right; white-space: nowrap; }
+.mbar { height: 6px; border-radius: var(--radius-pill); background: var(--color-paper-4); box-shadow: var(--inset-sunk); overflow: hidden; }
+.mbar i { display: block; width: 100%; height: 100%; border-radius: inherit; transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--dur-long) var(--ease-out); }
+.outlook { display: grid; gap: var(--space-2xs); }
+.outlook button { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.5rem; align-items: center; gap: var(--space-sm); min-height: 44px; padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-part); background: var(--color-paper-2); color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.outlook button:hover { border-color: var(--color-muted); }
+.outlook button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.outlook button[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-paper-3); }
+.outlook b { font-weight: 500; font-size: var(--text-sm); }
+.outlook b span { margin-left: var(--space-xs); font-weight: 400; }
+.outlook .cc { text-align: right; }
+.outlook .v, .livechip .v { white-space: nowrap; }
+.cmp .v { display: inline-block; line-height: 1.3; }
+.outlook span { font-size: var(--text-xs); color: var(--color-muted); }
+.outlook .v, .cmp .v { padding: 1px var(--space-xs); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 500; }
+.v.na { background: var(--color-paper-4); color: var(--color-muted); }
+.sky { display: grid; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-part); background: var(--color-paper-3); }
+.sky .hd { display: grid; gap: var(--space-2xs); }
+.sky .kind { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
+.sky > svg { display: block; width: 100%; height: auto; color: var(--color-ink); }
+.sky svg.moon { flex: none; }
+.sky svg text { font-size: 9px; fill: var(--color-muted); font-variant-numeric: tabular-nums; }
+.sky .tw1 { fill: var(--color-paper-4); opacity: 0.95; } .sky .tw2 { fill: var(--color-paper-4); opacity: 0.6; } .sky .tw3 { fill: var(--color-paper-4); opacity: 0.3; }
+.sky .g { stroke: var(--color-rule); stroke-dasharray: 2 3; } .sky .g.hz { stroke: var(--color-muted); stroke-dasharray: none; }
+.sky .mfill { fill: var(--color-accent); }
+.sky .mo { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; }
+.sky .gc { fill: none; stroke: var(--color-series-2); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.sky .cl { fill: var(--map-cloud); }
+.sky .ground { fill: var(--color-paper-2); opacity: 0.7; } .sky .below { opacity: 0.35; } .sky text.gl { font-size: 8px; }
+.sky .now { stroke: var(--color-ink); stroke-width: 1; stroke-dasharray: 1 2; }
+.moon .dark { fill: var(--color-paper-4); stroke: var(--color-muted); stroke-width: 0.8; } .moon .lit { fill: var(--color-accent); }
+.skykey { display: flex; flex-wrap: wrap; gap: var(--space-sm); font-size: var(--text-xs); color: var(--color-muted); }
+.skykey i { display: inline-block; width: 14px; height: 0; margin-right: var(--space-2xs); vertical-align: 3px; border-top: 2px solid; }
+.skykey .k-mo { border-color: var(--color-accent); } .skykey .k-gc { border-top-style: dashed; border-color: var(--color-series-2); }
+.skykey .k-tw { height: 9px; border: 0; background: var(--color-paper-4); vertical-align: -1px; } .skykey .k-cl { height: 9px; border: 0; background: var(--map-cloud); vertical-align: -1px; }
+.skytxt { font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
+.cmp .tbl table { min-width: 0; width: 100%; table-layout: fixed; font-size: var(--text-xs); }
+.cmp thead td:first-child { width: 4.9rem; }
+.cmp th, .cmp td { padding: var(--space-xs) var(--space-xs) var(--space-xs) 0; vertical-align: top; }
+.cmp tbody th { color: var(--color-muted); font-weight: 400; overflow-wrap: break-word; }
+.cmp td small { display: block; color: var(--color-muted); }
+.cmp td.best { box-shadow: inset 2px 0 0 var(--color-accent); padding-left: var(--space-xs); }
+.cmp td.best .num, .cmp td.best b { color: var(--color-accent); }
+.cmp thead th { vertical-align: top; }
+.cmp .pinhead { display: flex; align-items: flex-start; gap: var(--space-2xs); padding: 0; border: 0; background: none; color: var(--color-ink); font: 500 var(--text-xs)/1.3 var(--font-body); text-align: left; cursor: pointer; }
+.cmp .pinhead:hover { color: var(--color-accent); }
+.cmp .pinhead:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.pinno { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--color-accent); color: var(--color-accent-ink); font-size: 11px; }
+.cmp .xbtn { position: static; min-height: 28px; margin-top: var(--space-2xs); padding: 0 var(--space-sm); font-size: var(--text-xs); }
+.satbox .hint { font-size: var(--text-xs); }
+.livechip { margin-top: var(--space-lg); max-width: 44ch; }
+.livechip a { display: flex; align-items: baseline; gap: var(--space-sm); color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.45; text-decoration: none; }
+.livechip a:hover span:last-child { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+.livechip a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 2px; }
+.livechip .v { flex: none; padding: 1px var(--space-xs); border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .mbar i { transition: none; } .pin { transition: none; } }
+
 </style>
 </head>
 <body>
@@ -613,6 +698,7 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
           <a class="btn btn--primary" href="#ban-do">Mở bản đồ khám phá</a>
           <a class="btn" href="#dem-nay">Mây và 6 điểm ứng viên đêm nay</a>
         </div>
+        <p class="livechip" id="livechip" aria-live="polite" hidden></p>
       </div>
       <a class="shot" href="#ban-do" aria-label="Mở bản đồ khám phá">
         <figure class="shot-frame" data-slot="kham-pha" data-kind="product" data-alt="Bản đồ khám phá: chỉ số phù hợp SI trên lưới 1 km, sáu điểm ứng viên và bảng điều khiển">
@@ -744,10 +830,11 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
     <aside class="panel" aria-label="Bảng điều khiển">
       <h1 class="visually-hidden">Bản đồ khám phá</h1>
       <div class="tabs" role="tablist">
-        <button role="tab" id="tab-lop" aria-selected="true" data-tab="lop">Lớp bản đồ</button>
+        <button role="tab" id="tab-lop" aria-selected="true" data-tab="lop">Lớp</button>
         <button role="tab" id="tab-ts" aria-selected="false" data-tab="ts">Trọng số</button>
-        <button role="tab" id="tab-uv" aria-selected="false" data-tab="uv">Điểm ứng viên</button>
+        <button role="tab" id="tab-uv" aria-selected="false" data-tab="uv">Ứng viên</button>
         <button role="tab" id="tab-dn" aria-selected="false" data-tab="dn">Đêm nay</button>
+        <button role="tab" id="tab-pt" aria-selected="false" data-tab="pt">Tại điểm</button>
       </div>
 
       <section class="pane" id="pane-lop" role="tabpanel" aria-labelledby="tab-lop">
@@ -782,6 +869,15 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
       </section>
       <section class="pane" id="pane-dn" role="tabpanel" aria-labelledby="tab-dn" hidden>
         <p class="livemeta" id="livemeta">Đang tải dự báo…</p>
+        <div class="cloudbox satbox" id="satbox">
+          <div class="row row--split"><b>Mây vệ tinh, 3 giờ qua</b><label class="sw"><input type="checkbox" id="satshow"> Hiện trên bản đồ</label></div>
+          <div class="cloudctl" id="satctl" hidden>
+            <button type="button" class="btn btn--sm play" id="satplay" aria-label="Chạy ảnh vệ tinh 3 giờ qua"><svg class="ico ico-play" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><svg class="ico ico-pause" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/></svg></button>
+            <input type="range" id="sattime" min="0" max="0" step="1" value="0" aria-label="Thời điểm ảnh vệ tinh">
+          </div>
+          <div class="ctimev"><output id="satv" class="num"></output></div>
+          <p class="hint">Ảnh hồng ngoại 10,4 µm của Himawari-9, 10 phút một ảnh, trễ khoảng 30 phút: mây càng cao càng trắng. Đây là ảnh thật đã xảy ra; khung dưới là dự báo.</p>
+        </div>
         <div class="cloudbox" id="cloudbox" hidden>
           <div class="row row--split"><b id="wxtitle">Mây dự báo theo giờ</b><label class="sw"><input type="checkbox" id="cshow" checked> Hiện trên bản đồ</label></div>
           <div class="wxlayers" id="wxlayers" role="group" aria-label="Lớp thời tiết">
@@ -802,7 +898,19 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
           <p class="hint">Xếp từ hợp quan sát nhất; ngôi sao trên bản đồ đổi màu theo đánh giá. Bấm một điểm để xem chi tiết từng giờ.</p>
           <ol class="tn-list" id="tonight"></ol>
         </div>
-        <p class="src">Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): mây, mưa, nhiệt độ 2 m và gió 10 m theo mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 6 giờ, theo nhịp cập nhật của các mô hình, và xuất bản lại trang.</p>
+        <p class="src">Ảnh vệ tinh: JMA Himawari-9 qua <a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener">dịch vụ ảnh GIBS của NASA</a>. Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): mây, mưa, nhiệt độ 2 m và gió 10 m theo mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 6 giờ, theo nhịp cập nhật của các mô hình, và xuất bản lại trang.</p>
+      </section>
+      <section class="pane" id="pane-pt" role="tabpanel" aria-labelledby="tab-pt" hidden>
+        <div class="ptempty" id="ptempty">
+          <p class="hint" id="ptmsg">Bấm vào bất kỳ đâu trên đất liền để xem dự báo trực tiếp và bầu trời đêm của đúng ô 1 km đó. Ghim tối đa 3 điểm để so sánh.</p>
+          <button type="button" class="btn btn--sm" id="ptlocate">Dùng vị trí của tôi</button>
+        </div>
+        <div class="detail" id="ptdetail" hidden></div>
+        <div class="cmp" id="cmp" hidden>
+          <h2 class="ph">So sánh các điểm đã ghim</h2>
+          <div class="tbl"><table id="cmptab"></table></div>
+          <p class="hint">Ô nổi bật là điểm tốt nhất của từng hàng. Liên kết của trang giữ cả điểm đang xem và các điểm đã ghim.</p>
+        </div>
       </section>
     </aside>
   </div>
@@ -1085,7 +1193,8 @@ function initMap() {
 }
 function addLabels() {
   const map = S.map, B = S.base;
-  const mk = (el, ll, anchor = 'center') => new maplibregl.Marker({ element: el, anchor }).setLngLat(ll).addTo(map);
+  // Marker tự gắn aria-label "Map marker": nhãn chữ chỉ để nhìn thì bỏ đi, nút thì đặt lại nhãn riêng
+  const mk = (el, ll, anchor = 'center') => { const m = new maplibregl.Marker({ element: el, anchor }).setLngLat(ll).addTo(map); if (el.tagName !== 'BUTTON') { el.removeAttribute('aria-label'); el.setAttribute('aria-hidden', 'true'); } return m; };
   for (const f of B.nhan.features) {
     if (f.properties.loai === 'dinh') continue; // đỉnh Fansipan trùng điểm ứng viên
     const el = document.createElement('div'); el.className = 'lbl ' + f.properties.loai;
@@ -1109,6 +1218,7 @@ function addLabels() {
     el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" stroke-width="1.2"/></svg><span class="pt-lbl">${c.ten}</span>`;
     el.addEventListener('click', e => { e.stopPropagation(); pickCand(SLUG[c.ten]); });
     c.marker = mk(el, [c.lon, c.lat]); c.el = el;
+    el.setAttribute('aria-label', `Điểm ứng viên ${c.ten}, ${c.tinh}`);
   }
 }
 
@@ -1146,6 +1256,7 @@ async function onMapClick(e) {
   const prov = provinceAt(lng, lat);
   const cand = S.cand.find(c => c.tinh === prov);
   if (currentTab() === 'uv' && cand) { location.hash = SLUG[cand.ten]; return; }
+  if (currentTab() === 'pt') { if (popup) popup.remove(); goPoint(lat, lng); return; }
   await loadRest();
   const rows = KEYS.map(k => {
     const raw = decode(k, S.arrays[k][i]), sc = decode('D' + k, S.arrays['D' + k][i]);
@@ -1159,7 +1270,8 @@ async function onMapClick(e) {
     <table><tr><td>Tiêu chí</td><td class="n">Giá trị gốc</td><td class="n">Điểm</td></tr>${rows}</table>
     <div class="si"><span>SI ${S.customOn ? '(trọng số của bạn) ' : ''}<span class="num">${fmt(si, 2)}</span></span><span class="pill" style="background:${col}">${S.cfg.classes[cls]}</span></div>
     <div class="xy">Khi trọng số dao động (1 000 lần Monte Carlo): giữ mức gốc ${fmt(decode('OnDinh', S.arrays.OnDinh[i]) * 100, 0)} % số lần; đạt mức Trung bình trở lên ${fmt(decode('PTB', S.arrays.PTB[i]) * 100, 0)} % số lần.</div>
-    <div class="xy">WGS 84: ${fmt(lat, 4)}°B, ${fmt(lng, 4)}°Đ<br>${xy}</div></div>`;
+    <div class="xy">WGS 84: ${fmt(lat, 4)}°B, ${fmt(lng, 4)}°Đ<br>${xy}</div>
+    <div class="popact"><button type="button" class="btn btn--sm btn--primary" data-open-pt="${lat.toFixed(4)},${lng.toFixed(4)}">Đêm nay tại đây</button><button type="button" class="btn btn--sm" data-pin-pt="${lat.toFixed(4)},${lng.toFixed(4)}">Ghim để so sánh</button></div></div>`;
   if (popup) popup.remove();
   popup = new maplibregl.Popup({ maxWidth: '300px', closeButton: true }).setLngLat(e.lngLat).setHTML(html).addTo(S.map);
 }
@@ -1460,7 +1572,7 @@ function evaluate(fc, aq, c, win) {
   return { hours, verdict, conf, sum, illum, moonUp: valid.length ? up / valid.length : 0, aod, best };
 }
 async function fetchFC(c) {
-  const key = 'fc:' + SLUG[c.ten];
+  const key = c.key || 'fc:' + SLUG[c.ten];
   const hit = fcCache[key] || (() => { try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; } })();
   if (hit && Date.now() - hit.at < 30 * 60e3) return hit;
   const q = `latitude=${c.lat}&longitude=${c.lon}&timezone=Asia%2FBangkok&forecast_days=3&past_days=1`;
@@ -1469,6 +1581,7 @@ async function fetchFC(c) {
   const [r1, r2] = await Promise.allSettled([fetch(u1).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), fetch(u2).then(r => r.ok ? r.json() : null)]);
   if (r1.status !== 'fulfilled') {
     // không gọi được Open-Meteo (mất mạng, bị chặn): dùng bản chụp GitHub Actions lấy gần nhất
+    if (!SLUG[c.ten]) throw r1.reason;
     await loadLive();
     const d = S.live && S.live.diem[SLUG[c.ten]];
     if (d) return { at: Date.parse(S.live.cap_nhat), fc: d.fc, aq: d.aq, snap: true };
@@ -1480,21 +1593,21 @@ async function fetchFC(c) {
 }
 const hhmm = d => new Date(d.getTime() + 7 * 3600e3).toISOString().slice(11, 16);
 const dmy = d => { const s = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${s.slice(8, 10)}/${s.slice(5, 7)}`; };
-async function loadForecast(c) {
-  const box = $('#fc'); if (!box) return;
+async function loadForecast(c, box = $('#fc'), alive = () => S.sel === c) {
+  if (!box) return null;
   const win = nightWindow(c.lat, c.lon);
   box.innerHTML = `<div class="hd"><h3>Dự báo ${win.current ? 'đêm này' : 'đêm nay'}</h3><span class="kind">Dự báo 3 mô hình</span></div>
     <div class="win">Tối thiên văn ${hhmm(win.a)} ${dmy(win.a)} → ${hhmm(win.b)} ${dmy(win.b)} (giờ Việt Nam)</div>
     <div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:80%"></div>`;
   let data;
   try { data = await fetchFC(c); } catch (err) {
-    if (S.sel !== c) return;
+    if (!alive()) return null;
     box.innerHTML = `<div class="hd"><h3>Dự báo đêm nay</h3><span class="kind">Dự báo</span></div>
-      <div class="err"><span>Chưa tải được dự báo từ Open-Meteo. Bảng tiêu chí ở trên vẫn dùng được.</span><button type="button" class="btn" id="fcretry">Thử lại</button></div>`;
-    $('#fcretry').onclick = () => loadForecast(c); return;
+      <div class="err"><span>Chưa tải được dự báo từ Open-Meteo. Bảng tiêu chí ở trên vẫn dùng được.${liveHint()}</span><button type="button" class="btn btn--sm" data-retry>Thử lại</button></div>`;
+    $('[data-retry]', box).onclick = () => loadForecast(c, box, alive); return null;
   }
-  if (S.sel !== c) return;
-  const E = evaluate(data.fc, data.aq, c, win);
+  if (!alive()) return null;
+  const E = evaluate(data.fc, data.aq, c, win); E.data = data;
   const kind = data.snap ? `Bản chụp ${hhmm(new Date(data.at))} ${dmy(new Date(data.at))}` : 'Dự báo 3 mô hình';
   const VT = ['Không phù hợp', 'Tạm được', 'Phù hợp'], VC = ['bad', 'mid', 'good'];
   const cells = E.hours.map(h => `<div title="${hhmm(h.t)}: ${h.lvl == null ? 'không có số liệu' : ['Kém', 'Trung bình', 'Tốt'][h.lvl]}"><i class="${h.lvl == null ? 'na' : VC[h.lvl]}"></i><span>${hhmm(h.t).slice(0, 2)}</span></div>`).join('');
@@ -1507,9 +1620,9 @@ async function loadForecast(c) {
   const s = E.sum;
   box.innerHTML = `<div class="hd"><h3>Dự báo ${win.current ? 'đêm này' : 'đêm nay'}</h3><span class="kind">${kind}</span></div>
     <div class="win">Tối thiên văn ${hhmm(win.a)} ${dmy(win.a)} → ${hhmm(win.b)} ${dmy(win.b)} (giờ Việt Nam)</div>
-    <div class="hours${REDUCED ? '' : ' anim'}" id="hrs">${cells || '<span class="hint">Không có giờ tối trong dữ liệu dự báo.</span>'}</div>
+    <div class="hours${REDUCED ? '' : ' anim'}" data-hrs>${cells || '<span class="hint">Không có giờ tối trong dữ liệu dự báo.</span>'}</div>
     <div class="fkey"><span><i style="background:var(--good)"></i>Tốt</span><span><i style="background:var(--mid)"></i>Trung bình</span><span><i style="background:var(--bad)"></i>Kém</span><span>mức theo mô hình ở giữa</span></div>
-    <div class="chart" id="fchart"></div>
+    <div class="chart" data-chart></div>
     <table class="fvals">
       <tr><td>Mây tổng (trung vị đêm)</td><td class="n">${fmt(s.cc, 0)} %</td></tr>
       <tr><td>Khả năng mưa (cao nhất)</td><td class="n">${s.pp >= 0 ? fmt(s.pp, 0) + ' %' : '–'}</td></tr>
@@ -1517,14 +1630,15 @@ async function loadForecast(c) {
       <tr><td>Nhiệt độ trừ điểm sương (thấp nhất)</td><td class="n">${fmt(s.sp, 1)} °C</td></tr>
       <tr><td>Gió 10 m (mạnh nhất)</td><td class="n">${s.ws >= 0 ? fmt(s.ws, 1) + ' m/s' : '–'}</td></tr>
     </table>
-    <div class="verdict" id="verd" ${REDUCED ? '' : 'style="opacity:0"'}><span class="v ${E.verdict == null ? 'mid' : VC[E.verdict]}">${E.verdict == null ? 'Chưa đủ số liệu' : VT[E.verdict]}</span><span class="conf">Độ tin cậy: <b>${E.conf}</b> · ${E.best} giờ Tốt liền nhau dài nhất</span></div>
+    <div class="verdict" data-verd ${REDUCED ? '' : 'style="opacity:0"'}><span class="v ${E.verdict == null ? 'mid' : VC[E.verdict]}">${E.verdict == null ? 'Chưa đủ số liệu' : VT[E.verdict]}</span><span class="conf">Độ tin cậy <b>${E.conf}</b>; ${E.best} giờ Tốt liền nhau dài nhất</span></div>
     <div class="notes">${notes.map(n => `<p>${n}</p>`).join('')}</div>
     <p class="src">Mức Tốt, Trung bình, Kém là quy tắc tham khảo của tác giả, không phải tiêu chuẩn (xem trang Phương pháp). Mặt Trời, Mặt Trăng: tính toán bằng SunCalc. Dữ liệu thời tiết: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), mô hình ECMWF IFS 0,25°, GFS, ICON; AOD từ CAMS.</p>`;
-  drawCloudChart($('#fchart'), E);
+  drawCloudChart($('[data-chart]', box), E);
   if (!REDUCED) {
-    $$('#hrs > div').forEach((d, i) => (d.style.animationDelay = i * 45 + 'ms'));
-    setTimeout(() => { const v = $('#verd'); if (v) { v.style.transition = 'opacity .4s'; v.style.opacity = 1; } }, E.hours.length * 45 + 250);
+    $$('[data-hrs] > div', box).forEach((d, i) => (d.style.animationDelay = i * 45 + 'ms'));
+    setTimeout(() => { const v = $('[data-verd]', box); if (v) { v.style.transition = 'opacity .4s'; v.style.opacity = 1; } }, E.hours.length * 45 + 250);
   }
+  return E;
 }
 function drawCloudChart(el, E) {
   const H = E.hours; if (!H.length) { el.innerHTML = ''; return; }
@@ -1694,8 +1808,9 @@ function playCloud() {
   CL.last = performance.now();
   const step = now => {
     if (!CL.playing) return;
-    const dt = Math.min(100, now - CL.last); CL.last = now;
-    let t = CL.t + dt / 700; if (t > CL.i1) t = CL.i0; // 0,7 giây mỗi giờ dự báo, hết thì quay lại
+    // mốc thời gian của khung hình có thể sớm hơn lúc bấm: không để thời gian chạy lùi ra ngoài dải dự báo
+    const dt = Math.max(0, Math.min(100, now - CL.last)); CL.last = now;
+    let t = Math.max(CL.i0, CL.t + dt / 700); if (t > CL.i1) t = CL.i0; // 0,7 giây mỗi giờ dự báo, hết thì quay lại
     setCloudT(t); CL.raf = requestAnimationFrame(step);
   };
   CL.raf = requestAnimationFrame(step);
@@ -1787,14 +1902,14 @@ function showCloud(on) {
   const map = S.map; if (!map) return;
   map.getContainer().classList.toggle('map-tonight', on);
   // lớp SI lùi xuống làm nền để lớp thời tiết đọc rõ
-  if (map.getLayer('grid')) map.setPaintProperty('grid', 'raster-opacity', on && CL.on ? 0.35 * S.opacity : S.opacity);
+  if (map.getLayer('grid')) map.setPaintProperty('grid', 'raster-opacity', (on && CL.on) || SAT.on ? 0.35 * S.opacity : S.opacity);
   if (map.getLayer('cloud')) map.setLayoutProperty('cloud', 'visibility', on && CL.on ? 'visible' : 'none');
   setWind(on && CL.on && CL.wind);
   if (!on) stopCloud();
 }
 async function openTonight() {
   await loadLive();
-  const ready = () => { initCloud(); $('#cloudbox').hidden = false; showCloud(MAPVIEWS[(location.hash || '').slice(1)] === 'dn'); };
+  const ready = () => { initCloud(); $('#cloudbox').hidden = false; showCloud(MAPVIEWS[hashName()] === 'dn'); };
   if (S.cloud && S.ready) ready();
   else if (S.cloud) document.addEventListener('mapready', ready, { once: true });
   renderTonight(); showCloud(true);
@@ -1936,12 +2051,19 @@ function buildThr() {
 }
 
 /* ---------- điều hướng theo hash ---------- */
-const MAPVIEWS = { 'ban-do': 'lop', 'trong-so': 'ts', 'diem-ung-vien': 'uv', 'dem-nay': 'dn' };
+const MAPVIEWS = { 'ban-do': 'lop', 'trong-so': 'ts', 'diem-ung-vien': 'uv', 'dem-nay': 'dn', 'tai-diem': 'pt' };
+// địa chỉ dạng #tai-diem?p=21.03,105.85&g=...: phần trước dấu ? là trang, phần sau là trạng thái để chia sẻ
+const hashName = () => (location.hash || '#ke-chuyen').slice(1).split('?')[0] || 'ke-chuyen';
+const hashQuery = () => new URLSearchParams((location.hash.split('?')[1]) || '');
 function currentTab() { const b = $('.tabs [aria-selected="true"]'); return b ? b.dataset.tab : 'lop'; }
 function setTab(t) {
   $$('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  $('#pane-lop').hidden = t !== 'lop'; $('#pane-ts').hidden = t !== 'ts'; $('#pane-uv').hidden = t !== 'uv'; $('#pane-dn').hidden = t !== 'dn';
+  ['lop', 'ts', 'uv', 'dn', 'pt'].forEach(k => ($('#pane-' + k).hidden = t !== k));
   if (t === 'dn') openTonight(); else showCloud(false);
+  $('#map').classList.toggle('pick', t === 'pt');
+  const tb = $('#tab-' + t), bar = $('.tabs');
+  if (tb && bar && bar.scrollWidth > bar.clientWidth) { const cr = tb.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollLeft += cr.left - br.left - (br.width - cr.width) / 2; }
+  if (t === 'pt' && !PT.cur) showEmpty();
 }
 function showView(id, nav) {
   // trang đang mở đứng trước các trang ẩn trong DOM, để thứ tự đọc và tiêu đề h1 đầu tiên là của chính nó
@@ -1957,7 +2079,7 @@ function showView(id, nav) {
   }
 }
 async function route() {
-  const h = (location.hash || '#ke-chuyen').slice(1);
+  const h = hashName();
   const slugs = Object.values(SLUG);
   if (h === 'thu-vien') { showView('v-thu-vien', 'thu-vien'); window.scrollTo(0, 0); return; }
   if (h === 'phuong-phap') { showView('v-phuong-phap', 'phuong-phap'); window.scrollTo(0, 0); return; }
@@ -1965,10 +2087,12 @@ async function route() {
     showView('v-app', slugs.includes(h) || h === 'diem-ung-vien' ? 'diem-ung-vien' : h === 'dem-nay' ? 'dem-nay' : 'ban-do');
     await loadAll();
     initMap(); if (S.map) S.map.resize();
+    applyQuery(hashQuery());
     if (slugs.includes(h)) { selectCand(h); return; }
     setTab(MAPVIEWS[h]);
     if (h !== 'diem-ung-vien') clearSel();
     if (h === 'trong-so') loadRest();
+    if (h === 'tai-diem') openPointFromQuery(hashQuery());
     return;
   }
   showView('v-ke-chuyen', 'ke-chuyen');
@@ -1990,7 +2114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (j < 0) return; e.preventDefault(); tabs[j].focus(); tabs[j].click();
   });
   $$('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
-    const t = b.dataset.tab; const target = t === 'lop' ? 'ban-do' : t === 'ts' ? 'trong-so' : t === 'dn' ? 'dem-nay' : (S.sel ? SLUG[S.sel.ten] : 'diem-ung-vien');
+    const t = b.dataset.tab; const target = t === 'lop' ? 'ban-do' : t === 'ts' ? 'trong-so' : t === 'dn' ? 'dem-nay' : t === 'pt' ? ptHash() : (S.sel ? SLUG[S.sel.ten] : 'diem-ung-vien');
     if (location.hash !== '#' + target) location.hash = target; else setTab(t);
   }));
   try { proj4.defs('VN2000', VN2000); } catch (e) { /* proj4 chưa tải */ }
@@ -1998,8 +2122,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadFigs().catch(err => console.error(err));
   revealOnScroll();
   initStory();
+  initPoint(); liveChip();
   // trang chủ, thư viện, phương pháp: hiện ngay, tải lưới 1 km sau khi trang đã tải xong để ảnh mở đầu không phải chờ
-  const h0 = (location.hash || '#ke-chuyen').slice(1);
+  const h0 = hashName();
   if (!(MAPVIEWS[h0] || Object.values(SLUG).includes(h0))) { route(); await new Promise(r => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true }))); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel && !$('#v-app').hidden) unselect(); });
   $('#tourbtn').addEventListener('click', runTour);
@@ -2013,6 +2138,418 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   route();
 });
+
+
+/* =====================================================================================================
+   TẠI ĐIỂM: dự báo trực tiếp từ Open-Meteo cho bất kỳ ô nào, biểu đồ bầu trời đêm (Mặt Trời, Mặt Trăng,
+   tâm Ngân Hà), ghim tối đa 3 điểm để so sánh, liên kết giữ nguyên trạng thái để chia sẻ.
+   MÂY VỆ TINH: ảnh hồng ngoại Himawari-9 (NASA GIBS) 3 giờ gần nhất, chạy thành hoạt cảnh.
+   Tất cả chạy trong trình duyệt, không cần máy chủ riêng.
+   ===================================================================================================== */
+const PT = { cur: null, pins: [], marker: null, seq: 0, night: 0, wins: [], E: [] };
+const PAGES = 'https://testby28janta.github.io/potential_optical_astronomy/';
+const MAXPIN = 3;
+// bản sao trong khung nhúng (ví dụ Claude) chặn kết nối ra ngoài: chỉ đường tới bản GitHub Pages
+const offPages = () => !/github\.io$|^localhost$|^127\./.test(location.hostname);
+const liveHint = () => (offPages() ? ` Nơi đang mở trang có thể chặn kết nối ra ngoài; dữ liệu trực tiếp chạy đầy đủ ở <a href="${PAGES}" target="_blank" rel="noopener">bản GitHub Pages</a>.` : '');
+const ll4 = (lat, lon) => `${lat.toFixed(4)},${lon.toFixed(4)}`;
+function parseLL(s) {
+  if (!s) return null; const [a, b] = s.split(',').map(Number);
+  return isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 ? [a, b] : null;
+}
+const hm = ms => { const m = Math.round(ms / 6e4); return `${Math.floor(m / 60)} giờ ${String(m % 60).padStart(2, '0')} phút`; };
+const deg = r => r * 180 / Math.PI;
+
+/* ---------- giá trị lưới tại một điểm ---------- */
+function pointInfo(lat, lon) {
+  const i = cellAt(lon, lat); if (i < 0 || !S.arrays.SI[i]) return null;
+  const tinh = provinceAt(lon, lat);
+  const raw = {}, sc = {}; KEYS.forEach(k => { raw[k] = decode(k, S.arrays[k][i]); sc[k] = decode('D' + k, S.arrays['D' + k][i]); });
+  // gần một điểm ứng viên (dưới 4 km) thì mang tên điểm đó
+  const near = S.cand.find(c => Math.hypot((c.lat - lat) * 111, (c.lon - lon) * 111 * Math.cos(lat * Math.PI / 180)) < 4);
+  return {
+    lat, lon, i, tinh, raw, sc, si: siNow(i), elev_1km: raw.DoCao,
+    ten: near ? near.ten : tinh ? `Điểm ở ${tinh}` : 'Điểm ngoài ranh giới tỉnh',
+    key: `fc:pt:${lat.toFixed(2)},${lon.toFixed(2)}`, id: ll4(lat, lon),
+  };
+}
+
+/* ---------- địa chỉ trang: #tai-diem?p=...&g=...;... ---------- */
+function ptHash() {
+  const q = new URLSearchParams();
+  if (PT.cur) q.set('p', PT.cur.id);
+  if (PT.pins.length) q.set('g', PT.pins.map(p => p.id).join(';'));
+  const s = q.toString().replace(/%2C/g, ',').replace(/%3B/g, ';');
+  return 'tai-diem' + (s ? '?' + s : '');
+}
+function writeURL() { if (hashName() === 'tai-diem') history.replaceState(null, '', '#' + ptHash()); }
+function shareURL() {
+  let s = ptHash(); const q = [];
+  if (S.map) { const c = S.map.getCenter(); q.push('v=' + `${c.lng.toFixed(3)},${c.lat.toFixed(3)},${S.map.getZoom().toFixed(1)}`); }
+  if (S.layer && S.layer !== 'SI') q.push('l=' + S.layer);
+  if (S.customOn) q.push('w=' + KEYS.map(k => Math.round(S.weights[k])).join(','));
+  if (q.length) s += (s.includes('?') ? '&' : '?') + q.join('&');
+  const base = /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? location.href.split('#')[0] : PAGES;
+  return base + '#' + s;
+}
+// trạng thái bản đồ đi kèm liên kết: khung nhìn, lớp, trọng số
+let qApplied = '';
+function applyQuery(q) {
+  const sig = q.toString(); if (!sig || sig === qApplied) return; qApplied = sig;
+  const v = (q.get('v') || '').split(',').map(Number);
+  if (v.length === 3 && v.every(isFinite) && S.map) S.map.jumpTo({ center: [v[0], v[1]], zoom: v[2] });
+  const w = (q.get('w') || '').split(',').map(Number);
+  if (w.length === 6 && w.every(x => isFinite(x) && x >= 0 && x <= 100) && $('#w-May')) {
+    KEYS.forEach((k, j) => { $('#w-' + k).value = w[j]; S.weights[k] = w[j]; });
+    updateWeightsUI(); recompute();
+  }
+  const l = q.get('l'); if (l && S.cfg && layerCfg(l)) setLayer(l);
+}
+async function openPointFromQuery(q) {
+  await loadRest();
+  const g = (q.get('g') || '').split(';').map(parseLL).filter(Boolean).slice(0, MAXPIN);
+  const ids = g.map(([a, b]) => ll4(a, b));
+  if (ids.join(';') !== PT.pins.map(p => p.id).join(';')) {
+    PT.pins.forEach(p => p.marker && p.marker.remove());
+    PT.pins = g.map(([a, b]) => pointInfo(a, b)).filter(Boolean);
+    PT.pins.forEach(addPinMarker);
+  }
+  const p = parseLL(q.get('p'));
+  if (p) { if (!PT.cur || PT.cur.id !== ll4(p[0], p[1])) openPoint(p[0], p[1], true); else renderCompare(); }
+  else { renderCompare(); if (!PT.cur) showEmpty(); }
+}
+function goPoint(lat, lon, fly = false) {
+  lat = Math.round(lat * 1e4) / 1e4; lon = Math.round(lon * 1e4) / 1e4;
+  if (hashName() !== 'tai-diem') { PT.cur = { id: ll4(lat, lon) }; location.hash = ptHash(); return; }
+  openPoint(lat, lon, fly).then(writeURL);
+}
+function showEmpty(msg) {
+  $('#ptdetail').hidden = true; $('#ptempty').hidden = false;
+  if (msg) $('#ptmsg').textContent = msg;
+}
+
+/* ---------- mở một điểm ---------- */
+async function openPoint(lat, lon, fly = false) {
+  await loadRest();
+  const P = pointInfo(lat, lon);
+  if (!P) { PT.cur = null; if (PT.marker) PT.marker.remove(); showEmpty('Điểm này nằm ngoài lưới dữ liệu đất liền Việt Nam. Hãy bấm vào một điểm trên đất liền.'); return; }
+  PT.cur = P; const seq = ++PT.seq; const alive = () => PT.seq === seq;
+  $('#ptempty').hidden = true; const box = $('#ptdetail'); box.hidden = false;
+  setPtMarker(P, fly);
+  const cls = siClass(P.si), ramp = layerCfg('DMay').ramp;
+  const bars = KEYS.map(k => {
+    const col = rampColor(ramp, P.sc[k]), unit = k === 'AnhSang' ? ' nW' : '';
+    return `<div class="mrow"><span>${KNAME[k]}</span><span class="mbar"><i data-w="${(P.sc[k] * 100).toFixed(1)}" style="background:rgb(${col.join(',')})"></i></span><span class="num">${fmtVal(k, P.raw[k])}${unit}</span></div>`;
+  }).join('');
+  box.innerHTML = `<div class="slide-in ptwrap">
+    <div class="dhead"><h2>${P.ten}</h2>
+      <span class="meta num">${fmt(lat, 4)}°B, ${fmt(lon, 4)}°Đ; độ cao ô 1 km ${fmt(Math.round(P.raw.DoCao / 10) * 10, 0)} m</span>
+      <div class="ptact"><button type="button" class="btn btn--sm" data-pin-cur aria-pressed="false">Ghim để so sánh</button><button type="button" class="btn btn--sm" data-share>Chép liên kết</button><output class="shared" aria-live="polite"></output></div></div>
+    <div class="ptsi"><div><b class="num">${fmt(P.si, 2)}</b><span>SI ${S.customOn ? 'theo trọng số của bạn' : 'Fuzzy AHP'}, mức <strong>${S.cfg.classes[cls]}</strong></span></div><div class="mini">${bars}</div></div>
+    <div class="outlook" id="ptout" role="group" aria-label="Chọn đêm"></div>
+    <div class="sky" id="ptsky"></div>
+    <div class="fc" id="ptfc"></div></div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('.mbar i', box).forEach(i => (i.style.transform = `scaleX(${i.dataset.w / 100})`))));
+  updatePinButtons();
+  // ba đêm: đêm nay (hoặc đêm đang diễn ra) và hai đêm sau
+  const w0 = nightWindow(lat, lon), w1 = nightWindow(lat, lon, new Date(+w0.b + 6 * 36e5)), w2 = nightWindow(lat, lon, new Date(+w1.b + 6 * 36e5));
+  PT.wins = [w0, w1, w2]; PT.E = []; PT.night = 0;
+  renderOutlook(P);
+  drawSky($('#ptsky'), P, w0, null);
+  const E = await loadForecast(P, $('#ptfc'), alive);
+  if (!E || !alive()) return;
+  PT.E = PT.wins.map((w, k) => (k === 0 ? E : evaluate(E.data.fc, E.data.aq, P, w)));
+  renderOutlook(P); drawSky($('#ptsky'), P, w0, E);
+  renderCompare();
+}
+function setPtMarker(P, fly) {
+  if (!S.map) return;
+  if (!PT.marker) { const el = document.createElement('div'); el.className = 'ptmark'; el.setAttribute('aria-hidden', 'true'); PT.marker = new maplibregl.Marker({ element: el }); }
+  PT.marker.setLngLat([P.lon, P.lat]).addTo(S.map);
+  if (fly) {
+    const b = S.map.getBounds(), inView = b.contains([P.lon, P.lat]);
+    if (!inView || S.map.getZoom() < 6) S.map.easeTo({ center: [P.lon, P.lat], zoom: Math.max(S.map.getZoom(), 7), duration: REDUCED ? 0 : 1000 });
+  }
+}
+const NIGHTN = ['Đêm nay', 'Đêm mai', 'Đêm kia'];
+function renderOutlook(P) {
+  const box = $('#ptout'); if (!box) return;
+  box.innerHTML = PT.wins.map((w, k) => {
+    const E = PT.E[k], name = k === 0 && w.current ? 'Đêm này' : NIGHTN[k];
+    const exp = (w.b - w.a) / 36e5, part = E && E.hours.filter(h => h.lvl != null).length < exp * 0.7;
+    const v = !E ? '<span class="v na">đang tải</span>' : E.verdict == null || part ? '<span class="v mid">chưa đủ số liệu</span>' : `<span class="v ${VC3[E.verdict]}">${VT3[E.verdict]}</span>`;
+    const cc = E && E.sum.cc != null && !part ? `mây ${fmt(E.sum.cc, 0)} %` : '';
+    return `<button type="button" data-night="${k}" aria-pressed="${k === PT.night}"><b>${name}<span class="num">${dmy(w.a)}</span></b>${v}<span class="cc num">${cc}</span></button>`;
+  }).join('');
+  $$('[data-night]', box).forEach(b => b.addEventListener('click', () => {
+    PT.night = +b.dataset.night; $$('[data-night]', box).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    drawSky($('#ptsky'), P, PT.wins[PT.night], PT.E[PT.night] || null);
+  }));
+}
+
+/* ---------- bầu trời đêm: tính bằng SunCalc, tâm Ngân Hà từ giờ sao địa phương ---------- */
+function gcAlt(t, lat, lon) { // tâm Ngân Hà (Sgr A*): xích kinh 266,405°, xích vĩ −29,008°
+  const d = t / 864e5 + 2440587.5 - 2451545, gmst = (280.46061837 + 360.98564736629 * d) % 360;
+  const ha = (gmst + lon - 266.405) * Math.PI / 180, f = lat * Math.PI / 180, dec = -29.008 * Math.PI / 180;
+  return deg(Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(ha)));
+}
+function moonName(ph) {
+  if (ph < 0.03 || ph > 0.97) return 'Trăng mới'; if (ph < 0.22) return 'Trăng lưỡi liềm đầu tháng'; if (ph < 0.28) return 'Trăng bán nguyệt đầu tháng';
+  if (ph < 0.47) return 'Trăng gần rằm'; if (ph < 0.53) return 'Trăng tròn'; if (ph < 0.72) return 'Trăng khuyết sau rằm'; if (ph < 0.78) return 'Trăng bán nguyệt cuối tháng'; return 'Trăng lưỡi liềm cuối tháng';
+}
+function moonIcon(ph, r = 9) {
+  const wax = ph < 0.5, k = Math.cos(2 * Math.PI * ph), rx = Math.abs(k * r).toFixed(2);
+  const s2 = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
+  return `<svg class="moon" width="${2 * r + 2}" height="${2 * r + 2}" viewBox="${-r - 1} ${-r - 1} ${2 * r + 2} ${2 * r + 2}" aria-hidden="true"><circle r="${r}" class="dark"/><path class="lit" d="M0,${-r} A${r},${r} 0 0 ${wax ? 1 : 0} 0,${r} A${rx},${r} 0 0 ${s2} 0,${-r}Z"/></svg>`;
+}
+function skyModel(P, win) {
+  const t0g = SunCalc.getTimes(new Date(+win.a - 2 * 36e5), P.lat, P.lon).sunset, t1g = SunCalc.getTimes(new Date(+win.b + 2 * 36e5), P.lat, P.lon).sunrise;
+  const a = t0g && t0g < win.a && win.a - t0g < 3 * 36e5 ? +t0g : +win.a - 75 * 6e4;
+  const b = t1g && t1g > win.b && t1g - win.b < 3 * 36e5 ? +t1g : +win.b + 75 * 6e4;
+  const step = 10 * 6e4, S0 = [];
+  for (let t = a; t <= b; t += step) {
+    const d = new Date(t);
+    S0.push({ t, sun: deg(SunCalc.getPosition(d, P.lat, P.lon).altitude), moon: deg(SunCalc.getMoonPosition(d, P.lat, P.lon).altitude), gc: gcAlt(t, P.lat, P.lon) });
+  }
+  const mid = new Date((+win.a + +win.b) / 2), mi = SunCalc.getMoonIllumination(mid);
+  // khoảng tối hẳn không trăng (Mặt Trời dưới −18°, Mặt Trăng dưới chân trời hoặc gần như không sáng)
+  const spans = []; let cur = null;
+  for (const s of S0) {
+    const ok = s.sun < -18 && (s.moon < 0 || mi.fraction < 0.08);
+    if (ok && !cur) cur = { a: s.t, b: s.t }; else if (ok) cur.b = s.t; else if (cur) { spans.push(cur); cur = null; }
+  }
+  if (cur) spans.push(cur);
+  const gcUp = S0.filter(s => s.sun < -18 && s.gc > 10), gcMax = gcUp.reduce((m, s) => (!m || s.gc > m.gc ? s : m), null);
+  return { a, b, S: S0, illum: mi.fraction, phase: mi.phase, spans, gcMax };
+}
+let skyN = 0;
+function drawSky(el, P, win, E) {
+  if (!el) return;
+  const M = skyModel(P, win), W = 360, H = 190, L = 26, R = 6, T = 8, CB = 12, B = 18 + CB, lo = -40, hi = 90, id = 'sk' + (++skyN);
+  const x = t => L + (t - M.a) / (M.b - M.a) * (W - L - R), y = v => T + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - T - B);
+  const step = M.S.length > 1 ? M.S[1].t - M.S[0].t : 6e5, y0 = y(0), yb = y(lo);
+  // nền theo độ cao Mặt Trời: chạng vạng dân dụng, hàng hải, thiên văn, tối hẳn
+  const tw = s => (s.sun > -6 ? 'tw1' : s.sun > -12 ? 'tw2' : s.sun > -18 ? 'tw3' : '');
+  const bg = M.S.map(s => tw(s) ? `<rect class="${tw(s)}" x="${x(s.t).toFixed(1)}" y="${T}" width="${(x(s.t + step) - x(s.t) + 0.6).toFixed(1)}" height="${(y0 - T).toFixed(1)}"/>` : '').join('');
+  const line = k => M.S.map(s => `${x(s.t).toFixed(1)},${y(s[k]).toFixed(1)}`).join(' ');
+  const moonFill = `${x(M.a).toFixed(1)},${y0.toFixed(1)} ` + M.S.map(s => `${x(s.t).toFixed(1)},${y(Math.max(0, s.moon)).toFixed(1)}`).join(' ') + ` ${x(M.b).toFixed(1)},${y0.toFixed(1)}`;
+  const grid = [30, 60].map(v => `<line class="g" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${v}°</text>`).join('')
+    + `<rect class="ground" x="${L}" y="${y0}" width="${W - L - R}" height="${(yb - y0).toFixed(1)}"/><line class="g hz" x1="${L}" x2="${W - R}" y1="${y0}" y2="${y0}"/><text x="${L - 4}" y="${y0 + 3}" text-anchor="end">0°</text>`
+    + `<text class="gl" x="${W - R - 4}" y="${(yb - 4).toFixed(1)}" text-anchor="end">dưới chân trời</text>`;
+  const ticks = []; const h0 = new Date(M.a); h0.setUTCMinutes(0, 0, 0);
+  for (let t = +h0 + 36e5; t < M.b; t += 36e5) { const hh = +hhmm(new Date(t)).slice(0, 2); if (hh % 2 === 0) ticks.push(`<text x="${x(t).toFixed(1)}" y="${H - 4}" text-anchor="middle">${hh}h</text>`); }
+  // dải mây dự báo (trung vị các mô hình) ngay dưới trục
+  let clouds = '';
+  if (E && E.data) {
+    const H0 = E.data.fc.hourly, times = H0.time.map(t => +new Date(t + ':00+07:00'));
+    times.forEach((t, i) => {
+      if (t + 36e5 < M.a || t > M.b) return;
+      const v = median(MODELS.map(([m]) => (H0[`cloud_cover_${m}`] || [])[i]));
+      if (v == null) return;
+      const xa = Math.max(L, x(t - 18e5)), xb = Math.min(W - R, x(t + 18e5));
+      clouds += `<rect class="cl" x="${xa.toFixed(1)}" y="${(yb + 3).toFixed(1)}" width="${Math.max(0, xb - xa - 0.8).toFixed(1)}" height="${CB - 3}" style="opacity:${(0.12 + v / 100 * 0.88).toFixed(2)}"><title>${hhmm(new Date(t))}: mây ${fmt(v, 0)} %</title></rect>`;
+    });
+  }
+  const mo = 0.35 + 0.65 * M.illum;
+  const dark = M.spans.reduce((a, s) => a + (s.b - s.a + step), 0), longest = M.spans.reduce((m, s) => (!m || s.b - s.a > m.b - m.a ? s : m), null);
+  const now = Date.now(), nowX = now > M.a && now < M.b ? `<line class="now" x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${yb + CB}"/>` : '';
+  const darkTxt = dark > 0 ? `Tối hẳn, không trăng: ${hm(dark)}${longest ? `, dài nhất ${hhmm(new Date(longest.a))} đến ${hhmm(new Date(longest.b + step))}` : ''}.` : 'Đêm này không có lúc nào vừa tối hẳn vừa không trăng.';
+  const gcTxt = M.gcMax ? `Tâm Ngân Hà cao nhất ${fmt(M.gcMax.gc, 0)}° lúc ${hhmm(new Date(M.gcMax.t))}.` : 'Tâm Ngân Hà không lên quá 10° trong giờ tối (mùa này nó mọc cùng Mặt Trời).';
+  const up = `<clipPath id="${id}u"><rect x="0" y="0" width="${W}" height="${y0.toFixed(1)}"/></clipPath><clipPath id="${id}d"><rect x="0" y="${y0.toFixed(1)}" width="${W}" height="${H}"/></clipPath>`;
+  const curves = (cl, o) => `<g clip-path="url(#${id}${cl})" ${o}><polyline class="gc" points="${line('gc')}"/><polyline class="mo" points="${line('moon')}" style="opacity:${mo.toFixed(2)}"/></g>`;
+  const title = PT.night ? NIGHTN[PT.night].toLowerCase() : win.current ? 'đêm này' : 'đêm nay';
+  el.innerHTML = `<div class="hd"><h3>Bầu trời ${title}</h3><span class="kind">${moonIcon(M.phase)}${moonName(M.phase)}, sáng ${fmt(M.illum * 100, 0)} %</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Độ cao Mặt Trăng và tâm Ngân Hà theo giờ, nền tô theo chạng vạng; dải dưới là mây dự báo">
+      <defs>${up}</defs>${bg}${grid}<polygon class="mfill" points="${moonFill}" style="opacity:${(0.06 + 0.16 * M.illum).toFixed(2)}"/>
+      ${curves('u', '')}${curves('d', 'class="below"')}${clouds}${nowX}${ticks.join('')}</svg>
+    <div class="skykey"><span><i class="k-mo"></i>Mặt Trăng</span><span><i class="k-gc"></i>Tâm Ngân Hà</span><span><i class="k-tw"></i>Chạng vạng</span>${clouds ? '<span><i class="k-cl"></i>Mây dự báo</span>' : ''}</div>
+    <p class="skytxt">${darkTxt} ${gcTxt}</p>`;
+}
+
+/* ---------- ghim và so sánh ---------- */
+function addPinMarker(p) {
+  if (!S.map || !p) return;
+  const el = document.createElement('button'); el.type = 'button'; el.className = 'pin';
+  p.marker = new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(S.map);
+  el.addEventListener('click', e => { e.stopPropagation(); goPoint(p.lat, p.lon); });
+  numberPins();
+}
+function numberPins() { PT.pins.forEach((p, k) => { const el = p.marker && p.marker.getElement(); if (el) { el.textContent = k + 1; el.setAttribute('aria-label', `Điểm ghim ${k + 1}: ${p.ten}`); } }); }
+function togglePin(P) {
+  if (!P) return;
+  const j = PT.pins.findIndex(p => p.id === P.id);
+  if (j >= 0) { const [p] = PT.pins.splice(j, 1); if (p.marker) p.marker.remove(); }
+  else {
+    if (PT.pins.length >= MAXPIN) { const [old] = PT.pins.splice(0, 1); if (old.marker) old.marker.remove(); }
+    const p = { ...P }; PT.pins.push(p); addPinMarker(p);
+  }
+  numberPins(); updatePinButtons(); renderCompare(); writeURL();
+}
+function updatePinButtons() {
+  const b = $('[data-pin-cur]'); if (!b || !PT.cur) return;
+  const on = PT.pins.some(p => p.id === PT.cur.id); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Bỏ ghim' : 'Ghim để so sánh';
+}
+async function pinForecast(p) {
+  if (p.E !== undefined) return p.E;
+  p.E = null;
+  try { const d = await fetchFC(p); p.E = evaluate(d.fc, d.aq, p, nightWindow(p.lat, p.lon)); } catch (e) { p.E = false; }
+  return p.E;
+}
+function renderCompare() {
+  const box = $('#cmp'); if (!box) return;
+  const P = PT.pins; box.hidden = !P.length; if (!P.length) return;
+  const best = (vals, hiGood = true) => { const v = vals.filter(x => x != null && isFinite(x)); if (v.length < 2) return -1; const m = hiGood ? Math.max(...v) : Math.min(...v); return vals.indexOf(m); };
+  const sky = P.map(p => skyModel(p, nightWindow(p.lat, p.lon)));
+  const row = (label, cells, bi = -1) => `<tr><th scope="row">${label}</th>${cells.map((c, k) => `<td${k === bi ? ' class="best"' : ''}>${c}</td>`).join('')}</tr>`;
+  const si = P.map(p => p.si);
+  let rows = row('SI', P.map((p, k) => `<b class="num">${fmt(p.si, 2)}</b><small>${S.cfg.classes[siClass(p.si)]}</small>`), best(si));
+  rows += KEYS.map(k => row(KNAME[k], P.map(p => `<span class="num">${fmt(p.sc[k], 2)}</span><small>${fmtVal(k, p.raw[k])}</small>`), best(P.map(p => p.sc[k])))).join('');
+  const dk = sky.map(m => m.spans.reduce((a, s) => a + (s.b - s.a + 6e5), 0));
+  rows += row('Tối không trăng đêm nay', dk.map(v => `<span class="num">${v ? hm(v) : 'không có'}</span>`), best(dk));
+  rows += row('Dự báo đêm nay', P.map(p => p.E === undefined || p.E === null ? '<span class="v na">đang tải</span>' : p.E === false ? '<small>không tải được</small>' : `<span class="v ${p.E.verdict == null ? 'mid' : VC3[p.E.verdict]}">${p.E.verdict == null ? 'thiếu số liệu' : VT3[p.E.verdict]}</span><small>mây ${fmt(p.E.sum.cc, 0)} %</small>`),
+    best(P.map(p => (p.E ? (p.E.verdict == null ? null : p.E.verdict * 1000 - (p.E.sum.cc || 0)) : null))));
+  const head = `<tr><td></td>${P.map((p, k) => `<th scope="col"><button type="button" class="pinhead" data-go="${p.id}"><span class="pinno">${k + 1}</span>${p.ten}</button><button type="button" class="xbtn" data-unpin="${p.id}" aria-label="Bỏ ghim ${p.ten}">Bỏ ghim</button></th>`).join('')}</tr>`;
+  $('#cmptab').innerHTML = `<thead>${head}</thead><tbody>${rows}</tbody>`;
+  $$('[data-go]', box).forEach(b => b.addEventListener('click', () => { const [a, c] = parseLL(b.dataset.go); goPoint(a, c, true); }));
+  $$('[data-unpin]', box).forEach(b => b.addEventListener('click', () => togglePin(PT.pins.find(p => p.id === b.dataset.unpin))));
+  P.forEach(p => { if (p.E === undefined) pinForecast(p).then(() => { if (PT.pins.includes(p)) renderCompare(); }); });
+}
+
+/* ---------- chia sẻ, vị trí của tôi ---------- */
+async function copyShare(btn) {
+  const url = shareURL(), out = btn.parentElement.querySelector('.shared');
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Atlas thiên văn Việt Nam', url }); return; }
+    await navigator.clipboard.writeText(url); if (out) out.textContent = 'Đã chép liên kết.';
+  } catch (e) { if (out) out.textContent = url; }
+}
+function locateMe(btn) {
+  const msg = $('#ptmsg');
+  if (!navigator.geolocation) { msg.textContent = 'Trình duyệt này không cho lấy vị trí.'; return; }
+  btn.disabled = true; msg.textContent = 'Đang lấy vị trí…';
+  navigator.geolocation.getCurrentPosition(pos => { btn.disabled = false; goPoint(pos.coords.latitude, pos.coords.longitude, true); },
+    () => { btn.disabled = false; msg.textContent = 'Không lấy được vị trí (chưa cho phép, hoặc trang đang mở trong khung nhúng). Hãy bấm vào bản đồ.'; }, { timeout: 10000, maximumAge: 6e5 });
+}
+
+/* ---------- mây vệ tinh Himawari-9, kênh hồng ngoại 13 (10,4 µm), NASA GIBS ---------- */
+const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Himawari_AHI_Band13_Clean_Infrared/default/';
+const SAT = { frames: [], k: 0, on: false, playing: false, timer: 0, ready: null };
+const mkCanvas = (w, h) => (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }));
+const toPNG = cv => (cv.convertToBlob ? cv.convertToBlob({ type: 'image/png' }) : new Promise(r => cv.toBlob(r, 'image/png'))).then(b => b.arrayBuffer());
+let emptyPNG = null;
+const emptyTile = () => emptyPNG || (emptyPNG = toPNG(mkCanvas(256, 256)));
+function satProtocol() {
+  if (SAT.proto) return; SAT.proto = true;
+  const rgb = hex2rgb(TK('--map-cloud') || '#e6ebf2');
+  maplibregl.addProtocol('hima', async (params, ac) => {
+    const m = params.url.match(/^hima:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/);
+    let r; try { r = await fetch(`${GIBS}${m[1]}/GoogleMapsCompatible_Level6/${m[2]}/${m[3]}/${m[4]}.png`, { signal: ac.signal }); } catch (e) { if (ac.signal.aborted) throw e; return { data: await emptyTile() }; }
+    if (!r.ok) return { data: await emptyTile() };
+    const bmp = await createImageBitmap(await r.blob());
+    const cv = mkCanvas(bmp.width, bmp.height), cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0);
+    const im = cx.getImageData(0, 0, cv.width, cv.height), d = im.data;
+    // thang màu GIBS: xám cho mặt đất ấm, xám sáng cho mây, màu cho đỉnh mây rất lạnh; đổi thành mây trắng trên nền trong suốt
+    for (let o = 0; o < d.length; o += 4) {
+      const R = d[o], G = d[o + 1], B = d[o + 2], grey = Math.abs(R - G) < 12 && Math.abs(G - B) < 12;
+      const a = grey ? Math.min(1, Math.max(0, ((R + G + B) / 3 - 132) / 95)) : 0.97;
+      d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = Math.round(Math.pow(a, 0.8) * 0.9 * d[o + 3]);
+    }
+    cx.putImageData(im, 0, 0);
+    return { data: await toPNG(cv) };
+  });
+}
+const isoZ = t => new Date(t).toISOString().slice(0, 19) + 'Z';
+const gap = t => { const d = new Date(t); return (d.getUTCHours() === 2 || d.getUTCHours() === 14) && d.getUTCMinutes() === 40; }; // giờ bảo trì của vệ tinh
+const probe = t => fetch(`${GIBS}${isoZ(t)}/GoogleMapsCompatible_Level6/2/1/3.png`).then(r => r.ok).catch(() => false);
+function satFrames() {
+  if (SAT.ready) return SAT.ready;
+  SAT.ready = (async () => {
+    let t = Math.floor((Date.now() - 25 * 6e4) / 6e5) * 6e5, latest = 0;
+    for (let k = 0; k < 9 && !latest; k++, t -= 6e5) if (!gap(t) && await probe(t)) latest = t;
+    if (!latest) throw new Error('GIBS');
+    const want = []; for (let k = 9; k >= 0; k--) { let f = latest - k * 20 * 6e4; if (gap(f)) f -= 6e5; want.push(f); }
+    const ok = await Promise.all(want.map((f, k) => (k === want.length - 1 ? true : probe(f))));
+    return want.filter((_, k) => ok[k]);
+  })();
+  SAT.ready.catch(() => (SAT.ready = null));
+  return SAT.ready;
+}
+async function satOn(on) {
+  SAT.on = on; const note = $('#satv');
+  if (!on) { satStop(); SAT.frames.forEach((_, k) => S.map.getLayer('sat' + k) && S.map.setLayoutProperty('sat' + k, 'visibility', 'none')); $('#satctl').hidden = true; note.textContent = ''; showCloud(currentTab() === 'dn'); return; }
+  note.textContent = 'Đang lấy ảnh vệ tinh…';
+  let F; try { F = await satFrames(); } catch (e) { note.innerHTML = 'Chưa lấy được ảnh từ dịch vụ GIBS của NASA. Thử lại sau ít phút.' + liveHint(); $('#satshow').checked = false; SAT.on = false; return; }
+  if (!SAT.on) return;
+  satProtocol();
+  const map = S.map;
+  if (!SAT.frames.length) {
+    SAT.frames = F;
+    F.forEach((t, k) => {
+      map.addSource('sat' + k, { type: 'raster', tiles: [`hima://${isoZ(t)}/{z}/{y}/{x}`], tileSize: 256, minzoom: 2, maxzoom: 6, bounds: [95, 3, 123, 28] });
+      map.addLayer({ id: 'sat' + k, type: 'raster', source: 'sat' + k, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, 'tinh-l');
+    });
+    const r = $('#sattime'); r.min = 0; r.max = F.length - 1; r.value = F.length - 1;
+  }
+  SAT.frames.forEach((_, k) => map.setLayoutProperty('sat' + k, 'visibility', 'visible'));
+  $('#satctl').hidden = false;
+  satShow(SAT.frames.length - 1);
+  // dự báo mây cùng lúc dễ rối: tắt lớp dự báo khi xem ảnh thật
+  if (CL.on && $('#cshow')) { $('#cshow').checked = false; CL.on = false; }
+  showCloud(currentTab() === 'dn');
+  if (!REDUCED) satPlay();
+}
+function satShow(k) {
+  SAT.k = k; const map = S.map;
+  SAT.frames.forEach((_, j) => map.getLayer('sat' + j) && map.setPaintProperty('sat' + j, 'raster-opacity', j === k ? 1 : 0));
+  $('#sattime').value = k;
+  const t = SAT.frames[k], ago0 = Math.round((Date.now() - t) / 6e4);
+  $('#satv').textContent = `${hhmm(new Date(t))} ${dmy(new Date(t))}, ${ago0 < 90 ? ago0 + ' phút' : fmt(ago0 / 60, 1) + ' giờ'} trước`;
+}
+function satPlay() {
+  SAT.playing = true; const b = $('#satplay'); b.classList.add('is-playing'); b.setAttribute('aria-label', 'Dừng ảnh vệ tinh');
+  clearInterval(SAT.timer);
+  SAT.timer = setInterval(() => { if (!SAT.on) return satStop(); satShow((SAT.k + 1) % SAT.frames.length); }, 650);
+}
+function satStop() {
+  SAT.playing = false; clearInterval(SAT.timer); const b = $('#satplay');
+  if (b) { b.classList.remove('is-playing'); b.setAttribute('aria-label', 'Chạy ảnh vệ tinh 3 giờ qua'); }
+}
+
+/* ---------- đêm nay trên trang chủ: một dòng từ bản chụp dự báo ---------- */
+async function liveChip() {
+  const el = $('#livechip'); if (!el) return;
+  try {
+    const d = await getJSON('data/live/dem_nay.json'); const t = Date.parse(d.cap_nhat); if (!t || Date.now() - t > 30 * 36e5) return;
+    const st = await getJSON('data/stats.json');
+    const rows = st.candidates.map(c => { const x = d.diem[SLUG[c.ten]]; return x ? { c, E: evaluate(x.fc, x.aq, c, nightWindow(c.lat, c.lon)) } : null; }).filter(r => r && r.E.verdict != null);
+    if (!rows.length) return;
+    rows.sort((a, b) => (b.E.verdict * 1000 - (b.E.sum.cc || 0)) - (a.E.verdict * 1000 - (a.E.sum.cc || 0)));
+    const { c, E } = rows[0], good = rows.filter(r => r.E.verdict === 2);
+    const txt = good.length
+      ? `<span class="v good">${good.length} trên 6</span><span>điểm ứng viên hợp quan sát đêm nay; tốt nhất ${c.ten}, mây ${fmt(E.sum.cc, 0)} %. Dự báo lúc ${hhmm(new Date(t))}.</span>`
+      : `<span class="v ${VC3[E.verdict]}">${E.verdict === 1 ? 'Tạm được' : 'Nhiều mây'}</span><span>Đêm nay ${E.verdict === 1 ? 'khá nhất là' : 'chưa điểm ứng viên nào hợp quan sát; ít mây nhất là'} ${c.ten}, mây ${fmt(E.sum.cc, 0)} %. Dự báo lúc ${hhmm(new Date(t))}.</span>`;
+    el.innerHTML = `<a href="#dem-nay">${txt}</a>`;
+    el.hidden = false;
+  } catch (e) { /* không có bản chụp: giữ trang như cũ */ }
+}
+
+/* ---------- gắn sự kiện ---------- */
+function initPoint() {
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-open-pt]'), p = e.target.closest('[data-pin-pt]'), pc = e.target.closest('[data-pin-cur]'), sh = e.target.closest('[data-share]');
+    if (o) { const [a, b] = parseLL(o.dataset.openPt); if (popup) popup.remove(); goPoint(a, b); }
+    if (p) {
+      const [a, b] = parseLL(p.dataset.pinPt); if (popup) popup.remove();
+      loadRest().then(() => { const P = pointInfo(Math.round(a * 1e4) / 1e4, Math.round(b * 1e4) / 1e4); if (P && !PT.pins.some(x => x.id === P.id)) togglePin(P); goPoint(a, b); });
+    }
+    if (pc && PT.cur) togglePin(PT.cur);
+    if (sh) copyShare(sh);
+  });
+  $('#ptlocate').addEventListener('click', e => locateMe(e.currentTarget));
+  $('#satshow').addEventListener('change', e => { if (S.map) satOn(e.target.checked); });
+  $('#satplay').addEventListener('click', () => (SAT.playing ? satStop() : satPlay()));
+  $('#sattime').addEventListener('input', e => { satStop(); satShow(+e.target.value); });
+}
 
 </script>
 </body>

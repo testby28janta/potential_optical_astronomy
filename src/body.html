@@ -30,6 +30,7 @@
           <a class="btn btn--primary" href="#ban-do">Mở bản đồ khám phá</a>
           <a class="btn" href="#dem-nay">Mây và 6 điểm ứng viên đêm nay</a>
         </div>
+        <p class="livechip" id="livechip" aria-live="polite" hidden></p>
       </div>
       <a class="shot" href="#ban-do" aria-label="Mở bản đồ khám phá">
         <figure class="shot-frame" data-slot="kham-pha" data-kind="product" data-alt="Bản đồ khám phá: chỉ số phù hợp SI trên lưới 1 km, sáu điểm ứng viên và bảng điều khiển">
@@ -161,10 +162,11 @@
     <aside class="panel" aria-label="Bảng điều khiển">
       <h1 class="visually-hidden">Bản đồ khám phá</h1>
       <div class="tabs" role="tablist">
-        <button role="tab" id="tab-lop" aria-selected="true" data-tab="lop">Lớp bản đồ</button>
+        <button role="tab" id="tab-lop" aria-selected="true" data-tab="lop">Lớp</button>
         <button role="tab" id="tab-ts" aria-selected="false" data-tab="ts">Trọng số</button>
-        <button role="tab" id="tab-uv" aria-selected="false" data-tab="uv">Điểm ứng viên</button>
+        <button role="tab" id="tab-uv" aria-selected="false" data-tab="uv">Ứng viên</button>
         <button role="tab" id="tab-dn" aria-selected="false" data-tab="dn">Đêm nay</button>
+        <button role="tab" id="tab-pt" aria-selected="false" data-tab="pt">Tại điểm</button>
       </div>
 
       <section class="pane" id="pane-lop" role="tabpanel" aria-labelledby="tab-lop">
@@ -199,6 +201,15 @@
       </section>
       <section class="pane" id="pane-dn" role="tabpanel" aria-labelledby="tab-dn" hidden>
         <p class="livemeta" id="livemeta">Đang tải dự báo…</p>
+        <div class="cloudbox satbox" id="satbox">
+          <div class="row row--split"><b>Mây vệ tinh, 3 giờ qua</b><label class="sw"><input type="checkbox" id="satshow"> Hiện trên bản đồ</label></div>
+          <div class="cloudctl" id="satctl" hidden>
+            <button type="button" class="btn btn--sm play" id="satplay" aria-label="Chạy ảnh vệ tinh 3 giờ qua"><svg class="ico ico-play" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><svg class="ico ico-pause" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/></svg></button>
+            <input type="range" id="sattime" min="0" max="0" step="1" value="0" aria-label="Thời điểm ảnh vệ tinh">
+          </div>
+          <div class="ctimev"><output id="satv" class="num"></output></div>
+          <p class="hint">Ảnh hồng ngoại 10,4 µm của Himawari-9, 10 phút một ảnh, trễ khoảng 30 phút: mây càng cao càng trắng. Đây là ảnh thật đã xảy ra; khung dưới là dự báo.</p>
+        </div>
         <div class="cloudbox" id="cloudbox" hidden>
           <div class="row row--split"><b id="wxtitle">Mây dự báo theo giờ</b><label class="sw"><input type="checkbox" id="cshow" checked> Hiện trên bản đồ</label></div>
           <div class="wxlayers" id="wxlayers" role="group" aria-label="Lớp thời tiết">
@@ -219,7 +230,19 @@
           <p class="hint">Xếp từ hợp quan sát nhất; ngôi sao trên bản đồ đổi màu theo đánh giá. Bấm một điểm để xem chi tiết từng giờ.</p>
           <ol class="tn-list" id="tonight"></ol>
         </div>
-        <p class="src">Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): mây, mưa, nhiệt độ 2 m và gió 10 m theo mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 6 giờ, theo nhịp cập nhật của các mô hình, và xuất bản lại trang.</p>
+        <p class="src">Ảnh vệ tinh: JMA Himawari-9 qua <a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener">dịch vụ ảnh GIBS của NASA</a>. Dự báo <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): mây, mưa, nhiệt độ 2 m và gió 10 m theo mô hình best_match trên lưới 0,5°; xếp hạng dùng 3 mô hình ECMWF, GFS, ICON và AOD của CAMS. GitHub Actions lấy dữ liệu mới mỗi 6 giờ, theo nhịp cập nhật của các mô hình, và xuất bản lại trang.</p>
+      </section>
+      <section class="pane" id="pane-pt" role="tabpanel" aria-labelledby="tab-pt" hidden>
+        <div class="ptempty" id="ptempty">
+          <p class="hint" id="ptmsg">Bấm vào bất kỳ đâu trên đất liền để xem dự báo trực tiếp và bầu trời đêm của đúng ô 1 km đó. Ghim tối đa 3 điểm để so sánh.</p>
+          <button type="button" class="btn btn--sm" id="ptlocate">Dùng vị trí của tôi</button>
+        </div>
+        <div class="detail" id="ptdetail" hidden></div>
+        <div class="cmp" id="cmp" hidden>
+          <h2 class="ph">So sánh các điểm đã ghim</h2>
+          <div class="tbl"><table id="cmptab"></table></div>
+          <p class="hint">Ô nổi bật là điểm tốt nhất của từng hàng. Liên kết của trang giữ cả điểm đang xem và các điểm đã ghim.</p>
+        </div>
       </section>
     </aside>
   </div>

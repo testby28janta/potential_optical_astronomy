@@ -186,7 +186,8 @@ function initMap() {
 }
 function addLabels() {
   const map = S.map, B = S.base;
-  const mk = (el, ll, anchor = 'center') => new maplibregl.Marker({ element: el, anchor }).setLngLat(ll).addTo(map);
+  // Marker tự gắn aria-label "Map marker": nhãn chữ chỉ để nhìn thì bỏ đi, nút thì đặt lại nhãn riêng
+  const mk = (el, ll, anchor = 'center') => { const m = new maplibregl.Marker({ element: el, anchor }).setLngLat(ll).addTo(map); if (el.tagName !== 'BUTTON') { el.removeAttribute('aria-label'); el.setAttribute('aria-hidden', 'true'); } return m; };
   for (const f of B.nhan.features) {
     if (f.properties.loai === 'dinh') continue; // đỉnh Fansipan trùng điểm ứng viên
     const el = document.createElement('div'); el.className = 'lbl ' + f.properties.loai;
@@ -210,6 +211,7 @@ function addLabels() {
     el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" stroke-width="1.2"/></svg><span class="pt-lbl">${c.ten}</span>`;
     el.addEventListener('click', e => { e.stopPropagation(); pickCand(SLUG[c.ten]); });
     c.marker = mk(el, [c.lon, c.lat]); c.el = el;
+    el.setAttribute('aria-label', `Điểm ứng viên ${c.ten}, ${c.tinh}`);
   }
 }
 
@@ -247,6 +249,7 @@ async function onMapClick(e) {
   const prov = provinceAt(lng, lat);
   const cand = S.cand.find(c => c.tinh === prov);
   if (currentTab() === 'uv' && cand) { location.hash = SLUG[cand.ten]; return; }
+  if (currentTab() === 'pt') { if (popup) popup.remove(); goPoint(lat, lng); return; }
   await loadRest();
   const rows = KEYS.map(k => {
     const raw = decode(k, S.arrays[k][i]), sc = decode('D' + k, S.arrays['D' + k][i]);
@@ -260,7 +263,8 @@ async function onMapClick(e) {
     <table><tr><td>Tiêu chí</td><td class="n">Giá trị gốc</td><td class="n">Điểm</td></tr>${rows}</table>
     <div class="si"><span>SI ${S.customOn ? '(trọng số của bạn) ' : ''}<span class="num">${fmt(si, 2)}</span></span><span class="pill" style="background:${col}">${S.cfg.classes[cls]}</span></div>
     <div class="xy">Khi trọng số dao động (1 000 lần Monte Carlo): giữ mức gốc ${fmt(decode('OnDinh', S.arrays.OnDinh[i]) * 100, 0)} % số lần; đạt mức Trung bình trở lên ${fmt(decode('PTB', S.arrays.PTB[i]) * 100, 0)} % số lần.</div>
-    <div class="xy">WGS 84: ${fmt(lat, 4)}°B, ${fmt(lng, 4)}°Đ<br>${xy}</div></div>`;
+    <div class="xy">WGS 84: ${fmt(lat, 4)}°B, ${fmt(lng, 4)}°Đ<br>${xy}</div>
+    <div class="popact"><button type="button" class="btn btn--sm btn--primary" data-open-pt="${lat.toFixed(4)},${lng.toFixed(4)}">Đêm nay tại đây</button><button type="button" class="btn btn--sm" data-pin-pt="${lat.toFixed(4)},${lng.toFixed(4)}">Ghim để so sánh</button></div></div>`;
   if (popup) popup.remove();
   popup = new maplibregl.Popup({ maxWidth: '300px', closeButton: true }).setLngLat(e.lngLat).setHTML(html).addTo(S.map);
 }
@@ -561,7 +565,7 @@ function evaluate(fc, aq, c, win) {
   return { hours, verdict, conf, sum, illum, moonUp: valid.length ? up / valid.length : 0, aod, best };
 }
 async function fetchFC(c) {
-  const key = 'fc:' + SLUG[c.ten];
+  const key = c.key || 'fc:' + SLUG[c.ten];
   const hit = fcCache[key] || (() => { try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; } })();
   if (hit && Date.now() - hit.at < 30 * 60e3) return hit;
   const q = `latitude=${c.lat}&longitude=${c.lon}&timezone=Asia%2FBangkok&forecast_days=3&past_days=1`;
@@ -570,6 +574,7 @@ async function fetchFC(c) {
   const [r1, r2] = await Promise.allSettled([fetch(u1).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), fetch(u2).then(r => r.ok ? r.json() : null)]);
   if (r1.status !== 'fulfilled') {
     // không gọi được Open-Meteo (mất mạng, bị chặn): dùng bản chụp GitHub Actions lấy gần nhất
+    if (!SLUG[c.ten]) throw r1.reason;
     await loadLive();
     const d = S.live && S.live.diem[SLUG[c.ten]];
     if (d) return { at: Date.parse(S.live.cap_nhat), fc: d.fc, aq: d.aq, snap: true };
@@ -581,21 +586,21 @@ async function fetchFC(c) {
 }
 const hhmm = d => new Date(d.getTime() + 7 * 3600e3).toISOString().slice(11, 16);
 const dmy = d => { const s = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${s.slice(8, 10)}/${s.slice(5, 7)}`; };
-async function loadForecast(c) {
-  const box = $('#fc'); if (!box) return;
+async function loadForecast(c, box = $('#fc'), alive = () => S.sel === c) {
+  if (!box) return null;
   const win = nightWindow(c.lat, c.lon);
   box.innerHTML = `<div class="hd"><h3>Dự báo ${win.current ? 'đêm này' : 'đêm nay'}</h3><span class="kind">Dự báo 3 mô hình</span></div>
     <div class="win">Tối thiên văn ${hhmm(win.a)} ${dmy(win.a)} → ${hhmm(win.b)} ${dmy(win.b)} (giờ Việt Nam)</div>
     <div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:80%"></div>`;
   let data;
   try { data = await fetchFC(c); } catch (err) {
-    if (S.sel !== c) return;
+    if (!alive()) return null;
     box.innerHTML = `<div class="hd"><h3>Dự báo đêm nay</h3><span class="kind">Dự báo</span></div>
-      <div class="err"><span>Chưa tải được dự báo từ Open-Meteo. Bảng tiêu chí ở trên vẫn dùng được.</span><button type="button" class="btn" id="fcretry">Thử lại</button></div>`;
-    $('#fcretry').onclick = () => loadForecast(c); return;
+      <div class="err"><span>Chưa tải được dự báo từ Open-Meteo. Bảng tiêu chí ở trên vẫn dùng được.${liveHint()}</span><button type="button" class="btn btn--sm" data-retry>Thử lại</button></div>`;
+    $('[data-retry]', box).onclick = () => loadForecast(c, box, alive); return null;
   }
-  if (S.sel !== c) return;
-  const E = evaluate(data.fc, data.aq, c, win);
+  if (!alive()) return null;
+  const E = evaluate(data.fc, data.aq, c, win); E.data = data;
   const kind = data.snap ? `Bản chụp ${hhmm(new Date(data.at))} ${dmy(new Date(data.at))}` : 'Dự báo 3 mô hình';
   const VT = ['Không phù hợp', 'Tạm được', 'Phù hợp'], VC = ['bad', 'mid', 'good'];
   const cells = E.hours.map(h => `<div title="${hhmm(h.t)}: ${h.lvl == null ? 'không có số liệu' : ['Kém', 'Trung bình', 'Tốt'][h.lvl]}"><i class="${h.lvl == null ? 'na' : VC[h.lvl]}"></i><span>${hhmm(h.t).slice(0, 2)}</span></div>`).join('');
@@ -608,9 +613,9 @@ async function loadForecast(c) {
   const s = E.sum;
   box.innerHTML = `<div class="hd"><h3>Dự báo ${win.current ? 'đêm này' : 'đêm nay'}</h3><span class="kind">${kind}</span></div>
     <div class="win">Tối thiên văn ${hhmm(win.a)} ${dmy(win.a)} → ${hhmm(win.b)} ${dmy(win.b)} (giờ Việt Nam)</div>
-    <div class="hours${REDUCED ? '' : ' anim'}" id="hrs">${cells || '<span class="hint">Không có giờ tối trong dữ liệu dự báo.</span>'}</div>
+    <div class="hours${REDUCED ? '' : ' anim'}" data-hrs>${cells || '<span class="hint">Không có giờ tối trong dữ liệu dự báo.</span>'}</div>
     <div class="fkey"><span><i style="background:var(--good)"></i>Tốt</span><span><i style="background:var(--mid)"></i>Trung bình</span><span><i style="background:var(--bad)"></i>Kém</span><span>mức theo mô hình ở giữa</span></div>
-    <div class="chart" id="fchart"></div>
+    <div class="chart" data-chart></div>
     <table class="fvals">
       <tr><td>Mây tổng (trung vị đêm)</td><td class="n">${fmt(s.cc, 0)} %</td></tr>
       <tr><td>Khả năng mưa (cao nhất)</td><td class="n">${s.pp >= 0 ? fmt(s.pp, 0) + ' %' : '–'}</td></tr>
@@ -618,14 +623,15 @@ async function loadForecast(c) {
       <tr><td>Nhiệt độ trừ điểm sương (thấp nhất)</td><td class="n">${fmt(s.sp, 1)} °C</td></tr>
       <tr><td>Gió 10 m (mạnh nhất)</td><td class="n">${s.ws >= 0 ? fmt(s.ws, 1) + ' m/s' : '–'}</td></tr>
     </table>
-    <div class="verdict" id="verd" ${REDUCED ? '' : 'style="opacity:0"'}><span class="v ${E.verdict == null ? 'mid' : VC[E.verdict]}">${E.verdict == null ? 'Chưa đủ số liệu' : VT[E.verdict]}</span><span class="conf">Độ tin cậy: <b>${E.conf}</b> · ${E.best} giờ Tốt liền nhau dài nhất</span></div>
+    <div class="verdict" data-verd ${REDUCED ? '' : 'style="opacity:0"'}><span class="v ${E.verdict == null ? 'mid' : VC[E.verdict]}">${E.verdict == null ? 'Chưa đủ số liệu' : VT[E.verdict]}</span><span class="conf">Độ tin cậy <b>${E.conf}</b>; ${E.best} giờ Tốt liền nhau dài nhất</span></div>
     <div class="notes">${notes.map(n => `<p>${n}</p>`).join('')}</div>
     <p class="src">Mức Tốt, Trung bình, Kém là quy tắc tham khảo của tác giả, không phải tiêu chuẩn (xem trang Phương pháp). Mặt Trời, Mặt Trăng: tính toán bằng SunCalc. Dữ liệu thời tiết: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), mô hình ECMWF IFS 0,25°, GFS, ICON; AOD từ CAMS.</p>`;
-  drawCloudChart($('#fchart'), E);
+  drawCloudChart($('[data-chart]', box), E);
   if (!REDUCED) {
-    $$('#hrs > div').forEach((d, i) => (d.style.animationDelay = i * 45 + 'ms'));
-    setTimeout(() => { const v = $('#verd'); if (v) { v.style.transition = 'opacity .4s'; v.style.opacity = 1; } }, E.hours.length * 45 + 250);
+    $$('[data-hrs] > div', box).forEach((d, i) => (d.style.animationDelay = i * 45 + 'ms'));
+    setTimeout(() => { const v = $('[data-verd]', box); if (v) { v.style.transition = 'opacity .4s'; v.style.opacity = 1; } }, E.hours.length * 45 + 250);
   }
+  return E;
 }
 function drawCloudChart(el, E) {
   const H = E.hours; if (!H.length) { el.innerHTML = ''; return; }
@@ -795,8 +801,9 @@ function playCloud() {
   CL.last = performance.now();
   const step = now => {
     if (!CL.playing) return;
-    const dt = Math.min(100, now - CL.last); CL.last = now;
-    let t = CL.t + dt / 700; if (t > CL.i1) t = CL.i0; // 0,7 giây mỗi giờ dự báo, hết thì quay lại
+    // mốc thời gian của khung hình có thể sớm hơn lúc bấm: không để thời gian chạy lùi ra ngoài dải dự báo
+    const dt = Math.max(0, Math.min(100, now - CL.last)); CL.last = now;
+    let t = Math.max(CL.i0, CL.t + dt / 700); if (t > CL.i1) t = CL.i0; // 0,7 giây mỗi giờ dự báo, hết thì quay lại
     setCloudT(t); CL.raf = requestAnimationFrame(step);
   };
   CL.raf = requestAnimationFrame(step);
@@ -888,14 +895,14 @@ function showCloud(on) {
   const map = S.map; if (!map) return;
   map.getContainer().classList.toggle('map-tonight', on);
   // lớp SI lùi xuống làm nền để lớp thời tiết đọc rõ
-  if (map.getLayer('grid')) map.setPaintProperty('grid', 'raster-opacity', on && CL.on ? 0.35 * S.opacity : S.opacity);
+  if (map.getLayer('grid')) map.setPaintProperty('grid', 'raster-opacity', (on && CL.on) || SAT.on ? 0.35 * S.opacity : S.opacity);
   if (map.getLayer('cloud')) map.setLayoutProperty('cloud', 'visibility', on && CL.on ? 'visible' : 'none');
   setWind(on && CL.on && CL.wind);
   if (!on) stopCloud();
 }
 async function openTonight() {
   await loadLive();
-  const ready = () => { initCloud(); $('#cloudbox').hidden = false; showCloud(MAPVIEWS[(location.hash || '').slice(1)] === 'dn'); };
+  const ready = () => { initCloud(); $('#cloudbox').hidden = false; showCloud(MAPVIEWS[hashName()] === 'dn'); };
   if (S.cloud && S.ready) ready();
   else if (S.cloud) document.addEventListener('mapready', ready, { once: true });
   renderTonight(); showCloud(true);
@@ -1037,12 +1044,19 @@ function buildThr() {
 }
 
 /* ---------- điều hướng theo hash ---------- */
-const MAPVIEWS = { 'ban-do': 'lop', 'trong-so': 'ts', 'diem-ung-vien': 'uv', 'dem-nay': 'dn' };
+const MAPVIEWS = { 'ban-do': 'lop', 'trong-so': 'ts', 'diem-ung-vien': 'uv', 'dem-nay': 'dn', 'tai-diem': 'pt' };
+// địa chỉ dạng #tai-diem?p=21.03,105.85&g=...: phần trước dấu ? là trang, phần sau là trạng thái để chia sẻ
+const hashName = () => (location.hash || '#ke-chuyen').slice(1).split('?')[0] || 'ke-chuyen';
+const hashQuery = () => new URLSearchParams((location.hash.split('?')[1]) || '');
 function currentTab() { const b = $('.tabs [aria-selected="true"]'); return b ? b.dataset.tab : 'lop'; }
 function setTab(t) {
   $$('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  $('#pane-lop').hidden = t !== 'lop'; $('#pane-ts').hidden = t !== 'ts'; $('#pane-uv').hidden = t !== 'uv'; $('#pane-dn').hidden = t !== 'dn';
+  ['lop', 'ts', 'uv', 'dn', 'pt'].forEach(k => ($('#pane-' + k).hidden = t !== k));
   if (t === 'dn') openTonight(); else showCloud(false);
+  $('#map').classList.toggle('pick', t === 'pt');
+  const tb = $('#tab-' + t), bar = $('.tabs');
+  if (tb && bar && bar.scrollWidth > bar.clientWidth) { const cr = tb.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollLeft += cr.left - br.left - (br.width - cr.width) / 2; }
+  if (t === 'pt' && !PT.cur) showEmpty();
 }
 function showView(id, nav) {
   // trang đang mở đứng trước các trang ẩn trong DOM, để thứ tự đọc và tiêu đề h1 đầu tiên là của chính nó
@@ -1058,7 +1072,7 @@ function showView(id, nav) {
   }
 }
 async function route() {
-  const h = (location.hash || '#ke-chuyen').slice(1);
+  const h = hashName();
   const slugs = Object.values(SLUG);
   if (h === 'thu-vien') { showView('v-thu-vien', 'thu-vien'); window.scrollTo(0, 0); return; }
   if (h === 'phuong-phap') { showView('v-phuong-phap', 'phuong-phap'); window.scrollTo(0, 0); return; }
@@ -1066,10 +1080,12 @@ async function route() {
     showView('v-app', slugs.includes(h) || h === 'diem-ung-vien' ? 'diem-ung-vien' : h === 'dem-nay' ? 'dem-nay' : 'ban-do');
     await loadAll();
     initMap(); if (S.map) S.map.resize();
+    applyQuery(hashQuery());
     if (slugs.includes(h)) { selectCand(h); return; }
     setTab(MAPVIEWS[h]);
     if (h !== 'diem-ung-vien') clearSel();
     if (h === 'trong-so') loadRest();
+    if (h === 'tai-diem') openPointFromQuery(hashQuery());
     return;
   }
   showView('v-ke-chuyen', 'ke-chuyen');
@@ -1091,7 +1107,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (j < 0) return; e.preventDefault(); tabs[j].focus(); tabs[j].click();
   });
   $$('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
-    const t = b.dataset.tab; const target = t === 'lop' ? 'ban-do' : t === 'ts' ? 'trong-so' : t === 'dn' ? 'dem-nay' : (S.sel ? SLUG[S.sel.ten] : 'diem-ung-vien');
+    const t = b.dataset.tab; const target = t === 'lop' ? 'ban-do' : t === 'ts' ? 'trong-so' : t === 'dn' ? 'dem-nay' : t === 'pt' ? ptHash() : (S.sel ? SLUG[S.sel.ten] : 'diem-ung-vien');
     if (location.hash !== '#' + target) location.hash = target; else setTab(t);
   }));
   try { proj4.defs('VN2000', VN2000); } catch (e) { /* proj4 chưa tải */ }
@@ -1099,8 +1115,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadFigs().catch(err => console.error(err));
   revealOnScroll();
   initStory();
+  initPoint(); liveChip();
   // trang chủ, thư viện, phương pháp: hiện ngay, tải lưới 1 km sau khi trang đã tải xong để ảnh mở đầu không phải chờ
-  const h0 = (location.hash || '#ke-chuyen').slice(1);
+  const h0 = hashName();
   if (!(MAPVIEWS[h0] || Object.values(SLUG).includes(h0))) { route(); await new Promise(r => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true }))); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel && !$('#v-app').hidden) unselect(); });
   $('#tourbtn').addEventListener('click', runTour);

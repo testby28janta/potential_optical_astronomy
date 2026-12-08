@@ -15,7 +15,11 @@ a = ap.parse_args()
 rd = lambda p: (SRC / p).read_text(encoding='utf-8')
 HEAD = '''<title>Atlas thiên văn Việt Nam</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015 đến 2025: bản đồ khám phá, tự đặt trọng số, 6 điểm ứng viên và dự báo đêm nay.">
+<meta name="claude:search" content="Atlas web về tiềm năng quan sát thiên văn quang học ở Việt Nam, lưới 1 km. Người xem khám phá bản đồ chỉ số phù hợp, tự đặt trọng số, xem 6 điểm ứng viên, dự báo mây và bầu trời đêm tại bất kỳ điểm nào, ảnh mây vệ tinh Himawari và so sánh các điểm đã ghim. Giao diện tối màu đêm với điểm nhấn hổ phách.">
+<meta name="description" content="Tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015 đến 2025: bản đồ khám phá, tự đặt trọng số, 6 điểm ứng viên, dự báo trực tiếp và bầu trời đêm tại mọi điểm, ảnh mây vệ tinh.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://api.open-meteo.com">
+<link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Be+Vietnam+Pro:wght@400;500&display=swap">'''
@@ -30,7 +34,7 @@ STYLE_FRAG = f"<style>\n{rd('vendor/maplibre-gl.css')}\n</style>\n<style>\n{OWN}
 SCRIPTS = '''<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
-<script>\n''' + rd('app.js') + '\n</script>'
+<script>\n''' + rd('app.js') + '\n' + rd('diem.js') + '\n</script>'
 BODY = rd('body.html')
 
 full = f'''<!doctype html>
