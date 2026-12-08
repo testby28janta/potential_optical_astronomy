@@ -5,17 +5,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          B=https://gibs.earthdata.nasa.gov/wmts/epsg3857/best
-          for L in Himawari_AHI_Band13_Clean_Infrared Himawari_AHI_Band13_Clean_Infrared_v0_NRT_ZENJPEG; do
-            echo "=== $L"; curl -s "$B/1.0.0/WMTSCapabilities.xml,layer=$L" -o c.xml -w "%{http_code} %{size_download}\n"
-            python3 - <<'PY'
+          curl -s "https://gibs.earthdata.nasa.gov/wmts/epsg3857/nrt/1.0.0/WMTSCapabilities.xml" -o c.xml
+          python3 - <<'PY'
           import re
           s=open('c.xml').read()
-          for t in ['ows:Identifier','Format','TileMatrixSet','Default','Value']:
-              print(t, re.findall(r'<%s>([^<]*)</%s>'%(t,t), s)[:6])
-          print(re.findall(r"template='([^']*)'", s)[:3])
+          for L in ['Himawari_AHI_Band13_Clean_Infrared_v0_NRT','Himawari_AHI_Band13_Clean_Infrared_v0_NRT_ZENJPEG']:
+              i=s.find('<ows:Identifier>%s</ows:Identifier>'%L); a=s.rfind('<Layer>',0,i); b=s.find('</Layer>',i)
+              blk=s[a:b]; blk=re.sub(r'<ows:Metadata[^>]*/>','',blk); blk=re.sub(r'<LegendURL[^>]*/>','',blk)
+              v=re.findall(r'<Value>([^<]*)</Value>',blk)
+              blk2=re.sub(r'<Value>[^<]*</Value>','',blk)
+              print('=====',L); print(blk2[:2500]); print('VALUES', len(v), v[:2], v[-3:])
           PY
-          done
-          echo "=== cors gibs"; curl -s -D - -o /dev/null -H "Origin: https://x.github.io" "$B/1.0.0/WMTSCapabilities.xml,layer=Himawari_AHI_Band13_Clean_Infrared" | grep -i "access-control\|content-type" || true
-          echo "=== nrt caps grep"; curl -s "https://gibs.earthdata.nasa.gov/wmts/epsg3857/nrt/1.0.0/WMTSCapabilities.xml" | grep -o "<ows:Identifier>Himawari[^<]*" | head
-          echo "=== om cors"; curl -s -D - -o /dev/null -H "Origin: https://x.github.io" "https://api.open-meteo.com/v1/forecast?latitude=21&longitude=105&hourly=cloud_cover" | grep -i "access-control"
+          NOW=$(date -u -d '-40 min' +%Y-%m-%dT%H:%M:00Z); T=$(python3 -c "import datetime as d;n=d.datetime.utcnow()-d.timedelta(minutes=40);n=n.replace(minute=n.minute//10*10,second=0);print(n.strftime('%Y-%m-%dT%H:%M:%SZ'))")
+          for L in Himawari_AHI_Band13_Clean_Infrared_v0_NRT Himawari_AHI_Band13_Clean_Infrared_v0_NRT_ZENJPEG Himawari_AHI_Band13_Clean_Infrared; do
+            for TMS in GoogleMapsCompatible_Level6 GoogleMapsCompatible_Level7; do for ext in png jpg; do
+              U="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/$L/default/$T/$TMS/5/14/25.$ext"
+              echo "$(curl -s -o t.bin -w '%{http_code} %{content_type} %{size_download}' -H 'Origin: https://x.github.io' "$U") $U"
+            done; done; done
+          curl -s -D - -o /dev/null -H 'Origin: https://x.github.io' "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Himawari_AHI_Band13_Clean_Infrared_v0_NRT/default/$T/GoogleMapsCompatible_Level6/5/14/25.png" | grep -i access-control || true
+          echo "DOMAINS"; curl -s "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/Himawari_AHI_Band13_Clean_Infrared_v0_NRT/default/GoogleMapsCompatible_Level6/all/--$T.xml" | head -c 1500; echo
