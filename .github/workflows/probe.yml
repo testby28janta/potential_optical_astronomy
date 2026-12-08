@@ -1,0 +1,21 @@
+name: tham-do
+on: push
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://gibs.earthdata.nasa.gov/wmts/epsg3857/best
+          for L in Himawari_AHI_Band13_Clean_Infrared Himawari_AHI_Band13_Clean_Infrared_v0_NRT_ZENJPEG; do
+            echo "=== $L"; curl -s "$B/1.0.0/WMTSCapabilities.xml,layer=$L" -o c.xml -w "%{http_code} %{size_download}\n"
+            python3 - <<'PY'
+          import re
+          s=open('c.xml').read()
+          for t in ['ows:Identifier','Format','TileMatrixSet','Default','Value']:
+              print(t, re.findall(r'<%s>([^<]*)</%s>'%(t,t), s)[:6])
+          print(re.findall(r"template='([^']*)'", s)[:3])
+          PY
+          done
+          echo "=== cors gibs"; curl -s -D - -o /dev/null -H "Origin: https://x.github.io" "$B/1.0.0/WMTSCapabilities.xml,layer=Himawari_AHI_Band13_Clean_Infrared" | grep -i "access-control\|content-type" || true
+          echo "=== nrt caps grep"; curl -s "https://gibs.earthdata.nasa.gov/wmts/epsg3857/nrt/1.0.0/WMTSCapabilities.xml" | grep -o "<ows:Identifier>Himawari[^<]*" | head
+          echo "=== om cors"; curl -s -D - -o /dev/null -H "Origin: https://x.github.io" "https://api.open-meteo.com/v1/forecast?latitude=21&longitude=105&hourly=cloud_cover" | grep -i "access-control"
