@@ -15,11 +15,18 @@ a = ap.parse_args()
 rd = lambda p: (SRC / p).read_text(encoding='utf-8')
 HEAD = '''<title>Atlas thiên văn Việt Nam</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015–2025: bản đồ khám phá, tự đặt trọng số, 6 điểm ứng viên và dự báo đêm nay.">
+<meta name="description" content="Tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015 đến 2025: bản đồ khám phá, tự đặt trọng số, 6 điểm ứng viên và dự báo đêm nay.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">'''
-STYLE = f"<style>\n{rd('vendor/maplibre-gl.css')}\n{rd('style.css')}\n</style>"
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Be+Vietnam+Pro:wght@400;500&display=swap">'''
+# CSS: khối dấu Hallmark của style.css đứng đầu, rồi token, base, CSS của trang (các dòng @import được thay bằng nội dung tệp).
+# CSS của MapLibre: GitHub Pages nạp từ CDN như thư viện JS; bản Artifact (không được nạp stylesheet ngoài) nhúng thẳng.
+css = rd('style.css')
+head_css, body_css = css.split('@import url("./tokens.css");\n@import url("./base.css");\n', 1)
+OWN = f"{head_css}{rd('tokens.css')}\n{rd('base.css')}\n{body_css}"
+MAPLIBRE_LINK = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">'
+STYLE = f"{MAPLIBRE_LINK}\n<style>\n{OWN}\n</style>"
+STYLE_FRAG = f"<style>\n{rd('vendor/maplibre-gl.css')}\n</style>\n<style>\n{OWN}\n</style>"
 SCRIPTS = '''<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
@@ -43,5 +50,5 @@ full = f'''<!doctype html>
 (ROOT / 'index.html').write_text(full, encoding='utf-8')
 print('index.html', len(full) // 1024, 'KB')
 if a.fragment:
-    Path(a.fragment).write_text(f'{HEAD}\n{STYLE}\n{BODY}\n{SCRIPTS}\n', encoding='utf-8')
+    Path(a.fragment).write_text(f'{HEAD}\n{STYLE_FRAG}\n{BODY}\n{SCRIPTS}\n', encoding='utf-8')
     print(a.fragment)

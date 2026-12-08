@@ -6,7 +6,7 @@
    "so": "1.1",
    "nguon": "H_F1",
    "ten": "Bản đồ khu vực nghiên cứu",
-   "mo_ta": "Độ cao địa hình, ba miền và 6 điểm ứng viên; 1:15 000 000",
+   "mo_ta": "Độ cao địa hình, ba miền và 6 điểm ứng viên; 1:15 000 000",
    "chu_thich": "Bản đồ khu vực nghiên cứu: địa hình, ranh giới ba miền, sáu điểm ứng viên và ba đài thiên văn hiện có.",
    "w": 1600,
    "h": 1610
@@ -16,7 +16,7 @@
    "so": "4.1",
    "nguon": "H4_May",
    "ten": "Bản đồ tần suất mây mùa khô",
-   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ tần suất mây ban đêm mùa khô: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
    "h": 1310
@@ -26,7 +26,7 @@
    "so": "4.2",
    "nguon": "H4_DoCao",
    "ten": "Bản đồ độ cao địa hình",
-   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ độ cao địa hình: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
    "h": 1369
@@ -36,7 +36,7 @@
    "so": "4.3",
    "nguon": "H4_Seeing",
    "ten": "Bản đồ seeing thiên văn",
-   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ seeing thiên văn theo mô hình: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
    "h": 1310
@@ -46,7 +46,7 @@
    "so": "4.4",
    "nguon": "H4_PWV",
    "ten": "Bản đồ lượng hơi nước khả giáng",
-   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ lượng hơi nước khả giáng: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
    "h": 1310
@@ -56,7 +56,7 @@
    "so": "4.5",
    "nguon": "H4_AnhSang",
    "ten": "Bản đồ ánh sáng nhân tạo ban đêm",
-   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ ánh sáng nhân tạo ban đêm: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
    "h": 1337
@@ -66,7 +66,7 @@
    "so": "4.6",
    "nguon": "H4_AOD",
    "ten": "Bản đồ độ sâu quang học sol khí",
-   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
+   "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ độ sâu quang học sol khí: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
    "h": 1310
@@ -76,8 +76,8 @@
    "so": "4.7",
    "nguon": "H_F9",
    "ten": "Bản đồ tiềm năng toàn quốc",
-   "mo_ta": "Năm mức đều trên thang 0–1; 1:15 000 000",
-   "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học Việt Nam, mùa khô 2015–2025.",
+   "mo_ta": "Năm mức đều trên thang 0 đến 1; 1:15 000 000",
+   "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học Việt Nam, mùa khô 2015 đến 2025.",
    "w": 1600,
    "h": 1610
   },
@@ -86,8 +86,8 @@
    "so": "4.8",
    "nguon": "H4_mien_Bac",
    "ten": "Bản đồ tiềm năng miền Bắc",
-   "mo_ta": "Kèm lát cắt Phong Thổ – Fansipan – Hà Nội; 1:6 000 000",
-   "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Bắc, kèm lát cắt Phong Thổ – Fansipan – Hà Nội.",
+   "mo_ta": "Kèm lát cắt Phong Thổ, Fansipan, Hà Nội; 1:6 000 000",
+   "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Bắc, kèm lát cắt Phong Thổ, Fansipan, Hà Nội.",
    "w": 1600,
    "h": 1610
   },
@@ -96,7 +96,7 @@
    "so": "4.9",
    "nguon": "H4_mien_Trung",
    "ten": "Bản đồ tiềm năng miền Trung",
-   "mo_ta": "Kèm Hoàng Sa, Trường Sa và đóng góp từng tiêu chí; 1:6 000 000",
+   "mo_ta": "Kèm Hoàng Sa, Trường Sa và đóng góp từng tiêu chí; 1:6 000 000",
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Trung, kèm hai quần đảo Hoàng Sa, Trường Sa và đóng góp của từng tiêu chí tại bốn điểm ứng viên.",
    "w": 1600,
    "h": 2278
@@ -106,7 +106,7 @@
    "so": "4.10",
    "nguon": "H4_mien_Nam",
    "ten": "Bản đồ tiềm năng miền Nam",
-   "mo_ta": "Kèm vành đai ánh sáng quanh TP. Hồ Chí Minh; 1:6 000 000",
+   "mo_ta": "Kèm vành đai ánh sáng quanh TP. Hồ Chí Minh; 1:6 000 000",
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Nam, kèm tỷ lệ ô sáng theo khoảng cách tới TP. Hồ Chí Minh.",
    "w": 1600,
    "h": 1122
@@ -116,7 +116,7 @@
    "so": "4.13",
    "nguon": "H4_DoNhay",
    "ten": "Bản đồ độ ổn định khi trọng số thay đổi",
-   "mo_ta": "Giá trị giữ nguyên và xác suất đạt mức Trung bình; 1:26 000 000 và 1:9 000 000",
+   "mo_ta": "Giá trị giữ nguyên và xác suất đạt mức Trung bình; 1:26 000 000 và 1:9 000 000",
    "chu_thich": "Bản đồ độ ổn định của kết quả khi trọng số thay đổi: a) tỷ lệ giá trị tiềm năng giữ nguyên, b) xác suất đạt mức Trung bình trở lên.",
    "w": 1600,
    "h": 1180

@@ -137,6 +137,7 @@ function loadRest() {
 }
 
 /* ---------- bản đồ ---------- */
+const TK = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function initMap() {
   if (S.map) return;
   const g = S.grid;
@@ -146,7 +147,7 @@ function initMap() {
     container: 'map', attributionControl: false, maxZoom: 11, minZoom: 3.5, dragRotate: false, pitchWithRotate: false,
     bounds: [[101.6, 6.2], [117.6, 23.6]], fitBoundsOptions: { padding: 20 },
     style: {
-      version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e6eef5' } }],
+      version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': TK('--map-sea') } }],
     },
   });
   S.map = map;
@@ -162,17 +163,17 @@ function initMap() {
     map.addSource('song', { type: 'geojson', data: B.song });
     map.addSource('ho', { type: 'geojson', data: B.ho });
     map.addSource('grid', { type: 'canvas', canvas: S.canvas, coordinates: g.corners, animate: false });
-    map.addLayer({ id: 'lg', type: 'fill', source: 'lg', paint: { 'fill-color': '#e9e7e3' } });
-    map.addLayer({ id: 'lg-l', type: 'line', source: 'lg', paint: { 'line-color': '#ffffff', 'line-width': 1 } });
-    map.addLayer({ id: 'vn', type: 'fill', source: 'vn', paint: { 'fill-color': `rgb(${NO_DATA.join(',')})` } });
+    map.addLayer({ id: 'lg', type: 'fill', source: 'lg', paint: { 'fill-color': TK('--map-land') } });
+    map.addLayer({ id: 'lg-l', type: 'line', source: 'lg', paint: { 'line-color': TK('--map-land-line'), 'line-width': 1 } });
+    map.addLayer({ id: 'vn', type: 'fill', source: 'vn', paint: { 'fill-color': TK('--map-nodata') } });
     map.addLayer({ id: 'grid', type: 'raster', source: 'grid', paint: { 'raster-resampling': 'nearest', 'raster-opacity': S.opacity, 'raster-fade-duration': 0 } });
-    map.addLayer({ id: 'ho', type: 'fill', source: 'ho', paint: { 'fill-color': '#c5d8ea' } });
-    map.addLayer({ id: 'song', type: 'line', source: 'song', paint: { 'line-color': '#6b95c2', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 8, 1.6] } });
-    map.addLayer({ id: 'tinh-dim', type: 'fill', source: 'tinh', paint: { 'fill-color': '#1d2433', 'fill-opacity': ['case', ['boolean', ['feature-state', 'dim'], false], 0.38, 0], 'fill-opacity-transition': { duration: REDUCED ? 0 : 700 } } });
-    map.addLayer({ id: 'tinh-l', type: 'line', source: 'tinh', paint: { 'line-color': '#55607a', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 8, 0.9], 'line-opacity': 0.7 } });
-    map.addLayer({ id: 'vn-l', type: 'line', source: 'vn', paint: { 'line-color': '#3a4459', 'line-width': 0.6 } });
-    map.addLayer({ id: 'bg2', type: 'line', source: 'bg2', paint: { 'line-color': '#1d2433', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.3, 8, 2.4], 'line-dasharray': [3, 1.2] } });
-    map.addLayer({ id: 'tinh-sel', type: 'line', source: 'tinh', filter: ['==', ['get', 'ten_tinh'], ''], paint: { 'line-color': '#d98a1c', 'line-width': 3 } });
+    map.addLayer({ id: 'ho', type: 'fill', source: 'ho', paint: { 'fill-color': TK('--map-lake') } });
+    map.addLayer({ id: 'song', type: 'line', source: 'song', paint: { 'line-color': TK('--map-river'), 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 8, 1.6] } });
+    map.addLayer({ id: 'tinh-dim', type: 'fill', source: 'tinh', paint: { 'fill-color': TK('--map-dim'), 'fill-opacity': ['case', ['boolean', ['feature-state', 'dim'], false], 0.38, 0], 'fill-opacity-transition': { duration: REDUCED ? 0 : 700 } } });
+    map.addLayer({ id: 'tinh-l', type: 'line', source: 'tinh', paint: { 'line-color': TK('--map-prov'), 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 8, 0.9], 'line-opacity': 0.35 } });
+    map.addLayer({ id: 'vn-l', type: 'line', source: 'vn', paint: { 'line-color': TK('--map-vn-line'), 'line-width': 0.6 } });
+    map.addLayer({ id: 'bg2', type: 'line', source: 'bg2', paint: { 'line-color': TK('--map-border'), 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.3, 8, 2.4], 'line-dasharray': [3, 1.2] } });
+    map.addLayer({ id: 'tinh-sel', type: 'line', source: 'tinh', filter: ['==', ['get', 'ten_tinh'], ''], paint: { 'line-color': TK('--map-sel'), 'line-width': 3 } });
     addLabels();
     paint();
     $('#loading').hidden = true;
@@ -200,13 +201,13 @@ function addLabels() {
   }
   for (const f of B.dai_thien_van.features) {
     const el = document.createElement('div'); el.className = 'obs';
-    el.innerHTML = `<svg width="12" height="9" viewBox="0 0 12 9" aria-hidden="true"><path d="M1 8.5 A5 5 0 0 1 11 8.5 Z" fill="#1d2433"/></svg><span class="pt-lbl">${f.properties.ten}</span>`;
+    el.innerHTML = `<svg width="12" height="9" viewBox="0 0 12 9" aria-hidden="true"><path d="M1 8.5 A5 5 0 0 1 11 8.5 Z"/></svg><span class="pt-lbl">${f.properties.ten}</span>`;
     mk(el, f.geometry.coordinates);
   }
   for (const c of S.cand) {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'cand'; el.dataset.slug = SLUG[c.ten];
     el.setAttribute('aria-label', `Điểm ứng viên ${c.ten}, ${c.tinh}`);
-    el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#e8a33d" stroke="#5a3a00" stroke-width="1.2"/></svg><span class="pt-lbl">${c.ten}</span>`;
+    el.innerHTML = `<i class="pulse"></i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" stroke-width="1.2"/></svg><span class="pt-lbl">${c.ten}</span>`;
     el.addEventListener('click', e => { e.stopPropagation(); pickCand(SLUG[c.ten]); });
     c.marker = mk(el, [c.lon, c.lat]); c.el = el;
   }
@@ -255,10 +256,10 @@ async function onMapClick(e) {
   const si = siNow(i), cls = siClass(si), col = S.cfg.colors[cls];
   let xy = '';
   try { const p = proj4('EPSG:4326', VN2000, [lng, lat]); xy = `VN-2000 Lambert: x = ${fmt(p[0] / 1000, 1)} km, y = ${fmt(p[1] / 1000, 1)} km`; } catch (err) { xy = ''; }
-  const html = `<div class="pop"><h4>${prov || 'Ngoài ranh giới tỉnh'}</h4><div class="sub">Ô lưới 1 km, khí hậu mùa khô 2015–2025</div>
-    <table><tr><td style="color:#586380;font-size:0.7rem">Tiêu chí</td><td class="n" style="color:#586380;font-size:0.7rem">Giá trị gốc</td><td class="n" style="color:#586380;font-size:0.7rem">Điểm</td></tr>${rows}</table>
-    <div class="si"><span>SI ${S.customOn ? '(trọng số của bạn) ' : ''}<span class="num">${fmt(si, 2)}</span></span><span class="pill" style="background:${col};${cls === 0 ? 'color:#1d2433' : ''}">${S.cfg.classes[cls]}</span></div>
-    <div class="xy" style="font-family:var(--f-body)">Khi trọng số dao động (1 000 lần Monte Carlo): giữ mức gốc ${fmt(decode('OnDinh', S.arrays.OnDinh[i]) * 100, 0)} % số lần; đạt mức Trung bình trở lên ${fmt(decode('PTB', S.arrays.PTB[i]) * 100, 0)} % số lần.</div>
+  const html = `<div class="pop"><h3>${prov || 'Ngoài ranh giới tỉnh'}</h3><div class="sub">Ô lưới 1 km, khí hậu mùa khô 2015 đến 2025</div>
+    <table><tr><td>Tiêu chí</td><td class="n">Giá trị gốc</td><td class="n">Điểm</td></tr>${rows}</table>
+    <div class="si"><span>SI ${S.customOn ? '(trọng số của bạn) ' : ''}<span class="num">${fmt(si, 2)}</span></span><span class="pill" style="background:${col}">${S.cfg.classes[cls]}</span></div>
+    <div class="xy">Khi trọng số dao động (1 000 lần Monte Carlo): giữ mức gốc ${fmt(decode('OnDinh', S.arrays.OnDinh[i]) * 100, 0)} % số lần; đạt mức Trung bình trở lên ${fmt(decode('PTB', S.arrays.PTB[i]) * 100, 0)} % số lần.</div>
     <div class="xy">WGS 84: ${fmt(lat, 4)}°B, ${fmt(lng, 4)}°Đ<br>${xy}</div></div>`;
   if (popup) popup.remove();
   popup = new maplibregl.Popup({ maxWidth: '300px', closeButton: true }).setLngLat(e.lngLat).setHTML(html).addTo(S.map);
@@ -268,8 +269,8 @@ async function onMapClick(e) {
 function legendHTML() {
   const id = S.layer, c = layerCfg(id); let body = '', title = c.name, unit = c.unit;
   if (id === 'SI') {
-    title = S.customOn ? 'SI theo trọng số của bạn' : 'Chỉ số phù hợp SI'; unit = 'Năm mức đều trên thang 0–1 (mốc Fuzzy AHP)';
-    const b = S.cfg.breaks, lab = [0, ...b, 1].slice(0, 5).map((x, k) => `${fmt(x, 1)} – ${fmt([...b, 1][k], 1)}`);
+    title = S.customOn ? 'SI theo trọng số của bạn' : 'Chỉ số phù hợp SI'; unit = 'Năm mức đều trên thang 0 đến 1 (mốc Fuzzy AHP)';
+    const b = S.cfg.breaks, lab = [0, ...b, 1].slice(0, 5).map((x, k) => `${fmt(x, 1)} đến ${fmt([...b, 1][k], 1)}`);
     body = `<div class="cls">${S.cfg.classes.map((n, k) => `<div><i style="background:${S.cfg.colors[k]}"></i>${n} (${lab[k]})</div>`).join('')}</div>`;
   } else if (c.ramp.type === 'DISCRETE') {
     unit = c.unit;
@@ -282,21 +283,21 @@ function legendHTML() {
       const raw = layerCfg(c.of); const k = c.of;
       const show = v => k === 'May' ? fmt(v * 100, 0) + ' %' : k === 'DoCao' ? fmt(v, 0) + ' m' : k === 'Seeing' ? fmt(v, 1) + '″' : k === 'PWV' ? fmt(v, 0) + ' mm' : k === 'AnhSang' ? fmt(v, 2) : fmt(v, 2);
       const better = k === 'DoCao' ? '≥' : '≤', worse = k === 'DoCao' ? '≤' : '≥';
-      a = `0 (${worse} ${show(c.t0)})`; z = `1 (${better} ${show(c.t1)})`; unit = 'Điểm phù hợp sau phân ngưỡng (0–1)';
+      a = `0 (${worse} ${show(c.t0)})`; z = `1 (${better} ${show(c.t1)})`; unit = 'Điểm phù hợp sau phân ngưỡng (0 đến 1)';
     } else {
       a = '≤ ' + a; z = '≥ ' + z;
       if (id === 'May') unit = '% thời gian ban đêm có mây';
     }
     body = `<div class="ramp" style="background:linear-gradient(90deg,${grad})"></div><div class="ends"><span>${a}</span><span>${z}</span></div>`;
   }
-  const extra = `<div class="extra"><div><svg width="18" height="12" aria-hidden="true"><path d="M9 1l2 4.4 4.7.4-3.6 3.1 1.1 4.6L9 11l-4.2 2.5 1.1-4.6L2.3 5.8 7 5.4z" fill="#e8a33d" stroke="#5a3a00" stroke-width="0.8"/></svg>Điểm ứng viên</div></div>`;
+  const extra = `<div class="extra"><div><svg width="18" height="12" aria-hidden="true"><path d="M9 1l2 4.4 4.7.4-3.6 3.1 1.1 4.6L9 11l-4.2 2.5 1.1-4.6L2.3 5.8 7 5.4z" stroke-width="0.8"/></svg>Điểm ứng viên</div></div>`;
   return `<div class="t"><span>${title}</span><button type="button" id="legtog" aria-expanded="true">Thu gọn</button></div><div class="body"><div class="u">${unit}</div>${body}${extra}</div>`;
 }
 const DESC = {
-  SI: '<b>SI</b> là tổng có trọng số của 6 điểm thành phần, chia năm mức đều trên thang 0–1. Ô tốt nhất chỉ đạt 0,54: 86,3 % diện tích ở mức Rất thấp, 13,5 % Thấp, 0,3 % Trung bình, không ô nào Cao hay Rất cao.',
-  May: '<b>Mây</b> có trọng số lớn nhất (0,33). Trung vị cả nước 71,7 %; Tây Bắc khuất gió chỉ 51–57 %. Ô gốc ERA5 khoảng 28 km nên ranh giới mềm.',
+  SI: '<b>SI</b> là tổng có trọng số của 6 điểm thành phần, chia năm mức đều trên thang 0 đến 1. Ô tốt nhất chỉ đạt 0,54: 86,3 % diện tích ở mức Rất thấp, 13,5 % Thấp, 0,3 % Trung bình, không ô nào Cao hay Rất cao.',
+  May: '<b>Mây</b> có trọng số lớn nhất (0,33). Trung vị cả nước 71,7 %; Tây Bắc khuất gió chỉ 51 đến 57 %. Ô gốc ERA5 khoảng 28 km nên ranh giới mềm.',
   DoCao: '<b>Độ cao</b>: chỉ 9,7 % diện tích cao trên 1 000 m, mốc bắt đầu có điểm. Ô cao nhất 2 921 m gần Fansipan (trung vị về ô 1 km).',
-  Seeing: '<b>Seeing</b> mô hình chỉ dao động 3,04–3,31″, đều vượt ngưỡng 2,0″, nên điểm bằng 0 ở mọi ô. Nên đọc như chỉ báo tương đối.',
+  Seeing: '<b>Seeing</b> mô hình chỉ dao động từ 3,04 đến 3,31″, đều vượt ngưỡng 2,0″, nên điểm bằng 0 ở mọi ô. Nên đọc như chỉ báo tương đối.',
   PWV: '<b>PWV</b> giảm dần từ Nam ra Bắc: trung vị 46,0 mm ở miền Nam, 26,1 mm ở miền Bắc. Dưới 30 mm mới bắt đầu có điểm.',
   AnhSang: '<b>Ánh sáng nhân tạo</b> trải hơn ba bậc độ lớn nên chia lớp theo bậc lũy thừa. 54 % diện tích tối hơn 0,3 nW·cm⁻²·sr⁻¹.',
   OnDinh: '<b>Độ ổn định của mức</b>: tỷ lệ trong 1 000 bộ trọng số ngẫu nhiên quanh Fuzzy AHP mà ô vẫn giữ mức gốc. 64,6 % diện tích giữ mức ở ≥ 95 % số lần; các ô kém bền là ô có SI sát mốc 0,2, chủ yếu ở Tây Bắc và Tây Nguyên.',
@@ -325,7 +326,7 @@ function buildLayerList() {
   for (const k of KEYS) {
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = layerCfg(k).name;
     const a = document.createElement('button'); a.type = 'button'; a.className = 'chip'; a.dataset.layer = k; a.textContent = 'Gốc'; a.setAttribute('aria-pressed', 'false'); a.setAttribute('aria-label', layerCfg(k).name + ', giá trị gốc');
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.layer = 'D' + k; b.textContent = 'Điểm'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', layerCfg(k).name + ', điểm 0–1');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.layer = 'D' + k; b.textContent = 'Điểm'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', layerCfg(k).name + ', điểm 0 đến 1');
     box.append(nm, a, b);
   }
   const nm2 = document.createElement('span'); nm2.className = 'nm'; nm2.textContent = 'Độ ổn định khi trọng số thay đổi';
@@ -487,12 +488,12 @@ function renderDetail(c) {
   const cls = siClass(c.SI); const cao = (P.cls ? P.cls[1] + P.cls[2] + P.cls[3] + P.cls[4] : NaN);
   const d = $('#detail'); d.hidden = false;
   d.innerHTML = `<div class="slide-in" style="display:grid;gap:0.9rem">
-    <div class="dhead"><button type="button" class="xbtn" id="unsel" title="Bỏ chọn (phím Esc)"><span aria-hidden="true">×</span> Bỏ chọn</button><span class="eyebrow">Hạng ${c.rank} / 6 · ${c.tinh}</span><h2>${c.ten}</h2>
-      <span class="meta num">${fmt(c.lat, 3)}°B, ${fmt(c.lon, 3)}°Đ · độ cao ô 1 km ${fmt(Math.round(c.DoCao / 10) * 10, 0)} m</span></div>
-    <div><div class="row" style="justify-content:space-between;margin-bottom:0.3rem"><h3>Tiêu chí</h3><span class="kind">Khí hậu · mùa khô 2015–2025</span></div>
+    <div class="dhead"><button type="button" class="xbtn" id="unsel" title="Bỏ chọn (phím Esc)"><span aria-hidden="true">×</span> Bỏ chọn</button><h2>${c.ten}</h2><span class="meta">Hạng ${c.rank} / 6, ${c.tinh}</span>
+      <span class="meta num">${fmt(c.lat, 3)}°B, ${fmt(c.lon, 3)}°Đ; độ cao ô 1 km ${fmt(Math.round(c.DoCao / 10) * 10, 0)} m</span></div>
+    <div><div class="row" style="justify-content:space-between;margin-bottom:0.3rem"><h3>Tiêu chí</h3><span class="kind">Khí hậu mùa khô 2015 đến 2025</span></div>
       <table class="ctab"><thead><tr><th>Tiêu chí, ngưỡng</th><th>Tại điểm</th><th>Trung vị tỉnh</th><th></th><th>Điểm</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="sumrow">
-      <div><b class="num" id="cu-si">0</b><span>SI tại điểm · mức <strong style="color:var(--ink)">${S.cfg.classes[cls]}</strong></span></div>
+      <div><b class="num" id="cu-si">0</b><span>SI tại điểm, mức <strong>${S.cfg.classes[cls]}</strong></span></div>
       <div><b class="num" id="cu-cao">0</b><span>% diện tích ${c.tinh} từ mức Thấp trở lên, SI ≥ 0,2 (lưới VN-2000)</span></div>
     </div>
     <div class="fc" id="fc"></div></div>`;
@@ -583,7 +584,7 @@ const dmy = d => { const s = new Date(d.getTime() + 7 * 3600e3).toISOString(); r
 async function loadForecast(c) {
   const box = $('#fc'); if (!box) return;
   const win = nightWindow(c.lat, c.lon);
-  box.innerHTML = `<div class="hd"><h3>Dự báo ${win.current ? 'đêm này' : 'đêm nay'}</h3><span class="kind">Dự báo · 3 mô hình</span></div>
+  box.innerHTML = `<div class="hd"><h3>Dự báo ${win.current ? 'đêm này' : 'đêm nay'}</h3><span class="kind">Dự báo 3 mô hình</span></div>
     <div class="win">Tối thiên văn ${hhmm(win.a)} ${dmy(win.a)} → ${hhmm(win.b)} ${dmy(win.b)} (giờ Việt Nam)</div>
     <div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:80%"></div>`;
   let data;
@@ -595,7 +596,7 @@ async function loadForecast(c) {
   }
   if (S.sel !== c) return;
   const E = evaluate(data.fc, data.aq, c, win);
-  const kind = data.snap ? `Bản chụp ${hhmm(new Date(data.at))} ${dmy(new Date(data.at))}` : 'Dự báo · 3 mô hình';
+  const kind = data.snap ? `Bản chụp ${hhmm(new Date(data.at))} ${dmy(new Date(data.at))}` : 'Dự báo 3 mô hình';
   const VT = ['Không phù hợp', 'Tạm được', 'Phù hợp'], VC = ['bad', 'mid', 'good'];
   const cells = E.hours.map(h => `<div title="${hhmm(h.t)}: ${h.lvl == null ? 'không có số liệu' : ['Kém', 'Trung bình', 'Tốt'][h.lvl]}"><i class="${h.lvl == null ? 'na' : VC[h.lvl]}"></i><span>${hhmm(h.t).slice(0, 2)}</span></div>`).join('');
   const notes = [];
@@ -630,14 +631,13 @@ function drawCloudChart(el, E) {
   const H = E.hours; if (!H.length) { el.innerHTML = ''; return; }
   const W = 360, Ht = 120, L = 30, R = 8, T = 10, B = 22, n = H.length;
   const x = i => L + (n === 1 ? 0 : i * (W - L - R) / (n - 1)), y = v => T + (100 - v) * (Ht - T - B) / 100;
-  const cols = ['#2d5393', '#b0602e', '#3f8f6a'];
   const lines = MODELS.map(([, nm], j) => {
     const pts = H.map((h, i) => h.per[j] && h.per[j].cc != null ? `${x(i).toFixed(1)},${y(h.per[j].cc).toFixed(1)}` : null).filter(Boolean);
-    return pts.length ? `<polyline points="${pts.join(' ')}" fill="none" stroke="${cols[j]}" stroke-width="1.8" stroke-linejoin="round"/>` : '';
+    return pts.length ? `<polyline points="${pts.join(' ')}" fill="none" class="s${j + 1}" stroke-width="1.8" stroke-linejoin="round"/>` : '';
   }).join('');
   const grid = [0, 20, 60, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v === 20 || v === 60 ? 0.35 : 0.15}" ${v === 20 || v === 60 ? 'stroke-dasharray="3 3"' : ''}/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.7">${v}</text>`).join('');
   const ticks = H.map((h, i) => (i % 2 === 0 || n < 8) ? `<text x="${x(i)}" y="${Ht - 6}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity="0.7">${hhmm(h.t).slice(0, 2)}h</text>` : '').join('');
-  const leg = MODELS.map(([, nm], j) => `<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:14px;height:2px;background:${cols[j]};display:inline-block"></i>${nm}</span>`).join('');
+  const leg = MODELS.map(([, nm], j) => `<span style="display:inline-flex;align-items:center;gap:4px"><i class="k${j + 1}" style="width:14px;height:2px;display:inline-block"></i>${nm}</span>`).join('');
   el.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.2rem">Mây tổng theo giờ của từng mô hình (%); vạch đứt là mốc Tốt 20 % và Kém 60 %</div>
     <svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Mây tổng theo giờ của ba mô hình" style="color:var(--ink)">${grid}${lines}${ticks}</svg>
     <div style="display:flex;gap:0.9rem;font-size:0.75rem;color:var(--muted)">${leg}</div>`;
@@ -791,7 +791,7 @@ function setCloudT(t) {
 }
 function playCloud() {
   if (REDUCED) { setCloudT(CL.t >= CL.i1 ? CL.i0 : Math.round(CL.t) + 1); return; } // giảm chuyển động: mỗi lần bấm sang 1 giờ
-  CL.playing = true; $('#cplay').textContent = '❚❚'; $('#cplay').setAttribute('aria-label', 'Dừng');
+  CL.playing = true; $('#cplay').classList.add('is-playing'); $('#cplay').setAttribute('aria-label', 'Dừng');
   CL.last = performance.now();
   const step = now => {
     if (!CL.playing) return;
@@ -803,7 +803,7 @@ function playCloud() {
 }
 function stopCloud() {
   CL.playing = false; cancelAnimationFrame(CL.raf);
-  const b = $('#cplay'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Chạy dự báo theo giờ'); }
+  const b = $('#cplay'); if (b) { b.classList.remove('is-playing'); b.setAttribute('aria-label', 'Chạy dự báo theo giờ'); }
   const src = S.map && S.map.getSource('cloud'); if (src) src.pause();
 }
 
@@ -913,7 +913,7 @@ async function runTour() {
   const order = [...S.cand].sort((a, b) => b.lat - a.lat); // từ bắc vào nam
   for (const c of order) {
     if (!tourOn) break;
-    cap.hidden = false; cap.innerHTML = `<b>${c.ten}</b> · ${c.tinh}<span>Hạng ${c.rank} · SI ${fmt(c.SI, 3)} · cao ${fmt(c.elev_1km, 0)} m</span>`;
+    cap.hidden = false; cap.innerHTML = `${c.ten}, ${c.tinh}<span>Hạng ${c.rank}, SI ${fmt(c.SI, 3)}, cao ${fmt(c.elev_1km, 0)} m</span>`;
     map.flyTo({ center: [c.lon, c.lat], zoom: 9, speed: 0.9, curve: 1.5 });
     await new Promise(r => map.once('moveend', r));
     if (!tourOn) break;
@@ -924,11 +924,92 @@ async function runTour() {
   tourOn = false; cap.hidden = true; btn.textContent = 'Bay qua 6 điểm';
 }
 
-/* ---------- câu chuyện: hiện dần khi cuộn ---------- */
+/* ---------- câu chuyện: một lần hiện dần (nội dung vẫn hiện khi không có script) ---------- */
 function revealOnScroll() {
-  if (REDUCED || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-  $$('#v-ke-chuyen .chapter').forEach(el => { el.classList.add('reveal'); io.observe(el); });
+  const els = $$('[data-reveal]');
+  if (REDUCED || !('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('is-in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+  els.forEach(el => io.observe(el));
+}
+
+/* ---------- trang chủ: đường chân trời và lát cắt, vẽ từ data/horizon.json ----------
+   Lát cắt Phong Thổ, Fansipan, Hà Nội của tiểu luận: độ cao thật làm dáng núi, bức xạ đèn VIIRS làm các đốm sáng,
+   độ che phủ mây ban đêm quyết định độ đậm của các vệt mây trôi qua từng đoạn. */
+let HZP = null;
+const loadHorizon = () => HZP || (HZP = getJSON('data/horizon.json'));
+function drawProfile(h) {
+  const box = $('#profile'); if (!box || box.dataset.done) return;
+  const W = 420, H = 210, L = 40, R = 34, T = 26, B = 28, n = h.d.length, dmax = h.d[n - 1];
+  const x = d => L + d / dmax * (W - L - R), ye = e => H - B - e / 3200 * (H - T - B), ys = v => H - B - v / 0.6 * (H - T - B);
+  const ok = i => h.elev[i] != null;
+  let land = `M${x(0)},${H - B}`; for (let i = 0; i < n; i++) if (ok(i)) land += `L${x(h.d[i]).toFixed(1)},${ye(h.elev[i]).toFixed(1)}`; land += `L${x(dmax)},${H - B}Z`;
+  const si = h.d.map((d, i) => (h.si[i] == null ? null : `${x(d).toFixed(1)},${ys(h.si[i]).toFixed(1)}`)).filter(Boolean).join(' ');
+  const marks = [[0.2, 'mức Thấp 0,2'], [0.4, 'mức Trung bình 0,4']].map(([v, t]) => `<line class="mark" x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}"/><text x="${W - R - 2}" y="${ys(v) - 4}" text-anchor="end">${t}</text>`).join('');
+  const names = h.moc.map((m, i) => `<line class="tick" x1="${x(m.d)}" x2="${x(m.d)}" y1="${i === 1 ? T + 8 : T - 6}" y2="${H - B}"/><text class="lbl-name" x="${x(m.d) + (i === 1 ? 4 : 0)}" y="${i === 1 ? T + 4 : T - 10}" text-anchor="${i === h.moc.length - 1 ? 'end' : 'start'}">${m.ten}</text>`).join('');
+  const ey = [0, 1000, 2000, 3000].map(e => `<text x="${L - 6}" y="${ye(e) + 4}" text-anchor="end">${e ? fmt(e, 0) : '0 m'}</text>`).join('');
+  const sy = [0, 0.2, 0.4, 0.6].map(v => `<text x="${W - R + 6}" y="${ys(v) + 4}">${fmt(v, 1)}</text>`).join('');
+  const xt = [0, 100, 200, 300].map(d => `<text x="${x(d)}" y="${H - B + 18}" text-anchor="middle">${d} km</text>`).join('');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lát cắt Phong Thổ, Fansipan, Hà Nội: độ cao cao nhất khoảng ${fmt(Math.max(...h.elev.filter(v => v != null)), 0)} m quanh Fansipan, SI trên 0,4 ở đoạn đầu tuyến rồi giảm về 0 khi vào đồng bằng."><path class="land" d="${land}"/>${marks}${names}<polyline class="si" points="${si}"/>${ey}${sy}${xt}</svg>`;
+  box.dataset.done = '1';
+}
+const HZ = { run: false, raf: 0, streaks: [], last: 0 };
+function startHorizon(h) {
+  const cv = $('#horizon'), fig = cv && cv.closest('figure'); if (!cv) return;
+  const ctx = cv.getContext('2d'), n = h.d.length, dmax = h.d[n - 1];
+  let W = 0, Ht = 0, dpr = 1, ridge = [];
+  const col = { land: TK('--color-paper-3'), rim: TK('--color-muted'), light: TK('--color-accent'), cloud: TK('--color-ink-2') };
+  const at = (arr, d) => { const k = Math.max(0, Math.min(n - 1, Math.round(d / dmax * (n - 1)))); return arr[k]; };
+  const size = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; Ht = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Ht * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ridge = h.d.map((d, i) => [d / dmax * W, Ht - Ht * 0.1 - (h.elev[i] == null ? 0 : h.elev[i]) / 3200 * Ht * 0.62]);
+  };
+  // các vệt mây: vị trí cố định theo hạt giống để mỗi lần vẽ đều giống nhau
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  HZ.streaks = Array.from({ length: 22 }, () => ({ x: rnd(), y: 0.08 + rnd() * 0.42, len: 0.08 + rnd() * 0.16, v: 0.004 + rnd() * 0.006 }));
+  // đốm đèn: mỗi mẫu có đèn sinh vài đốm, số đốm và độ sáng theo log bức xạ
+  const lights = [];
+  h.d.forEach((d, i) => { const r = h.light[i] || 0; if (r < 0.6) return; const k = Math.min(7, Math.ceil(Math.log2(r + 1))); for (let j = 0; j < k; j++) lights.push({ i, dx: (rnd() - 0.5) * 6, dy: 3 + rnd() * 10, a: Math.min(1, 0.45 + Math.log10(r + 1) / 1.6), s: 0.7 + rnd() * (r > 20 ? 1.3 : 0.6) }); });
+  const draw = t => {
+    ctx.clearRect(0, 0, W, Ht);
+    for (const s of HZ.streaks) {
+      const cx = ((s.x + t * s.v) % 1.2) - 0.1, d = Math.max(0, Math.min(dmax, cx * dmax)), c = at(h.cloud, d);
+      if (c == null) continue;
+      const a = Math.max(0, (c - 0.4) * 0.9), x0 = cx * W, y = s.y * Ht, len = s.len * W;
+      const g = ctx.createLinearGradient(x0 - len / 2, 0, x0 + len / 2, 0);
+      g.addColorStop(0, 'transparent'); g.addColorStop(0.5, col.cloud); g.addColorStop(1, 'transparent');
+      ctx.globalAlpha = a; ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0 - len / 2, y); ctx.lineTo(x0 + len / 2, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.fillStyle = col.land; ctx.beginPath(); ctx.moveTo(0, Ht);
+    ridge.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(W, Ht); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = col.rim; ctx.lineWidth = 1.25; ctx.globalAlpha = 0.85; ctx.beginPath(); ridge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = col.light; ctx.shadowColor = col.light; ctx.shadowBlur = 6;
+    for (const p of lights) { const [x, y] = ridge[p.i]; ctx.globalAlpha = p.a; ctx.beginPath(); ctx.arc(x + p.dx, y + p.dy, p.s * 1.4, 0, 7); ctx.fill(); }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+  };
+  size(); draw(0);
+  new ResizeObserver(() => { size(); draw(HZ.last); }).observe(cv);
+  if (REDUCED || !fig) return;
+  const t0 = performance.now();
+  const frame = now => { HZ.raf = 0; if (!fig.classList.contains('is-running')) return; HZ.last = (now - t0) / 1000; draw(HZ.last); HZ.raf = requestAnimationFrame(frame); };
+  new MutationObserver(() => { if (fig.classList.contains('is-running') && !HZ.raf) HZ.raf = requestAnimationFrame(frame); }).observe(fig, { attributes: true, attributeFilter: ['class'] });
+  if (fig.classList.contains('is-running')) HZ.raf = requestAnimationFrame(frame);
+}
+// vòng lặp có nút dừng: chạy khi thấy trên màn hình, dừng khi rê chuột hay đặt tiêu điểm vào, và khi bấm Dừng
+function loops() {
+  $$('[data-loop]').forEach(el => {
+    const btn = el.querySelector('[data-loop-toggle]');
+    const st = { seen: false, hover: false, focus: false, held: REDUCED };
+    const sync = () => { const run = st.seen && !st.hover && !st.focus && !st.held; el.classList.toggle('is-running', run); if (btn) btn.textContent = st.held ? 'Chạy' : 'Dừng'; };
+    if (btn) btn.addEventListener('click', () => { st.held = !st.held; sync(); });
+    [['pointerenter', 'hover', true], ['pointerleave', 'hover', false], ['focusin', 'focus', true], ['focusout', 'focus', false]].forEach(([t, k, v]) => el.addEventListener(t, () => { st[k] = v; sync(); }));
+    new IntersectionObserver(([e]) => { st.seen = e.isIntersecting; sync(); }).observe(el);
+  });
+}
+function initStory() {
+  loops();
+  loadHorizon().then(h => { startHorizon(h); drawProfile(h); }).catch(err => console.error(err));
 }
 
 /* ---------- thư viện và bảng ngưỡng ---------- */
@@ -964,11 +1045,17 @@ function setTab(t) {
   if (t === 'dn') openTonight(); else showCloud(false);
 }
 function showView(id, nav) {
+  // trang đang mở đứng trước các trang ẩn trong DOM, để thứ tự đọc và tiêu đề h1 đầu tiên là của chính nó
+  const v = document.getElementById(id), first = $('.view'); if (v && first && v !== first) first.before(v);
   $$('.view').forEach(v => (v.hidden = v.id !== id));
   $$('[data-nav]').forEach(a => (a.getAttribute('data-nav') === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   // màn hình hẹp: thanh điều hướng cuộn ngang, đưa mục đang chọn vào giữa để không bị khuất
   const cur = $('.nav [aria-current]'), bar = $('.nav');
-  if (cur && bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
+  if (cur && bar && bar.scrollWidth > bar.clientWidth) {
+    const cr = cur.getBoundingClientRect(), br = bar.getBoundingClientRect();
+    const left = bar.scrollLeft + (cr.left - br.left) - (br.width - cr.width) / 2;
+    bar.scrollTo({ left: Math.max(0, Math.min(bar.scrollWidth - bar.clientWidth, left)), behavior: REDUCED ? 'auto' : 'smooth' });
+  }
 }
 async function route() {
   const h = (location.hash || '#ke-chuyen').slice(1);
@@ -989,6 +1076,7 @@ async function route() {
 }
 
 /* ---------- khởi động ---------- */
+document.documentElement.classList.add('js');
 document.addEventListener('DOMContentLoaded', async () => {
   // câu chuyện: chọn yếu tố
   $$('.strip6 button').forEach(b => b.addEventListener('click', () => {
@@ -1010,6 +1098,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('hashchange', route);
   loadFigs().catch(err => console.error(err));
   revealOnScroll();
+  initStory();
+  // trang chủ, thư viện, phương pháp: hiện ngay, tải lưới 1 km sau khi trang đã tải xong để ảnh mở đầu không phải chờ
+  const h0 = (location.hash || '#ke-chuyen').slice(1);
+  if (!(MAPVIEWS[h0] || Object.values(SLUG).includes(h0))) { route(); await new Promise(r => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true }))); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel && !$('#v-app').hidden) unselect(); });
   $('#tourbtn').addEventListener('click', runTour);
   try {
