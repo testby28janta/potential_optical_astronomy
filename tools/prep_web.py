@@ -25,7 +25,8 @@ OUT = str(Path(__file__).resolve().parents[1] / 'data')
 BREAKS = [0.2, 0.4, 0.6, 0.8]  # năm mức đều trên thang 0–1 của SI (mốc Fuzzy AHP, không tính từ dữ liệu)
 os.makedirs(f'{OUT}/base', exist_ok=True)
 # VN-2000 Lambert theo QCVN 80:2024, kèm 7 tham số chuyển sang WGS 84 (QĐ 05/2007/QĐ-BTNMT)
-TOWGS = '-191.90441429,-39.30318279,-111.45032835,-0.00928836,0.01975479,-0.00427372,0.252906278'
+# EPSG:6960 (QĐ 05/2007/QĐ-BTNMT) cho góc xoay theo quy ước Coordinate Frame; +towgs84 của PROJ dùng Position Vector nên đổi dấu ba góc xoay
+TOWGS = '-191.90441429,-39.30318279,-111.45032835,0.00928836,-0.01975479,0.00427372,0.252906278'
 VN2000 = f'+proj=lcc +lat_0=4 +lon_0=108 +lat_1=11 +lat_2=21 +x_0=0 +y_0=0 +ellps=WGS84 +towgs84={TOWGS} +units=m +no_defs'
 
 RAW = [  # id, tệp, tên, đơn vị, offset, scale, qml
@@ -164,8 +165,6 @@ for name, lyr, simp, where in BASE:
     if simp:
         cmd += ['-simplify', str(simp)]
 
-    if lyr == 'nuoc_lang_gieng':
-        cmd += ['-select', 'ADM0_A3,ten']  # bỏ trường bo_bien (WKT dài), bờ biển đi riêng vào bo_bien.json
     if lyr == 'song':
         cmd += ['-clipsrc', '-1000000', '0', '1300000', '2600000']
     subprocess.run(cmd, check=True)

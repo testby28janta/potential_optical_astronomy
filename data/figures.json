@@ -19,7 +19,7 @@
    "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ tần suất mây ban đêm mùa khô: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
-   "h": 1392
+   "h": 1482
   },
   {
    "id": "hinh-4-2-do-cao",
@@ -29,7 +29,7 @@
    "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ độ cao địa hình: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
-   "h": 1451
+   "h": 1542
   },
   {
    "id": "hinh-4-3-seeing",
@@ -39,7 +39,7 @@
    "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ seeing thiên văn theo mô hình: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
-   "h": 1392
+   "h": 1482
   },
   {
    "id": "hinh-4-4-pwv",
@@ -49,7 +49,7 @@
    "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ lượng hơi nước khả giáng: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
-   "h": 1392
+   "h": 1482
   },
   {
    "id": "hinh-4-5-anh-sang",
@@ -59,7 +59,7 @@
    "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ ánh sáng nhân tạo ban đêm: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
-   "h": 1419
+   "h": 1509
   },
   {
    "id": "hinh-4-6-aod",
@@ -69,7 +69,7 @@
    "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
    "chu_thich": "Bản đồ độ sâu quang học sol khí: a) giá trị gốc, b) điểm phù hợp.",
    "w": 1600,
-   "h": 1392
+   "h": 1482
   },
   {
    "id": "hinh-4-7-si",
@@ -89,7 +89,7 @@
    "mo_ta": "Kèm lát cắt Phong Thổ, Fansipan, Hà Nội; 1:6 000 000",
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Bắc, kèm lát cắt Phong Thổ, Fansipan, Hà Nội.",
    "w": 1600,
-   "h": 1610
+   "h": 1650
   },
   {
    "id": "hinh-4-9-mien-trung",
@@ -99,7 +99,7 @@
    "mo_ta": "Kèm Hoàng Sa, Trường Sa và đóng góp từng tiêu chí; 1:6 000 000",
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Trung, kèm hai quần đảo Hoàng Sa, Trường Sa và đóng góp của từng tiêu chí tại bốn điểm ứng viên.",
    "w": 1600,
-   "h": 2278
+   "h": 2317
   },
   {
    "id": "hinh-4-10-mien-nam",
@@ -109,7 +109,7 @@
    "mo_ta": "Kèm vành đai ánh sáng quanh TP. Hồ Chí Minh; 1:6 000 000",
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Nam, kèm tỷ lệ ô sáng theo khoảng cách tới TP. Hồ Chí Minh.",
    "w": 1600,
-   "h": 1122
+   "h": 1162
   },
   {
    "id": "hinh-4-13-do-ben",
@@ -119,7 +119,7 @@
    "mo_ta": "Giá trị giữ nguyên và xác suất đạt mức Trung bình; 1:26 000 000 và 1:9 000 000",
    "chu_thich": "Bản đồ độ ổn định của kết quả khi trọng số thay đổi: a) tỷ lệ giá trị tiềm năng giữ nguyên, b) xác suất đạt mức Trung bình trở lên.",
    "w": 1600,
-   "h": 1180
+   "h": 1225
   }
  ]
 }
