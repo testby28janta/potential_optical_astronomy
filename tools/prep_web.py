@@ -78,7 +78,18 @@ def pack(arr, off, scale, name):
     from PIL import Image
     rgb = np.zeros(q.shape + (3,), dtype=np.uint8); rgb[..., 0] = q >> 8; rgb[..., 1] = q & 255
     Image.fromarray(rgb, 'RGB').save(f'{OUT}/{name}.png', optimize=True)
+    shrink_png(f'{OUT}/{name}.png')
     return int(m.sum())
+
+
+def shrink_png(path):
+    """Nén lại PNG không mất dữ liệu bằng oxipng nếu có (pip install pyoxipng): nhẹ hơn chừng 8 %,
+    điểm ảnh giải mã ra giống hệt. Không có oxipng thì giữ tệp của Pillow."""
+    try:
+        import oxipng
+    except ImportError:
+        return
+    oxipng.optimize(path, level=6, strip=oxipng.StripChunks.all(), optimize_alpha=False)
 
 
 layers = []

@@ -5,7 +5,7 @@
    MÂY VỆ TINH: ảnh hồng ngoại Himawari-9 (NASA GIBS) 3 giờ gần nhất, chạy thành hoạt cảnh.
    Tất cả chạy trong trình duyệt, không cần máy chủ riêng.
    ===================================================================================================== */
-const PT = { cur: null, pins: [], marker: null, seq: 0, night: 0, wins: [], E: [] };
+const PT = { cur: null, pins: [], marker: null, seq: 0, night: 0, wins: [], cal: [], E: [], R: 100, near: [], nearSeq: 0 };
 const PAGES = 'https://testby28janta.github.io/potential_optical_astronomy/';
 const MAXPIN = 3;
 // bản sao trong khung nhúng (ví dụ Claude) chặn kết nối ra ngoài: chỉ đường tới bản GitHub Pages
@@ -65,7 +65,7 @@ function applyQuery(q) {
   const l = q.get('l'); if (l && S.cfg && layerCfg(l)) setLayer(l);
 }
 async function openPointFromQuery(q) {
-  await loadRest();
+  await loadPoint();
   const g = (q.get('g') || '').split(';').map(parseLL).filter(Boolean).slice(0, MAXPIN);
   const ids = g.map(([a, b]) => ll4(a, b));
   if (ids.join(';') !== PT.pins.map(p => p.id).join(';')) {
@@ -89,9 +89,9 @@ function showEmpty(msg) {
 
 /* ---------- mở một điểm ---------- */
 async function openPoint(lat, lon, fly = false) {
-  await loadRest();
+  await loadPoint();
   const P = pointInfo(lat, lon);
-  if (!P) { PT.cur = null; if (PT.marker) PT.marker.remove(); showEmpty('Điểm này nằm ngoài lưới dữ liệu đất liền Việt Nam. Hãy bấm vào một điểm trên đất liền.'); return; }
+  if (!P) { PT.cur = null; if (PT.marker) PT.marker.remove(); clearNear(); showEmpty('Điểm này nằm ngoài lưới dữ liệu đất liền Việt Nam. Hãy bấm vào một điểm trên đất liền.'); return; }
   PT.cur = P; const seq = ++PT.seq; const alive = () => PT.seq === seq;
   $('#ptempty').hidden = true; const box = $('#ptdetail'); box.hidden = false;
   setPtMarker(P, fly);
@@ -105,21 +105,27 @@ async function openPoint(lat, lon, fly = false) {
       <span class="meta num">${fmt(lat, 4)}°B, ${fmt(lon, 4)}°Đ; độ cao ô 1 km ${fmt(Math.round(P.raw.DoCao / 10) * 10, 0)} m</span>
       <div class="ptact"><button type="button" class="btn btn--sm" data-pin-cur aria-pressed="false">Ghim để so sánh</button><button type="button" class="btn btn--sm" data-share>Chép liên kết</button><output class="shared" aria-live="polite"></output></div></div>
     <div class="ptsi"><div><b class="num">${fmt(P.si, 2)}</b><span>SI ${S.customOn ? 'theo trọng số của bạn' : 'Fuzzy AHP'}, mức <strong>${S.cfg.classes[cls]}</strong></span></div><div class="mini">${bars}</div></div>
+    <div class="near" id="ptnear"></div>
     <div class="outlook" id="ptout" role="group" aria-label="Chọn đêm"></div>
     <div class="sky" id="ptsky"></div>
+    <div class="cal" id="ptcal"></div>
     <div class="fc" id="ptfc"></div></div>`;
   requestAnimationFrame(() => requestAnimationFrame(() => $$('.mbar i', box).forEach(i => (i.style.transform = `scaleX(${i.dataset.w / 100})`))));
   updatePinButtons();
-  // ba đêm: đêm nay (hoặc đêm đang diễn ra) và hai đêm sau
-  const w0 = nightWindow(lat, lon), w1 = nightWindow(lat, lon, new Date(+w0.b + 6 * 36e5)), w2 = nightWindow(lat, lon, new Date(+w1.b + 6 * 36e5));
-  PT.wins = [w0, w1, w2]; PT.E = []; PT.night = 0;
+  // 30 đêm tới: đêm nay (hoặc đêm đang diễn ra) trước; ba đêm đầu có dự báo, cả 30 có lịch trăng
+  PT.cal = nightsAhead(lat, lon, 30); PT.wins = PT.cal.slice(0, 3); PT.E = []; PT.night = 0;
+  const w0 = PT.wins[0];
   renderOutlook(P);
   drawSky($('#ptsky'), P, w0, null);
-  const E = await loadForecast(P, $('#ptfc'), alive);
-  if (!E || !alive()) return;
-  PT.E = PT.wins.map((w, k) => (k === 0 ? E : evaluate(E.data.fc, E.data.aq, P, w)));
-  renderOutlook(P); drawSky($('#ptsky'), P, w0, E);
-  renderCompare();
+  renderNear(P);
+  setTimeout(() => { if (alive()) renderCal(P); }, 0); // 30 đêm tính bằng SunCalc: sau khi phần trên đã hiện
+  // khi có dự báo (cả sau khi bấm Thử lại) thì điền ba đêm; không tải được thì ghi rõ thay vì "đang tải" mãi
+  await loadForecast(P, $('#ptfc'), alive, E => {
+    if (!alive()) return;
+    PT.E = PT.wins.map((w, k) => (k === 0 ? E : evaluate(E.data.fc, E.data.aq, P, w)));
+    renderOutlook(P); drawSky($('#ptsky'), P, PT.wins[PT.night] || w0, PT.E[PT.night] || null);
+    renderCompare();
+  }, () => { if (alive()) { PT.E = PT.wins.map(() => false); renderOutlook(P); } });
 }
 function setPtMarker(P, fly) {
   if (!S.map) return;
@@ -136,14 +142,23 @@ function renderOutlook(P) {
   box.innerHTML = PT.wins.map((w, k) => {
     const E = PT.E[k], name = k === 0 && w.current ? 'Đêm này' : NIGHTN[k];
     const exp = (w.b - w.a) / 36e5, part = E && E.hours.filter(h => h.lvl != null).length < exp * 0.7;
-    const v = !E ? '<span class="v na">đang tải</span>' : E.verdict == null || part ? '<span class="v mid">chưa đủ số liệu</span>' : `<span class="v ${VC3[E.verdict]}">${VT3[E.verdict]}</span>`;
+    const v = E === false ? '<span class="v na">không tải được</span>' : !E ? '<span class="v na">đang tải</span>' : E.verdict == null || part ? '<span class="v mid">chưa đủ số liệu</span>' : `<span class="v ${VC3[E.verdict]}">${VT3[E.verdict]}</span>`;
     const cc = E && E.sum.cc != null && !part ? `mây ${fmt(E.sum.cc, 0)} %` : '';
     return `<button type="button" data-night="${k}" aria-pressed="${k === PT.night}"><b>${name}<span class="num">${dmy(w.a)}</span></b>${v}<span class="cc num">${cc}</span></button>`;
   }).join('');
-  $$('[data-night]', box).forEach(b => b.addEventListener('click', () => {
-    PT.night = +b.dataset.night; $$('[data-night]', box).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    drawSky($('#ptsky'), P, PT.wins[PT.night], PT.E[PT.night] || null);
-  }));
+  $$('[data-night]', box).forEach(b => b.addEventListener('click', () => pickNight(P, +b.dataset.night)));
+}
+// chọn một đêm (từ ba thẻ dự báo hoặc từ lịch 30 đêm): vẽ lại bầu trời của đêm đó, đánh dấu ở cả hai nơi
+function pickNight(P, k) {
+  PT.night = k;
+  $$('#ptout [data-night]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.night === k)));
+  $$('#ptcal [data-cal]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.cal === k)));
+  drawSky($('#ptsky'), P, PT.cal[k] || PT.wins[k], PT.E[k] || null);
+}
+function nightsAhead(lat, lon, n) {
+  const out = [nightWindow(lat, lon)];
+  while (out.length < n) out.push(nightWindow(lat, lon, new Date(+out[out.length - 1].b + 6 * 36e5)));
+  return out;
 }
 
 /* ---------- bầu trời đêm: tính bằng SunCalc, tâm Ngân Hà từ giờ sao địa phương ---------- */
@@ -216,13 +231,153 @@ function drawSky(el, P, win, E) {
   const gcTxt = M.gcMax ? `Tâm Ngân Hà cao nhất ${fmt(M.gcMax.gc, 0)}° lúc ${hhmm(new Date(M.gcMax.t))}.` : 'Tâm Ngân Hà không lên quá 10° trong giờ tối (mùa này nó mọc cùng Mặt Trời).';
   const up = `<clipPath id="${id}u"><rect x="0" y="0" width="${W}" height="${y0.toFixed(1)}"/></clipPath><clipPath id="${id}d"><rect x="0" y="${y0.toFixed(1)}" width="${W}" height="${H}"/></clipPath>`;
   const curves = (cl, o) => `<g clip-path="url(#${id}${cl})" ${o}><polyline class="gc" points="${line('gc')}"/><polyline class="mo" points="${line('moon')}" style="opacity:${mo.toFixed(2)}"/></g>`;
-  const title = PT.night ? NIGHTN[PT.night].toLowerCase() : win.current ? 'đêm này' : 'đêm nay';
+  const title = PT.night >= 3 ? `đêm ${dmy(win.a)}` : PT.night ? NIGHTN[PT.night].toLowerCase() : win.current ? 'đêm này' : 'đêm nay';
   el.innerHTML = `<div class="hd"><h3>Bầu trời ${title}</h3><span class="kind">${moonIcon(M.phase)}${moonName(M.phase)}, sáng ${fmt(M.illum * 100, 0)} %</span></div>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Độ cao Mặt Trăng và tâm Ngân Hà theo giờ, nền tô theo chạng vạng; dải dưới là mây dự báo">
       <defs>${up}</defs>${bg}${grid}<polygon class="mfill" points="${moonFill}" style="opacity:${(0.06 + 0.16 * M.illum).toFixed(2)}"/>
       ${curves('u', '')}${curves('d', 'class="below"')}${clouds}${nowX}${ticks.join('')}</svg>
     <div class="skykey"><span><i class="k-mo"></i>Mặt Trăng</span><span><i class="k-gc"></i>Tâm Ngân Hà</span><span><i class="k-tw"></i>Chạng vạng</span>${clouds ? '<span><i class="k-cl"></i>Mây dự báo</span>' : ''}</div>
     <p class="skytxt">${darkTxt} ${gcTxt}</p>`;
+}
+
+/* ---------- lịch trăng 30 đêm: mỗi đêm bao nhiêu giờ tối hẳn mà không có trăng ----------
+   Cùng quy tắc với biểu đồ bầu trời (Mặt Trời dưới −18°, Mặt Trăng dưới chân trời hoặc sáng dưới 8 %), tính bằng SunCalc.
+   Lịch xếp theo thứ trong tuần để dễ chọn cuối tuần; bấm một đêm thì biểu đồ bầu trời vẽ lại đêm đó. */
+const WDAY = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], WDAYL = ['thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy', 'Chủ nhật'];
+const vnDay = d => (new Date(d.getTime() + 7 * 36e5).getUTCDay() + 6) % 7; // 0 = thứ Hai, theo giờ Việt Nam
+const hrs = ms => fmt(ms / 36e5, 1);
+function calModel(P) {
+  return PT.cal.map(w => {
+    const M = skyModel(P, w), step = M.S.length > 1 ? M.S[1].t - M.S[0].t : 6e5;
+    const dark = M.spans.reduce((a, sp) => a + (sp.b - sp.a + step), 0);
+    return { w, dark, len: w.b - w.a, illum: M.illum, phase: M.phase, day: vnDay(w.a) };
+  });
+}
+function renderCal(P) {
+  const box = $('#ptcal'); if (!box) return;
+  const C = PT.calM = calModel(P);
+  const lead = C[0].day, cells = [];
+  for (let k = 0; k < lead; k++) cells.push('<span class="blank" aria-hidden="true"></span>');
+  C.forEach((c, k) => {
+    const d = new Date(c.w.a.getTime() + 7 * 36e5), dd = d.getUTCDate(), mm = d.getUTCMonth() + 1;
+    const label = k === 0 || dd === 1 ? `${dd}/${mm}` : String(dd);
+    const share = Math.max(0, Math.min(1, c.dark / c.len));
+    cells.push(`<button type="button" data-cal="${k}" aria-pressed="${k === PT.night}" style="--d: ${share.toFixed(2)}" aria-label="Đêm ${WDAYL[c.day]} ${dmy(c.w.a)}: ${c.dark ? `tối không trăng ${hm(c.dark)}` : 'không có giờ tối không trăng'}, trăng sáng ${fmt(c.illum * 100, 0)} %"><span class="cd num">${label}</span>${moonIcon(c.phase, 6)}<span class="ch num">${c.dark ? hrs(c.dark) : '0'}</span></button>`);
+  });
+  // tóm tắt: trăng mới, trăng tròn, chuỗi đêm tối nhất, cuối tuần tối nhất
+  const iMin = C.reduce((m, c, k) => (c.illum < C[m].illum ? k : m), 0), iMax = C.reduce((m, c, k) => (c.illum > C[m].illum ? k : m), 0);
+  const top = Math.max(...C.map(c => c.dark)), kTop = C.findIndex(c => c.dark === top);
+  let a = kTop, b = kTop; while (a > 0 && C[a - 1].dark >= 0.8 * top) a--; while (b < C.length - 1 && C[b + 1].dark >= 0.8 * top) b++;
+  const runMin = Math.min(...C.slice(a, b + 1).map(c => c.dark));
+  const wk = C.map((c, k) => [c, k]).filter(([c]) => c.day === 4 || c.day === 5).sort((x, y) => y[0].dark - x[0].dark)[0];
+  const lines = [];
+  lines.push(`Trăng mới quanh đêm ${dmy(C[iMin].w.a)}, trăng tròn quanh đêm ${dmy(C[iMax].w.a)}.`);
+  if (top > 0) lines.push(a === b ? `Đêm tối nhất là ${dmy(C[a].w.a)}, ${hrs(top)} giờ tối không trăng.` : `Tối nhất từ đêm ${dmy(C[a].w.a)} đến đêm ${dmy(C[b].w.a)}, mỗi đêm từ ${hrs(runMin)} giờ tối không trăng trở lên.`);
+  if (wk && wk[0].dark > 0) lines.push(`Cuối tuần tối nhất: đêm ${WDAYL[wk[0].day]} ${dmy(wk[0].w.a)}, ${hrs(wk[0].dark)} giờ.`);
+  box.innerHTML = `<div class="hd"><h3>Lịch trăng 30 đêm</h3><span class="kind">Tính bằng SunCalc</span></div>
+    <p class="hint">Số trong ô là số giờ tối hẳn, không trăng của đêm bắt đầu hôm đó; ô càng sáng màu, đêm càng tối. Bấm một đêm để xem bầu trời.</p>
+    <div class="calgrid" role="group" aria-label="Chọn một trong 30 đêm tới">${WDAY.map(x => `<span class="wd" aria-hidden="true">${x}</span>`).join('')}${cells.join('')}</div>
+    <p class="skytxt">${lines.join(' ')}</p>`;
+  $$('[data-cal]', box).forEach(btn => btn.addEventListener('click', () => pickNight(P, +btn.dataset.cal)));
+}
+
+/* ---------- nơi tối và trong hơn gần đây: các ô SI cao nhất trong bán kính chọn ----------
+   Quét lưới quanh điểm (cùng SI đang hiện, kể cả trọng số tự đặt), giữ các ô cao hơn điểm đang xem, rồi lấy tối đa
+   5 nơi cách nhau ít nhất R/8 để không trả về 5 ô cạnh nhau của cùng một sườn núi. Khoảng cách là đường chim bay. */
+const NEAR_R = [50, 100, 200];
+const DIR8 = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'];
+const RAD = Math.PI / 180;
+function hav(la1, lo1, la2, lo2) {
+  const a = Math.sin((la2 - la1) * RAD / 2) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin((lo2 - lo1) * RAD / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+function bearing(a, b) {
+  const p1 = a.lat * RAD, p2 = b.lat * RAD, dl = (b.lon - a.lon) * RAD;
+  return (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / RAD + 360) % 360;
+}
+function nearBest(P, Rkm, n = 5) {
+  const g = S.grid, E = 6378137, x = P.lon * RAD * E, y = Math.log(Math.tan(Math.PI / 4 + P.lat * RAD / 2)) * E;
+  const c0 = Math.floor((x - g.x0) / g.res), r0 = Math.floor((g.y1 - y) / g.res);
+  const span = Math.ceil(Rkm * 1000 / Math.cos(P.lat * RAD) / g.res) + 1, floor = P.si + 0.005, found = [];
+  for (let r = Math.max(0, r0 - span); r <= Math.min(g.h - 1, r0 + span); r++) {
+    const lat = Math.atan(Math.sinh((g.y1 - (r + 0.5) * g.res) / E)) / RAD;
+    for (let c = Math.max(0, c0 - span); c <= Math.min(g.w - 1, c0 + span); c++) {
+      const si = siNow(r * g.w + c); if (!(si > floor)) continue;
+      const lon = (g.x0 + (c + 0.5) * g.res) / E / RAD, d = hav(P.lat, P.lon, lat, lon);
+      if (d <= Rkm) found.push([si, lat, lon, d]);
+    }
+  }
+  found.sort((p, q) => q[0] - p[0]);
+  const sep = Math.max(5, Rkm / 8), out = [];
+  for (const f of found) {
+    if (out.length >= n) break;
+    if (!out.some(o => hav(o[1], o[2], f[1], f[2]) < sep)) out.push(f);
+  }
+  return out;
+}
+function clearNear() {
+  PT.near.forEach(s => s.mk && s.mk.remove()); PT.near = [];
+  const src = S.map && S.map.getSource('near-r'); if (src) src.setData({ type: 'FeatureCollection', features: [] });
+}
+function nearCircle(P, Rkm) { // đường tròn bán kính R km quanh điểm, 96 đỉnh
+  const d = Rkm / 6371, p1 = P.lat * RAD, l1 = P.lon * RAD, ring = [];
+  for (let k = 0; k <= 96; k++) {
+    const t = k / 96 * 2 * Math.PI, p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(t));
+    const l2 = l1 + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+    ring.push([l2 / RAD, p2 / RAD]);
+  }
+  return { type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: {} };
+}
+function renderNear(P, fromSeg) {
+  const box = $('#ptnear'); if (!box) return;
+  clearNear();
+  const R = PT.R, tok = ++PT.nearSeq;
+  const sites = nearBest(P, R).map(([si, lat, lon, d]) => {
+    const q = pointInfo(lat, lon); if (!q) return null;
+    return Object.assign(q, { si, d, dir: DIR8[Math.round(bearing(P, q) / 45) % 8] });
+  }).filter(Boolean);
+  PT.near = sites;
+  const seg = `<div class="seg" role="group" aria-label="Bán kính tìm">${NEAR_R.map(r => `<button type="button" data-r="${r}" aria-pressed="${r === R}">${r} km</button>`).join('')}</div>`;
+  const w = S.customOn ? ' theo trọng số của bạn' : '';
+  const body = sites.length
+    ? `<ol class="nlist">${sites.map((q, k) => `<li><button type="button" data-near="${k}"><span class="rk num">${k + 1}</span>
+        <span class="nm"><b>${q.ten.startsWith('Điểm') ? q.tinh || 'Ngoài ranh giới tỉnh' : `${q.ten}, ${q.tinh}`}</b><span>${fmt(q.d, 0)} km về phía ${q.dir}, cao ${fmt(Math.round(q.raw.DoCao / 10) * 10, 0)} m, mây ${fmt(q.raw.May * 100, 0)} %</span></span>
+        <span class="si"><b class="num">${fmt(q.si, 2)}</b><small>${S.cfg.classes[siClass(q.si)]}</small></span>
+        <span class="fv" data-fv="${k}"><span class="v na">đang tải</span></span></button></li>`).join('')}</ol>
+      <p class="hint">SI khí hậu mùa khô${w} trên lưới 1 km; khoảng cách đường chim bay, chưa tính đường đi. Nhãn bên phải là dự báo đêm nay tại đó.</p>`
+    : `<p class="skytxt">Trong ${R} km quanh đây không ô nào có SI cao hơn ${fmt(P.si, 2)}${w}: theo khí hậu mùa khô, đây đã là nơi tốt nhất vùng này.${R < 200 ? ' Thử bán kính lớn hơn.' : ''}</p>`;
+  box.innerHTML = `<div class="hd"><h3>Nơi tối và trong hơn gần đây</h3>${seg}</div>${body}`;
+  $$('[data-r]', box).forEach(b => b.addEventListener('click', () => { PT.R = +b.dataset.r; renderNear(P, true); }));
+  if (fromSeg) { const b = $(`[data-r="${R}"]`, box); if (b) b.focus(); } // nút cũ bị thay, giữ tiêu điểm bàn phím
+  $$('[data-near]', box).forEach(b => b.addEventListener('click', () => { const q = sites[+b.dataset.near]; goPoint(q.lat, q.lon, true); }));
+  // trên bản đồ: vòng bán kính và số thứ tự từng nơi
+  if (S.map) {
+    if (!S.map.getSource('near-r')) {
+      S.map.addSource('near-r', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      S.map.addLayer({ id: 'near-r', type: 'line', source: 'near-r', paint: { 'line-color': TK('--map-sel'), 'line-width': 1.2, 'line-dasharray': [2, 2], 'line-opacity': 0.75 } });
+    }
+    const circ = nearCircle(P, R); S.map.getSource('near-r').setData(circ);
+    if (fromSeg) { // đổi bán kính: thu phóng cho vừa vòng tìm
+      const xs = circ.geometry.coordinates.map(c => c[0]), ys = circ.geometry.coordinates.map(c => c[1]);
+      S.map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 30, duration: REDUCED ? 0 : 800 });
+    }
+    S.map.setLayoutProperty('near-r', 'visibility', currentTab() === 'pt' ? 'visible' : 'none');
+    sites.forEach((q, k) => {
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'near-mk'; el.textContent = k + 1;
+      el.setAttribute('aria-label', `Nơi tốt hơn số ${k + 1}: ${q.tinh || ''}, ${fmt(q.d, 0)} km về phía ${q.dir}`);
+      el.addEventListener('click', e => { e.stopPropagation(); goPoint(q.lat, q.lon, true); });
+      q.mk = new maplibregl.Marker({ element: el }).setLngLat([q.lon, q.lat]).addTo(S.map);
+    });
+  }
+  // dự báo đêm nay ở từng nơi (Open-Meteo, cùng bộ nhớ đệm 30 phút với các điểm khác)
+  sites.forEach((q, k) => {
+    fetchFC(q).then(d => {
+      if (tok !== PT.nearSeq) return;
+      const E = evaluate(d.fc, d.aq, q, nightWindow(q.lat, q.lon)), el = $(`[data-fv="${k}"]`, box); if (!el) return;
+      el.innerHTML = E.verdict == null ? '<span class="v mid">thiếu số liệu</span>' : `<span class="v ${VC3[E.verdict]}">${VT3[E.verdict]}</span>`;
+      if (E.sum.cc != null) el.title = `Đêm nay mây ${fmt(E.sum.cc, 0)} %`;
+    }).catch(() => { const el = tok === PT.nearSeq && $(`[data-fv="${k}"]`, box); if (el) { el.innerHTML = '<span class="v na">không tải được</span>'; } });
+  });
 }
 
 /* ---------- ghim và so sánh ---------- */
@@ -335,7 +490,7 @@ function satFrames() {
 }
 async function satOn(on) {
   SAT.on = on; const note = $('#satv');
-  if (!on) { satStop(); SAT.frames.forEach((_, k) => S.map.getLayer('sat' + k) && S.map.setLayoutProperty('sat' + k, 'visibility', 'none')); $('#satctl').hidden = true; note.textContent = ''; showCloud(currentTab() === 'dn'); return; }
+  if (!on) { SAT.resume = false; satVisible(false); $('#satctl').hidden = true; note.textContent = ''; showCloud(onTonight()); return; }
   note.textContent = 'Đang lấy ảnh vệ tinh…';
   let F; try { F = await satFrames(); } catch (e) { note.innerHTML = 'Chưa lấy được ảnh từ dịch vụ GIBS của NASA. Thử lại sau ít phút.' + liveHint(); $('#satshow').checked = false; SAT.on = false; return; }
   if (!SAT.on) return;
@@ -354,8 +509,15 @@ async function satOn(on) {
   satShow(SAT.frames.length - 1);
   // dự báo mây cùng lúc dễ rối: tắt lớp dự báo khi xem ảnh thật
   if (CL.on && $('#cshow')) { $('#cshow').checked = false; CL.on = false; }
-  showCloud(currentTab() === 'dn');
-  if (!REDUCED) satPlay();
+  SAT.resume = false; showCloud(onTonight());
+  if (!REDUCED && onTonight()) satPlay();
+}
+// ẩn ảnh vệ tinh khi rời thẻ Đêm nay (và dừng vòng chạy), hiện lại đúng như cũ khi quay về
+function satVisible(v) {
+  if (!S.map || !SAT.frames.length) return;
+  SAT.frames.forEach((_, k) => S.map.getLayer('sat' + k) && S.map.setLayoutProperty('sat' + k, 'visibility', v ? 'visible' : 'none'));
+  if (!v) { if (SAT.playing) SAT.resume = true; satStop(); }
+  else if (SAT.resume && !SAT.playing && !REDUCED) { SAT.resume = false; satPlay(); }
 }
 function satShow(k) {
   SAT.k = k; const map = S.map;
@@ -367,7 +529,7 @@ function satShow(k) {
 function satPlay() {
   SAT.playing = true; const b = $('#satplay'); b.classList.add('is-playing'); b.setAttribute('aria-label', 'Dừng ảnh vệ tinh');
   clearInterval(SAT.timer);
-  SAT.timer = setInterval(() => { if (!SAT.on) return satStop(); satShow((SAT.k + 1) % SAT.frames.length); }, 650);
+  SAT.timer = setInterval(() => { if (!SAT.on) return satStop(); if (document.hidden) return; satShow((SAT.k + 1) % SAT.frames.length); }, 650);
 }
 function satStop() {
   SAT.playing = false; clearInterval(SAT.timer); const b = $('#satplay');
@@ -378,8 +540,8 @@ function satStop() {
 async function liveChip() {
   const el = $('#livechip'); if (!el) return;
   try {
-    const d = await getJSON('data/live/dem_nay.json'); const t = Date.parse(d.cap_nhat); if (!t || Date.now() - t > 30 * 36e5) return;
-    const st = await getJSON('data/stats.json');
+    const d = await getJSON1('data/live/dem_nay.json'); const t = Date.parse(d.cap_nhat); if (!t || Date.now() - t > 30 * 36e5) return;
+    const st = await getJSON1('data/stats.json');
     const rows = st.candidates.map(c => { const x = d.diem[SLUG[c.ten]]; return x ? { c, E: evaluate(x.fc, x.aq, c, nightWindow(c.lat, c.lon)) } : null; }).filter(r => r && r.E.verdict != null);
     if (!rows.length) return;
     rows.sort((a, b) => (b.E.verdict * 1000 - (b.E.sum.cc || 0)) - (a.E.verdict * 1000 - (a.E.sum.cc || 0)));
@@ -399,7 +561,7 @@ function initPoint() {
     if (o) { const [a, b] = parseLL(o.dataset.openPt); if (popup) popup.remove(); goPoint(a, b); }
     if (p) {
       const [a, b] = parseLL(p.dataset.pinPt); if (popup) popup.remove();
-      loadRest().then(() => { const P = pointInfo(Math.round(a * 1e4) / 1e4, Math.round(b * 1e4) / 1e4); if (P && !PT.pins.some(x => x.id === P.id)) togglePin(P); goPoint(a, b); });
+      loadPoint().then(() => { const P = pointInfo(Math.round(a * 1e4) / 1e4, Math.round(b * 1e4) / 1e4); if (P && !PT.pins.some(x => x.id === P.id)) togglePin(P); goPoint(a, b); });
     }
     if (pc && PT.cur) togglePin(PT.cur);
     if (sh) copyShare(sh);
