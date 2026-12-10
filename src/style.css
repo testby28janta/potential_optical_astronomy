@@ -618,4 +618,14 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
 .calgrid .cd { font-size: var(--text-xs); line-height: 1; color: var(--color-ink-2); }
 .calgrid .ch { font-size: var(--text-sm); font-weight: 500; line-height: 1; }
 .calgrid svg.moon { flex: none; }
+.calgrid button.met { padding-bottom: var(--space-xs); background-image: linear-gradient(var(--color-accent), var(--color-accent)); background-repeat: no-repeat; background-size: 44% 3px; background-position: 50% calc(100% - 3px); }
+/* mưa sao băng: cùng nhịp hàng với danh sách nơi tối gần đây; biểu tượng trăng thay cho số thứ tự */
+.mlist button, .mlist .row { grid-template-columns: 1.4rem minmax(0, 1fr); grid-template-areas: none; align-items: start; }
+.mlist .row { display: grid; gap: var(--space-2xs) var(--space-sm); padding: var(--space-sm) var(--space-2xs); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-ink-2); }
+.mlist li:last-child .row { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.mlist svg.moon { margin-top: var(--space-3xs); }
+.mlist .nm { grid-area: auto; }
+.mlist .nm span + span { margin-top: var(--space-3xs); }
+.mlist .nm .en { display: inline; font-size: var(--text-xs); color: var(--color-muted); font-weight: 400; }
+.mlist button[aria-pressed="true"] { background: var(--color-paper-2); box-shadow: inset 2px 0 0 var(--color-accent); }
 @media (prefers-reduced-motion: reduce) { .mbar i { transition: none; } .pin { transition: none; } }

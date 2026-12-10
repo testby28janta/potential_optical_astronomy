@@ -109,6 +109,7 @@ async function openPoint(lat, lon, fly = false) {
     <div class="outlook" id="ptout" role="group" aria-label="Chọn đêm"></div>
     <div class="sky" id="ptsky"></div>
     <div class="cal" id="ptcal"></div>
+    <div class="cal" id="ptmet"></div>
     <div class="fc" id="ptfc"></div></div>`;
   requestAnimationFrame(() => requestAnimationFrame(() => $$('.mbar i', box).forEach(i => (i.style.transform = `scaleX(${i.dataset.w / 100})`))));
   updatePinButtons();
@@ -118,7 +119,7 @@ async function openPoint(lat, lon, fly = false) {
   renderOutlook(P);
   drawSky($('#ptsky'), P, w0, null);
   renderNear(P);
-  setTimeout(() => { if (alive()) renderCal(P); }, 0); // 30 đêm tính bằng SunCalc: sau khi phần trên đã hiện
+  setTimeout(() => { if (alive()) { PT.met = upcomingShowers(P, 4); renderCal(P); renderMet(P); } }, 0); // 30 đêm tính bằng SunCalc: sau khi phần trên đã hiện
   // khi có dự báo (cả sau khi bấm Thử lại) thì điền ba đêm; không tải được thì ghi rõ thay vì "đang tải" mãi
   await loadForecast(P, $('#ptfc'), alive, E => {
     if (!alive()) return;
@@ -153,6 +154,7 @@ function pickNight(P, k) {
   PT.night = k;
   $$('#ptout [data-night]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.night === k)));
   $$('#ptcal [data-cal]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.cal === k)));
+  $$('#ptmet [data-met]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.met === k)));
   drawSky($('#ptsky'), P, PT.cal[k] || PT.wins[k], PT.E[k] || null);
 }
 function nightsAhead(lat, lon, n) {
@@ -258,11 +260,12 @@ function renderCal(P) {
   const C = PT.calM = calModel(P);
   const lead = C[0].day, cells = [];
   for (let k = 0; k < lead; k++) cells.push('<span class="blank" aria-hidden="true"></span>');
+  const metAt = k => (PT.met || []).filter(m => m.k === k);
   C.forEach((c, k) => {
-    const d = new Date(c.w.a.getTime() + 7 * 36e5), dd = d.getUTCDate(), mm = d.getUTCMonth() + 1;
+    const d = new Date(c.w.a.getTime() + 7 * 36e5), dd = d.getUTCDate(), mm = d.getUTCMonth() + 1, met = metAt(k);
     const label = k === 0 || dd === 1 ? `${dd}/${mm}` : String(dd);
     const share = Math.max(0, Math.min(1, c.dark / c.len));
-    cells.push(`<button type="button" data-cal="${k}" aria-pressed="${k === PT.night}" style="--d: ${share.toFixed(2)}" aria-label="Đêm ${WDAYL[c.day]} ${dmy(c.w.a)}: ${c.dark ? `tối không trăng ${hm(c.dark)}` : 'không có giờ tối không trăng'}, trăng sáng ${fmt(c.illum * 100, 0)} %"><span class="cd num">${label}</span>${moonIcon(c.phase, 6)}<span class="ch num">${c.dark ? hrs(c.dark) : '0'}</span></button>`);
+    cells.push(`<button type="button" data-cal="${k}"${met.length ? ' class="met"' : ''} aria-pressed="${k === PT.night}" style="--d: ${share.toFixed(2)}" aria-label="Đêm ${WDAYL[c.day]} ${dmy(c.w.a)}: ${c.dark ? `tối không trăng ${hm(c.dark)}` : 'không có giờ tối không trăng'}, trăng sáng ${fmt(c.illum * 100, 0)} %${met.map(m => `, cực đại mưa sao băng ${m.vn}`).join('')}"><span class="cd num">${label}</span>${moonIcon(c.phase, 6)}<span class="ch num">${c.dark ? hrs(c.dark) : '0'}</span></button>`);
   });
   // tóm tắt: trăng mới, trăng tròn, chuỗi đêm tối nhất, cuối tuần tối nhất
   const iMin = C.reduce((m, c, k) => (c.illum < C[m].illum ? k : m), 0), iMax = C.reduce((m, c, k) => (c.illum > C[m].illum ? k : m), 0);
@@ -274,11 +277,76 @@ function renderCal(P) {
   lines.push(`Trăng mới quanh đêm ${dmy(C[iMin].w.a)}, trăng tròn quanh đêm ${dmy(C[iMax].w.a)}.`);
   if (top > 0) lines.push(a === b ? `Đêm tối nhất là ${dmy(C[a].w.a)}, ${hrs(top)} giờ tối không trăng.` : `Tối nhất từ đêm ${dmy(C[a].w.a)} đến đêm ${dmy(C[b].w.a)}, mỗi đêm từ ${hrs(runMin)} giờ tối không trăng trở lên.`);
   if (wk && wk[0].dark > 0) lines.push(`Cuối tuần tối nhất: đêm ${WDAYL[wk[0].day]} ${dmy(wk[0].w.a)}, ${hrs(wk[0].dark)} giờ.`);
+  const mets = (PT.met || []).filter(m => m.k >= 0);
+  if (mets.length) lines.push(`Cực đại mưa sao băng: ${mets.map(m => `${m.vn} đêm ${dmy(m.w.a)}`).join(', ')} (ô có vạch hổ phách).`);
   box.innerHTML = `<div class="hd"><h3>Lịch trăng 30 đêm</h3><span class="kind">Tính bằng SunCalc</span></div>
     <p class="hint">Số trong ô là số giờ tối hẳn, không trăng của đêm bắt đầu hôm đó; ô càng sáng màu, đêm càng tối. Bấm một đêm để xem bầu trời.</p>
     <div class="calgrid" role="group" aria-label="Chọn một trong 30 đêm tới">${WDAY.map(x => `<span class="wd" aria-hidden="true">${x}</span>`).join('')}${cells.join('')}</div>
     <p class="skytxt">${lines.join(' ')}</p>`;
   $$('[data-cal]', box).forEach(btn => btn.addEventListener('click', () => pickNight(P, +btn.dataset.cal)));
+}
+
+/* ---------- mưa sao băng: các trận chính trong danh mục của IMO (International Meteor Organization) ----------
+   ls: kinh độ Mặt Trời J2000 lúc cực đại, zhr: số sao băng mỗi giờ khi trời thật tối và radiant ở thiên đỉnh,
+   ra/de: xích kinh, xích vĩ của radiant lúc cực đại (độ), v: vận tốc vào khí quyển (km/s). Ngày cực đại tính lại
+   mỗi năm từ ls nên có thể lệch vài giờ so với lịch IMO từng năm; các đợt bùng phát bất thường không dự đoán ở đây. */
+const SHOWERS = [
+  { ten: 'Quadrantids', vn: 'Mục Phu', ls: 283.15, zhr: 80, ra: 230, de: 49, v: 41 },
+  { ten: 'Lyrids', vn: 'Thiên Cầm', ls: 32.32, zhr: 18, ra: 271, de: 34, v: 49 },
+  { ten: 'Eta Aquariids', vn: 'Eta Bảo Bình', ls: 45.5, zhr: 50, ra: 338, de: -1, v: 66 },
+  { ten: 'Southern Delta Aquariids', vn: 'Delta Bảo Bình Nam', ls: 127, zhr: 25, ra: 340, de: -16, v: 41 },
+  { ten: 'Perseids', vn: 'Anh Tiên', ls: 140.0, zhr: 100, ra: 48, de: 58, v: 59 },
+  { ten: 'Orionids', vn: 'Lạp Hộ', ls: 208, zhr: 20, ra: 95, de: 16, v: 66 },
+  { ten: 'Leonids', vn: 'Sư Tử', ls: 235.27, zhr: 15, ra: 152, de: 22, v: 71 },
+  { ten: 'Geminids', vn: 'Song Tử', ls: 262.2, zhr: 150, ra: 112, de: 33, v: 35 },
+  { ten: 'Ursids', vn: 'Tiểu Hùng', ls: 270.7, zhr: 10, ra: 217, de: 76, v: 33 },
+];
+const MET_ALT = 25; // radiant thấp hơn 25° thì số sao băng thấy được chưa tới một nửa ZHR
+function solarLon(t) { // kinh độ hoàng đạo của Mặt Trời quy về J2000 (công thức rút gọn, sai số dưới 0,02°)
+  const n = t / 864e5 + 2440587.5 - 2451545, g = (357.528 + 0.9856003 * n) * RAD;
+  return ((280.460 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g) - 1.397 * n / 36525) % 360 + 360) % 360;
+}
+function peakTime(ls, near) { // lúc Mặt Trời tới kinh độ ls, gần thời điểm near nhất
+  let t = +near;
+  for (let k = 0; k < 4; k++) t += (((ls - solarLon(t)) % 360 + 540) % 360 - 180) / 0.98565 * 864e5;
+  return t;
+}
+function raDecAlt(t, lat, lon, ra, de) {
+  const d = t / 864e5 + 2440587.5 - 2451545, gmst = (280.46061837 + 360.98564736629 * d) % 360;
+  const ha = (gmst + lon - ra) * RAD, f = lat * RAD, dc = de * RAD;
+  return Math.asin(Math.sin(f) * Math.sin(dc) + Math.cos(f) * Math.cos(dc) * Math.cos(ha)) / RAD;
+}
+function upcomingShowers(P, n) {
+  const now = Date.now(), cal = PT.cal || [];
+  return SHOWERS.map(m => {
+    let t = peakTime(m.ls, now); if (t < now - 1.5 * 864e5) t = peakTime(m.ls, t + 365.25 * 864e5);
+    // đêm chứa cực đại: đêm có điểm giữa gần lúc cực đại nhất
+    const ws = [nightWindow(P.lat, P.lon, new Date(t - 864e5)), nightWindow(P.lat, P.lon, new Date(t))];
+    const w = ws.sort((x, y) => Math.abs((+x.a + +x.b) / 2 - t) - Math.abs((+y.a + +y.b) / 2 - t))[0];
+    const k = cal.findIndex(c => Math.abs(c.a - w.a) < 3 * 36e5);
+    const mi = SunCalc.getMoonIllumination(new Date((+w.a + +w.b) / 2));
+    let top = null, good = 0, g0 = null, g1 = null;
+    for (let x = +w.a; x <= +w.b; x += 10 * 6e4) {
+      const h = raDecAlt(x, P.lat, P.lon, m.ra, m.de);
+      if (!top || h > top.h) top = { h, t: x };
+      if (h >= MET_ALT && (mi.fraction < 0.08 || SunCalc.getMoonPosition(new Date(x), P.lat, P.lon).altitude < 0)) { good += 10 * 6e4; g0 = g0 || x; g1 = x; }
+    }
+    return Object.assign({}, m, { t, w, k, illum: mi.fraction, phase: mi.phase, top, good, g0, g1 });
+  }).sort((a, b) => a.t - b.t).slice(0, n);
+}
+function renderMet(P) {
+  const box = $('#ptmet'); if (!box || !PT.met) return;
+  const row = m => {
+    const when = m.good ? `Tối, không trăng, radiant trên ${MET_ALT}°: ${hrs(m.good)} giờ, từ ${hhmm(new Date(m.g0))} đến ${hhmm(new Date(m.g1 + 10 * 6e4))}.`
+      : m.top.h < MET_ALT ? `Radiant không lên quá ${MET_ALT}° trong giờ tối ở đây.` : 'Trăng ở trên trời suốt lúc radiant lên cao.';
+    const inner = `${moonIcon(m.phase, 6)}<span class="nm"><b>${m.vn} <span class="en">(${m.ten})</span></b><span>Cực đại đêm ${WDAYL[vnDay(m.w.a)]} ${dmy(m.w.a)}; ZHR ${m.zhr}, ${m.v} km/giây; trăng sáng ${fmt(m.illum * 100, 0)} %.</span>
+      <span>Radiant cao nhất ${fmt(Math.max(0, m.top.h), 0)}° lúc ${hhmm(new Date(m.top.t))}. ${when}</span></span>`;
+    return m.k >= 0 ? `<li><button type="button" data-met="${m.k}" aria-pressed="${m.k === PT.night}">${inner}</button></li>` : `<li><div class="row">${inner}</div></li>`;
+  };
+  box.innerHTML = `<div class="hd"><h3>Mưa sao băng sắp tới</h3><span class="kind">Danh mục IMO</span></div>
+    <ol class="nlist mlist">${PT.met.map(row).join('')}</ol>
+    <p class="hint">ZHR là số sao băng mỗi giờ khi trời thật tối và radiant ở thiên đỉnh; thực tế thường thấy ít hơn nhiều. Trận rơi vào 30 đêm tới bấm được để xem bầu trời đêm đó.</p>`;
+  $$('[data-met]', box).forEach(b => b.addEventListener('click', () => pickNight(P, +b.dataset.met)));
 }
 
 /* ---------- nơi tối và trong hơn gần đây: các ô SI cao nhất trong bán kính chọn ----------

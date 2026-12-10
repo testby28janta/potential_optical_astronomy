@@ -13,14 +13,15 @@ tiềm năng quan sát thiên văn quang học Việt Nam độ phân giải 1km
 - **Tại điểm** (`#tai-diem?p=<vĩ độ>,<kinh độ>`): một ô 1 km bất kỳ (bấm vào bản đồ hoặc nút "Tìm nơi tối gần tôi"):
   - SI và 6 tiêu chí của ô, triển vọng 3 đêm tới, biểu đồ bầu trời đêm (độ cao Mặt Trăng, giờ tối thiên văn) và dự báo theo giờ;
   - **Nơi tối và trong hơn gần đây**: tối đa 5 ô có SI cao hơn trong bán kính 50, 100 hoặc 200 km, cách nhau đủ xa, kèm khoảng cách, hướng, độ cao, tần suất mây và dự báo đêm nay ở từng nơi; vòng bán kính và số thứ tự hiện trên bản đồ;
-  - **Lịch trăng 30 đêm**: lưới theo tuần, mỗi ô ghi số giờ tối hẳn và không trăng của đêm đó (SunCalc), kèm đêm trăng mới, trăng tròn, chuỗi đêm tối nhất và đêm cuối tuần tối nhất; bấm một đêm để vẽ lại biểu đồ bầu trời.
+  - **Lịch trăng 30 đêm**: lưới theo tuần, mỗi ô ghi số giờ tối hẳn và không trăng của đêm đó (SunCalc), kèm đêm trăng mới, trăng tròn, chuỗi đêm tối nhất và đêm cuối tuần tối nhất; bấm một đêm để vẽ lại biểu đồ bầu trời. Đêm cực đại mưa sao băng có vạch màu hổ phách.
+  - **Mưa sao băng sắp tới**: 4 trận chính kế tiếp trong danh mục IMO (Song Tử, Anh Tiên, Mục Phu…), ngày cực đại tính từ kinh độ Mặt Trời, ZHR, độ sáng trăng, độ cao radiant tại điểm đang xem và số giờ trời tối, không trăng, radiant trên 25°.
 - **Thư viện**: các bản đồ in của tiểu luận theo QCVN 80:2024 (PNG 300 dpi, PDF), liệt kê trong `data/figures.json`.
 - **Phương pháp**: nguồn dữ liệu, ngưỡng, trọng số, quy tắc dự báo, hạn chế.
 
 ## Animation
 
 - **Đêm nay** (`#dem-nay`): hoạt ảnh thời tiết theo giờ trên bản đồ: mây, mưa, nhiệt độ và gió dạng hạt chuyển động (nút ▶, thanh trượt có vạch giờ tối thiên văn) và xếp hạng 6 điểm ứng viên cho đêm nay; ngôi sao trên bản đồ đổi màu theo đánh giá.
-- Dữ liệu do workflow `.github/workflows/pages.yml` lấy từ Open-Meteo **mỗi 6 giờ** (nhịp cập nhật của mô hình; lưới 0,5° có 1 155 điểm, giữ dưới giới hạn miễn phí 10 000 lượt/ngày) (`tools/live/fetch_live.py`), ghi vào `data/live/` của bản xuất bản và lưu bản chụp ở nhánh `du-lieu-truc-tiep`. Nếu lần lấy nào lỗi, trang dùng bản chụp gần nhất.
+- Dữ liệu do workflow `.github/workflows/pages.yml` lấy từ Open-Meteo **mỗi 6 giờ** (nhịp cập nhật của mô hình; lưới 0,5° có 1 155 điểm, giữ dưới giới hạn miễn phí 10 000 lượt/ngày) (`tools/live/fetch_live.py`), chỉ giữ từ 1 giờ trước lúc lấy, làm tròn gió 0,5 m/s và 10°, nhiệt độ 0,5 °C (tệp nén gzip nhỏ đi khoảng 40 %), ghi vào `data/live/` của bản xuất bản và lưu bản chụp ở nhánh `du-lieu-truc-tiep`. Nếu lần lấy nào lỗi, trang dùng bản chụp gần nhất.
 - Khung dự báo của từng điểm vẫn gọi Open-Meteo trực tiếp từ trình duyệt; khi không gọi được thì dùng bản chụp.
 - Hiệu ứng: bay qua 6 điểm ứng viên (tab Điểm ứng viên), các chương trong phần Câu chuyện hiện dần khi cuộn. Mọi chuyển động tắt khi hệ điều hành bật "giảm chuyển động".
 - GitHub tạm dừng lịch chạy định kỳ nếu repo không có hoạt động trong 60 ngày; khi đó vào tab Actions bấm bật lại hoặc chạy tay (Run workflow).
@@ -41,7 +42,7 @@ src/                  mã nguồn trang: body.html, style.css, app.js, vendor/ma
 data/figures.json     danh mục bản đồ in: số hình, tên, mô tả, chú thích, tệp nguồn, kích thước ảnh xem trước
 data/live/            dự báo do GitHub Actions ghi lúc xuất bản (không commit)
 data/*.png, *.json    lưới dữ liệu, thang màu, bản đồ nền, thống kê (tools/prep_web.py)
-maps/                 bản đồ in PNG 300 dpi, PDF và ảnh xem trước maps/xem/*.jpg (tools/maps_to_web.py)
+maps/                 bản đồ in PNG 300 dpi, PDF và ảnh xem trước WebP maps/xem/*.webp (tools/maps_to_web.py; `--xem` chỉ tạo lại ảnh xem trước)
 tools/                các bước dựng lại
 ```
 

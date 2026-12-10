@@ -1,8 +1,9 @@
 """Lấy dự báo cho website (chạy định kỳ trên GitHub Actions, chỉ cần thư viện chuẩn của Python).
 
 Ghi ra thư mục --out:
-  thoi_tiet.json  thời tiết theo giờ trên lưới 0,5° phủ Việt Nam (mô hình best_match của Open-Meteo):
-               mây tổng (%), mưa (0,1 mm/h), gió 10 m (0,1 m/s và hướng gió thổi tới, độ), nhiệt độ 2 m (0,1 °C);
+  thoi_tiet.json  thời tiết theo giờ trên lưới 0,5° phủ Việt Nam (mô hình best_match của Open-Meteo), từ 1 giờ
+               trước lúc lấy: mây tổng (%), mưa (0,1 mm/h), gió 10 m (0,1 m/s làm tròn 0,5 m/s; hướng gió thổi tới,
+               độ, làm tròn 10°), nhiệt độ 2 m (0,1 °C làm tròn 0,5 °C);
                trang web dùng để chạy hoạt ảnh mây, mưa, nhiệt độ và hạt gió.
   dem_nay.json phản hồi Open-Meteo (3 mô hình ECMWF, GFS, ICON) và CAMS AOD cho 6 điểm ứng viên,
                đúng dạng trang web tự gọi, để xếp hạng đêm nay ngay khi mở trang và làm dự phòng.
@@ -11,7 +12,7 @@ Ghi ra thư mục --out:
     python3 tools/live/fetch_live.py --out data/live
 """
 import argparse, json, sys, time, urllib.parse, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,6 +45,25 @@ def get(url, params, tries=3):
 GRID_VARS = {  # tên trong tệp: (biến Open-Meteo, hệ số nhân trước khi làm tròn)
     'cc': ('cloud_cover', 1), 'pr': ('precipitation', 10), 'ws': ('wind_speed_10m', 10),
     'wd': ('wind_direction_10m', 1), 't2': ('temperature_2m', 10)}
+# làm tròn thêm cho nhẹ tệp (đơn vị giữ nguyên): gió 0,5 m/s và 10°, nhiệt độ 0,5 °C; đủ cho hoạt ảnh và thang màu.
+# Gzip nhỏ đi khoảng 30 % so với giữ đủ số lẻ.
+QUANT = {'ws': 5, 'wd': 10, 't2': 5}
+
+
+def quant(v, key):
+    if v is None:
+        return None
+    s = QUANT.get(key)
+    return int(round(v / s) * s) % 360 if key == 'wd' else int(round(v / s) * s) if s else v
+
+
+def drop_past(g, now_utc):
+    """Bỏ các giờ đã qua trước lúc lấy (giữ từ 1 giờ trước): trang chỉ chạy hoạt ảnh từ giờ hiện tại trở đi."""
+    local = (now_utc + timedelta(hours=7)).replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
+    i0 = next((i for i, t in enumerate(g['gio']) if datetime.strptime(t, '%Y-%m-%dT%H:%M') >= local), 0)
+    for key in ['gio', *GRID_VARS]:
+        g[key] = g[key][i0:]
+    return g
 
 
 def weather_grid():
@@ -62,7 +82,7 @@ def weather_grid():
             h = r['hourly']
             times = times or h['time']
             for key, (var, mul) in GRID_VARS.items():
-                out[key][s + k] = [None if v is None else int(round(v * mul)) for v in h[var]]
+                out[key][s + k] = [quant(None if v is None else int(round(v * mul)), key) for v in h[var]]
         time.sleep(12)  # giữ dưới 600 lượt/phút
     nt, n = len(times), len(pts)
     # mỗi biến: [giờ][điểm], điểm xếp theo hàng (vĩ độ tăng dần), null khi thiếu
@@ -95,8 +115,8 @@ def candidates():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--out', default=str(ROOT / 'data' / 'live'))
     out = Path(ap.parse_args().out); out.mkdir(parents=True, exist_ok=True)
-    now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
-    g = weather_grid(); g['cap_nhat'] = now
+    t_now = datetime.now(timezone.utc); now = t_now.strftime('%Y-%m-%dT%H:%MZ')
+    g = drop_past(weather_grid(), t_now.replace(tzinfo=None)); g['cap_nhat'] = now
     d = candidates()
     (out / 'thoi_tiet.json').write_text(json.dumps(g, separators=(',', ':')), encoding='utf-8')
     (out / 'dem_nay.json').write_text(json.dumps({'cap_nhat': now, 'diem': d}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
