@@ -1126,15 +1126,15 @@ function initStory() {
 // nên thêm hay sửa một bản đồ không cần đụng tới mã này.
 const FIG = {};
 async function loadFigs() {
-  const man = await getJSON('data/figures.json');
+  const man = await getJSON(`data/figures.json?v=${FIGV}`);
   for (const f of man.figures) FIG[f.id] = f;
   // ảnh trong phần câu chuyện: đúng tỷ lệ khung theo ảnh hiện có
   $$('img[data-fig]').forEach(im => { const f = FIG[im.dataset.fig]; if (f && f.w) { im.width = f.w; im.height = f.h; } });
   buildGallery(man.figures);
 }
 function buildGallery(figs) {
-  $('#gallery').innerHTML = figs.map(f => { const t = `Hình ${f.so}. ${f.ten}`; return `<article class="card"><a class="thumb" href="maps/${f.id}.png" target="_blank" rel="noopener"><img src="maps/xem/nho/${f.id}.webp" srcset="maps/xem/nho/${f.id}.webp 720w, maps/xem/${f.id}.webp 1600w" sizes="(max-width: 640px) 92vw, 380px" alt="${t}" loading="lazy" decoding="async" width="${f.w || 1600}" height="${f.h || 1400}"></a>
-    <div class="c"><b>${t}</b><span>${f.mo_ta}</span><div class="links"><a href="maps/${f.id}.png" target="_blank" rel="noopener">PNG 300 dpi</a><a href="maps/${f.id}.pdf" target="_blank" rel="noopener">PDF</a></div></div></article>`; }).join('');
+  $('#gallery').innerHTML = figs.map(f => { const t = `Hình ${f.so}. ${f.ten}`; return `<article class="card"><a class="thumb" href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener"><img src="maps/xem/nho/${f.id}.webp?v=${FIGV}" srcset="maps/xem/nho/${f.id}.webp?v=${FIGV} 720w, maps/xem/${f.id}.webp?v=${FIGV} 1600w" sizes="(max-width: 640px) 92vw, 380px" alt="${t}" loading="lazy" decoding="async" width="${f.w || 1600}" height="${f.h || 1400}"></a>
+    <div class="c"><b>${t}</b><span>${f.mo_ta}</span><div class="links"><a href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener">PNG 300 dpi</a><a href="maps/${f.id}.pdf?v=${FIGV}" target="_blank" rel="noopener">PDF</a></div></div></article>`; }).join('');
   const n = $('#gallery-count'); if (n) n.textContent = figs.length;
 }
 function buildThr() {
@@ -1208,7 +1208,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // câu chuyện: chọn yếu tố
   $$('.strip6 button').forEach(b => b.addEventListener('click', () => {
     $$('.strip6 button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    const f = FIG[b.dataset.fig], id = b.dataset.fig, im = $('#fig6'); im.srcset = `maps/xem/nho/${id}.webp 720w, maps/xem/${id}.webp 1600w`; im.src = `maps/xem/${id}.webp`; im.dataset.fig = id; if (f) { if (f.w) { im.width = f.w; im.height = f.h; } $('#fig6cap').textContent = f.chu_thich; }
+    const f = FIG[b.dataset.fig], id = b.dataset.fig, im = $('#fig6'); im.srcset = `maps/xem/nho/${id}.webp?v=${FIGV} 720w, maps/xem/${id}.webp?v=${FIGV} 1600w`; im.src = `maps/xem/${id}.webp?v=${FIGV}`; im.dataset.fig = id; if (f) { if (f.w) { im.width = f.w; im.height = f.h; } $('#fig6cap').textContent = f.chu_thich; }
   }));
   document.addEventListener('click', e => { const a = e.target.closest('[data-goto]'); if (a) { setTimeout(() => setLayer(a.dataset.goto), 50); } });
   // phím mũi tên, Home, End chuyển giữa các thẻ (theo mẫu tab của WAI-ARIA)

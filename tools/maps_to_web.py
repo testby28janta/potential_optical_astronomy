@@ -7,7 +7,7 @@ rồi ghi kích thước ảnh vào figures.json để trang web đặt đúng t
     python3 tools/maps_to_web.py --maps /đường/dẫn/thư/mục/bản/đồ
     python3 tools/maps_to_web.py --xem      # chỉ tạo lại ảnh xem trước từ maps/<id>.png đã có
 """
-import argparse, json, shutil, sys
+import argparse, hashlib, json, shutil, sys
 from pathlib import Path
 from PIL import Image
 
@@ -45,6 +45,7 @@ for f in man['figures']:
             shutil.copyfile(pdf, ROOT / 'maps' / f"{f['id']}.pdf")
     h = previews(png, f['id'])
     f['w'], f['h'] = a.width, h
+    f['v'] = hashlib.md5(png.read_bytes()).hexdigest()[:8]  # dấu phiên bản: build.py gắn vào URL ảnh để trình duyệt không dùng bản cũ
     print(f"Hình {f['so']:<5} {f['nguon']:<16} -> {f['id']} ({a.width}×{h})")
 man_p.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding='utf-8')
 if missing:

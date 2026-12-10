@@ -3,7 +3,7 @@
     python3 tools/build.py                       # ghi index.html cho GitHub Pages
     python3 tools/build.py --fragment out.html   # thêm bản không có <html>/<head> (dùng cho Claude Artifact)
 """
-import argparse, json
+import argparse, hashlib, json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +37,16 @@ LIBS = {'maplibre': 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibr
         'proj4': 'https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js'}
 SCRIPTS = '''<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
 <script>\n''' + f'const LIBS = {json.dumps(LIBS)};\n' + rd('app.js') + '\n' + rd('diem.js') + '\n</script>'
-BODY = rd('body.html')
+# dấu phiên bản bản đồ (đổi khi bất kỳ ảnh nào đổi, xem maps_to_web.py): gắn vào URL ảnh và figures.json,
+# vì GitHub Pages cho trình duyệt giữ tệp tĩnh 10 phút nên ảnh cùng tên sẽ hiện bản cũ.
+FIGS = json.loads((ROOT / 'data' / 'figures.json').read_text(encoding='utf-8'))
+FIGV = hashlib.md5(json.dumps(FIGS, sort_keys=True).encode()).hexdigest()[:8]
+SCRIPTS = SCRIPTS.replace('<script>\n', f"<script>\nconst FIGV = '{FIGV}';\n", 1)
+BODY = re.sub(r'(maps/(?:xem/(?:nho/)?)?[\w-]+\.(?:webp|png|pdf))(?=[" ])', rf'\1?v={FIGV}', rd('body.html'))
+# khung ảnh tĩnh lấy đúng tỷ lệ của ảnh hiện tại
+for f in FIGS['figures']:
+    BODY = re.sub(rf'(<img data-fig="{f["id"]}"[^>]*?width=")\d+(" height=")\d+', rf'\g<1>{f["w"]}\g<2>{f["h"]}', BODY)
+    BODY = re.sub(rf'(<img id="fig6" data-fig="{f["id"]}"[^>]*?width=")\d+(" height=")\d+', rf'\g<1>{f["w"]}\g<2>{f["h"]}', BODY)
 
 full = f'''<!doctype html>
 <html lang="vi">
