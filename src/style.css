@@ -70,7 +70,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hero { position: relative; isolation: isolate; min-height: calc(100svh - var(--nav-h)); display: grid; align-content: center; padding-block: var(--space-2xl) var(--space-3xl); background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper) 45%, var(--color-paper-3) 100%); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; }
 .hero-txt { display: grid; gap: var(--space-lg); justify-items: start; }
-.hero h1 { max-width: 11ch; }
+.hero h1 { max-width: 15ch; font-size: clamp(2.5rem, 4vw + 0.75rem, 4.5rem); } /* tiêu đề là một câu hỏi dài: nhỏ hơn cỡ display để cả câu và hai nút vừa màn 1280 x 800 */
 .hero .lead { color: var(--color-muted); max-width: 34ch; }
 .hero .cta { margin-top: var(--space-xs); }
 .shot { display: block; border-radius: var(--radius-card); color: inherit; }
@@ -176,11 +176,11 @@ figcaption { font-size: var(--text-sm); line-height: 1.45; color: var(--color-mu
 
 /* 4. đọc cho đúng: câu tuyên bố, bản đồ toàn quốc, hành động */
 .read { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); }
-.statement { grid-column: 1 / span 10; max-width: 22ch; font-size: var(--text-display-s); }
-.read-txt { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); color: var(--color-ink-2); }
+.read-l { grid-column: 1 / span 6; display: grid; align-content: start; gap: var(--space-xl); }
+.statement { max-width: 22ch; font-size: var(--text-display-s); }
+.read-txt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-columns); color: var(--color-ink-2); }
 .read-txt p { max-width: 56ch; }
-.plate--wide { grid-column: 4 / span 6; }
-.cta--close { grid-column: 4 / span 6; }
+.plate--wide { grid-column: 7 / -1; }
 
 /* chân trang: lời ký */
 .foot { padding-block: var(--section-gap) var(--space-3xl); }
@@ -199,7 +199,7 @@ figcaption { font-size: var(--text-sm); line-height: 1.45; color: var(--color-mu
   .stats { grid-template-columns: minmax(0, 1fr); }
   .stats > div { padding: var(--space-lg) 0; border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
   .stats > div:first-child { border-top: 0; padding-top: 0; }
-  .factors-txt, .factors .plate, .north .pinned, .north-txt, .regions-head h2, .regions-txt, .pair .plate:first-child, .pair .plate:last-child, .statement, .plate--wide, .cta--close { grid-column: 1 / -1; }
+  .factors-txt, .factors .plate, .north .pinned, .north-txt, .regions-head h2, .regions-txt, .pair .plate:first-child, .pair .plate:last-child, .read-l, .plate--wide { grid-column: 1 / -1; }
   .factors .plate, .north .pinned { position: static; }
   .factors, .north, .regions-head, .pair { row-gap: var(--space-xl); }
   .read-txt { grid-template-columns: minmax(0, 1fr); }

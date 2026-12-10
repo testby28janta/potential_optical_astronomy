@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Atlas thiên văn Việt Nam</title>
+<title>Atlas tiềm năng thiên văn Việt Nam</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Atlas web về tiềm năng quan sát thiên văn quang học ở Việt Nam, lưới 1 km. Người xem khám phá bản đồ chỉ số phù hợp, tự đặt trọng số, xem 6 điểm ứng viên, dự báo mây và bầu trời đêm tại bất kỳ điểm nào, ảnh mây vệ tinh Himawari và so sánh các điểm đã ghim. Giao diện tối màu đêm với điểm nhấn hổ phách.">
 <meta name="description" content="Tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015 đến 2025: bản đồ khám phá, tự đặt trọng số, 6 điểm ứng viên, dự báo trực tiếp và bầu trời đêm tại mọi điểm, ảnh mây vệ tinh.">
@@ -152,7 +152,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hero { position: relative; isolation: isolate; min-height: calc(100svh - var(--nav-h)); display: grid; align-content: center; padding-block: var(--space-2xl) var(--space-3xl); background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper) 45%, var(--color-paper-3) 100%); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; }
 .hero-txt { display: grid; gap: var(--space-lg); justify-items: start; }
-.hero h1 { max-width: 11ch; }
+.hero h1 { max-width: 15ch; font-size: clamp(2.5rem, 4vw + 0.75rem, 4.5rem); } /* tiêu đề là một câu hỏi dài: nhỏ hơn cỡ display để cả câu và hai nút vừa màn 1280 x 800 */
 .hero .lead { color: var(--color-muted); max-width: 34ch; }
 .hero .cta { margin-top: var(--space-xs); }
 .shot { display: block; border-radius: var(--radius-card); color: inherit; }
@@ -258,11 +258,11 @@ figcaption { font-size: var(--text-sm); line-height: 1.45; color: var(--color-mu
 
 /* 4. đọc cho đúng: câu tuyên bố, bản đồ toàn quốc, hành động */
 .read { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); }
-.statement { grid-column: 1 / span 10; max-width: 22ch; font-size: var(--text-display-s); }
-.read-txt { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); color: var(--color-ink-2); }
+.read-l { grid-column: 1 / span 6; display: grid; align-content: start; gap: var(--space-xl); }
+.statement { max-width: 22ch; font-size: var(--text-display-s); }
+.read-txt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-columns); color: var(--color-ink-2); }
 .read-txt p { max-width: 56ch; }
-.plate--wide { grid-column: 4 / span 6; }
-.cta--close { grid-column: 4 / span 6; }
+.plate--wide { grid-column: 7 / -1; }
 
 /* chân trang: lời ký */
 .foot { padding-block: var(--section-gap) var(--space-3xl); }
@@ -281,7 +281,7 @@ figcaption { font-size: var(--text-sm); line-height: 1.45; color: var(--color-mu
   .stats { grid-template-columns: minmax(0, 1fr); }
   .stats > div { padding: var(--space-lg) 0; border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
   .stats > div:first-child { border-top: 0; padding-top: 0; }
-  .factors-txt, .factors .plate, .north .pinned, .north-txt, .regions-head h2, .regions-txt, .pair .plate:first-child, .pair .plate:last-child, .statement, .plate--wide, .cta--close { grid-column: 1 / -1; }
+  .factors-txt, .factors .plate, .north .pinned, .north-txt, .regions-head h2, .regions-txt, .pair .plate:first-child, .pair .plate:last-child, .read-l, .plate--wide { grid-column: 1 / -1; }
   .factors .plate, .north .pinned { position: static; }
   .factors, .north, .regions-head, .pair { row-gap: var(--space-xl); }
   .read-txt { grid-template-columns: minmax(0, 1fr); }
@@ -717,9 +717,9 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
 <body>
 <a class="skip" href="#main">Bỏ qua thanh điều hướng</a>
 <header class="top">
-  <a class="brand" href="#ke-chuyen" aria-label="Atlas thiên văn Việt Nam, trang chủ">
+  <a class="brand" href="#ke-chuyen" aria-label="Atlas tiềm năng thiên văn Việt Nam, trang chủ">
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 21 L9 12 L13 16 L18 8 L26 21 Z" fill="currentColor" opacity="0.55"/><circle cx="20.5" cy="5.5" r="1.6" fill="currentColor"/></svg>
-    <span><span class="long">Atlas thiên văn Việt Nam</span><small>Tiềm năng quan sát quang học, mùa khô 2015 đến 2025</small></span>
+    <span><span class="long">Atlas tiềm năng thiên văn Việt Nam</span><small>Tiềm năng quan sát quang học, mùa khô 2015 đến 2025</small></span>
   </a>
   <nav class="nav" aria-label="Các trang">
     <a href="#ke-chuyen" data-nav="ke-chuyen">Câu chuyện</a>
@@ -741,7 +741,7 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
     </figure>
     <div class="container hero-grid">
       <div class="hero-txt">
-        <h1 id="hero-h">Trời tối và trong nhất ở đâu?</h1>
+        <h1 id="hero-h">Nơi đâu có tiềm năng lớn nhất trở thành đài thiên văn quang học tiếp theo?</h1>
         <p class="lead">Atlas gộp sáu yếu tố quan sát cho cả nước, lưới 1 km, mùa khô 2015 đến 2025.</p>
         <div class="cta">
           <a class="btn btn--primary" href="#ban-do">Mở bản đồ khám phá</a>
@@ -784,8 +784,8 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
           <p class="callout">Chỉ ba yếu tố tạo ra khác biệt thật giữa các vùng: mây, độ cao và PWV. Seeing mô hình vượt ngưỡng 2,0″ ở mọi ô nên nhận 0 điểm ở khắp nơi.</p>
         </div>
         <figure class="plate">
-          <img id="fig6" data-fig="hinh-4-1-may" src="maps/xem/hinh-4-1-may.webp?v=1a49ac70" srcset="maps/xem/nho/hinh-4-1-may.webp?v=1a49ac70 720w, maps/xem/hinh-4-1-may.webp?v=1a49ac70 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(44vw, 640px)" width="1600" height="1432" alt="Cặp bản đồ của yếu tố đang chọn: giá trị gốc và điểm phù hợp." loading="lazy">
-          <figcaption id="fig6cap">Bản đồ tần suất mây ban đêm mùa khô: a) giá trị gốc, b) điểm phù hợp.</figcaption>
+          <img id="fig6" data-fig="hinh-4-1-may" src="maps/xem/hinh-4-1-may.webp?v=91d50dba" srcset="maps/xem/nho/hinh-4-1-may.webp?v=91d50dba 720w, maps/xem/hinh-4-1-may.webp?v=91d50dba 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(44vw, 640px)" width="1600" height="1432" alt="Cặp bản đồ của yếu tố đang chọn: giá trị gốc và điểm phù hợp." loading="lazy">
+          <figcaption id="fig6cap">Bản đồ tần suất mây mùa khô</figcaption>
         </figure>
       </div>
     </section>
@@ -793,8 +793,8 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
     <section class="stage stage-north">
       <div class="container north">
         <figure class="plate pinned">
-          <img data-fig="hinh-4-8-mien-bac" src="maps/xem/hinh-4-8-mien-bac.webp?v=1a49ac70" srcset="maps/xem/nho/hinh-4-8-mien-bac.webp?v=1a49ac70 720w, maps/xem/hinh-4-8-mien-bac.webp?v=1a49ac70 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(52vw, 752px)" width="1600" height="1610" alt="Bản đồ miền Bắc kèm lát cắt Phong Thổ, Fansipan, Hà Nội: SI cao trên 85 km đầu tuyến và giảm dần khi vào đồng bằng." loading="lazy">
-          <figcaption>Miền Bắc, tỷ lệ 1:6 000 000, kèm lát cắt Phong Thổ, Fansipan, Hà Nội.</figcaption>
+          <img data-fig="hinh-4-8-mien-bac" src="maps/xem/hinh-4-8-mien-bac.webp?v=91d50dba" srcset="maps/xem/nho/hinh-4-8-mien-bac.webp?v=91d50dba 720w, maps/xem/hinh-4-8-mien-bac.webp?v=91d50dba 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(52vw, 752px)" width="1600" height="1610" alt="Bản đồ miền Bắc kèm lát cắt Phong Thổ, Fansipan, Hà Nội: SI cao trên 85 km đầu tuyến và giảm dần khi vào đồng bằng." loading="lazy">
+          <figcaption>Bản đồ tiềm năng quan sát thiên văn quang học miền Bắc</figcaption>
         </figure>
         <div class="north-txt">
           <h2>Vùng khá nhất gần như chỉ có ở Tây Bắc</h2>
@@ -831,12 +831,12 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
         </div>
         <div class="pair">
           <figure class="plate">
-            <img data-fig="hinh-4-9-mien-trung" src="maps/xem/hinh-4-9-mien-trung.webp?v=1a49ac70" srcset="maps/xem/nho/hinh-4-9-mien-trung.webp?v=1a49ac70 720w, maps/xem/hinh-4-9-mien-trung.webp?v=1a49ac70 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(37vw, 528px)" width="1600" height="2278" alt="Bản đồ miền Trung với bốn điểm ứng viên Tây Nguyên và biểu đồ đóng góp từng tiêu chí." loading="lazy">
-            <figcaption>Miền Trung, kèm hai quần đảo Hoàng Sa, Trường Sa và đóng góp từng tiêu chí tại bốn điểm ứng viên.</figcaption>
+            <img data-fig="hinh-4-9-mien-trung" src="maps/xem/hinh-4-9-mien-trung.webp?v=91d50dba" srcset="maps/xem/nho/hinh-4-9-mien-trung.webp?v=91d50dba 720w, maps/xem/hinh-4-9-mien-trung.webp?v=91d50dba 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(37vw, 528px)" width="1600" height="2278" alt="Bản đồ miền Trung với bốn điểm ứng viên Tây Nguyên và biểu đồ đóng góp từng tiêu chí." loading="lazy">
+            <figcaption>Bản đồ tiềm năng quan sát thiên văn quang học miền Trung</figcaption>
           </figure>
           <figure class="plate">
-            <img data-fig="hinh-4-10-mien-nam" src="maps/xem/hinh-4-10-mien-nam.webp?v=1a49ac70" srcset="maps/xem/nho/hinh-4-10-mien-nam.webp?v=1a49ac70 720w, maps/xem/hinh-4-10-mien-nam.webp?v=1a49ac70 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(52vw, 752px)" width="1600" height="1122" alt="Bản đồ miền Nam kèm biểu đồ tỷ lệ ô sáng đèn theo khoảng cách tới TP. Hồ Chí Minh." loading="lazy">
-            <figcaption>Miền Nam, kèm tỷ lệ ô sáng theo khoảng cách tới TP. Hồ Chí Minh.</figcaption>
+            <img data-fig="hinh-4-10-mien-nam" src="maps/xem/hinh-4-10-mien-nam.webp?v=91d50dba" srcset="maps/xem/nho/hinh-4-10-mien-nam.webp?v=91d50dba 720w, maps/xem/hinh-4-10-mien-nam.webp?v=91d50dba 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(52vw, 752px)" width="1600" height="1122" alt="Bản đồ miền Nam kèm biểu đồ tỷ lệ ô sáng đèn theo khoảng cách tới TP. Hồ Chí Minh." loading="lazy">
+            <figcaption>Bản đồ tiềm năng quan sát thiên văn quang học miền Nam</figcaption>
           </figure>
         </div>
       </div>
@@ -844,16 +844,18 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
 
     <section class="stage stage-read">
       <div class="container read">
+        <div class="read-l">
         <h2 class="statement">Khí hậu tốt không có nghĩa là đêm nào cũng quan sát được</h2>
         <div class="read-txt">
           <p>Năm mức tiềm năng là xếp hạng tương đối trong Việt Nam: ô tốt nhất chưa đạt một nửa thang 0 đến 1. Mây, PWV và seeing lấy từ ERA5 với ô gốc khoảng 28 km, nên ranh giới mềm trên bản đồ không phải ranh giới thật.</p>
           <p>Vì vậy trang Điểm ứng viên đặt hai loại thông tin cạnh nhau: khí hậu mùa khô 2015 đến 2025 cho biết nơi nào tốt về lâu dài, còn dự báo ba mô hình cho biết đêm nay có quan sát được không.</p>
         </div>
-        <figure class="plate plate--wide">
-          <img data-fig="hinh-4-7-si" src="maps/xem/hinh-4-7-si.webp?v=1a49ac70" srcset="maps/xem/nho/hinh-4-7-si.webp?v=1a49ac70 720w, maps/xem/hinh-4-7-si.webp?v=1a49ac70 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(44vw, 640px)" width="1600" height="1610" alt="Bản đồ tiềm năng quan sát thiên văn quang học Việt Nam, năm mức đều trên thang 0 đến 1; phần lớn lãnh thổ ở mức Rất thấp, mức Thấp và Trung bình tập trung ở Tây Bắc." loading="lazy">
-          <figcaption>Bản đồ in theo QCVN 80:2024 (hệ VN-2000, lưới chiếu Lambert).</figcaption>
-        </figure>
         <div class="cta cta--close"><a class="btn btn--primary" href="#diem-ung-vien">Dự báo đêm nay ở 6 điểm</a><a class="btn" href="#trong-so">Tự đặt trọng số</a></div>
+        </div>
+        <figure class="plate plate--wide">
+          <img data-fig="hinh-4-7-si" src="maps/xem/hinh-4-7-si.webp?v=91d50dba" srcset="maps/xem/nho/hinh-4-7-si.webp?v=91d50dba 720w, maps/xem/hinh-4-7-si.webp?v=91d50dba 1600w" sizes="(max-width: 40rem) calc(100vw - 32px), (max-width: 60rem) calc(100vw - 48px), min(48vw, 680px)" width="1600" height="1610" alt="Bản đồ tiềm năng quan sát thiên văn quang học Việt Nam, năm mức đều trên thang 0 đến 1; phần lớn lãnh thổ ở mức Rất thấp, mức Thấp và Trung bình tập trung ở Tây Bắc." loading="lazy">
+          <figcaption>Bản đồ tiềm năng quan sát thiên văn quang học Việt Nam</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -883,7 +885,7 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
         <button role="tab" id="tab-ts" aria-selected="false" aria-controls="pane-ts" tabindex="-1" data-tab="ts">Trọng số</button>
         <button role="tab" id="tab-uv" aria-selected="false" aria-controls="pane-uv" tabindex="-1" data-tab="uv">Ứng viên</button>
         <button role="tab" id="tab-dn" aria-selected="false" aria-controls="pane-dn" tabindex="-1" data-tab="dn">Đêm nay</button>
-        <button role="tab" id="tab-pt" aria-selected="false" aria-controls="pane-pt" tabindex="-1" data-tab="pt">Tại điểm</button>
+        <button role="tab" id="tab-pt" aria-selected="false" aria-controls="pane-pt" tabindex="-1" data-tab="pt">Dự báo</button>
       </div>
 
       <section class="pane" id="pane-lop" role="tabpanel" aria-labelledby="tab-lop">
@@ -897,7 +899,7 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
       <section class="pane" id="pane-ts" role="tabpanel" aria-labelledby="tab-ts" hidden>
         <p class="hint">Kéo thanh trượt để đổi tầm quan trọng của từng yếu tố. Trọng số tự chuẩn hóa để tổng bằng 1; bản đồ SI tính lại trên toàn bộ lưới.</p>
         <div id="wlist" class="wlist"></div>
-        <div class="row row--split"><span class="num wsum" id="wsum"></span><button type="button" class="btn btn--sm" id="wreset">Về trọng số Fuzzy AHP</button></div>
+        <div class="row row--split"><span class="num wsum" id="wsum"></span><button type="button" class="btn btn--sm" id="wreset">Quay về trọng số gốc</button></div>
         <div>
           <h2 class="ph">Xếp hạng 6 điểm ứng viên</h2>
           <table class="rank" id="ranktab"><thead><tr><th>Hạng</th><th>Điểm</th><th class="n">SI</th><th class="n">So với gốc</th></tr></thead><tbody></tbody></table>
@@ -933,7 +935,7 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
             <button type="button" class="chip" data-wx="cc" aria-pressed="true">Mây</button>
             <button type="button" class="chip" data-wx="pr" aria-pressed="false">Mưa</button>
             <button type="button" class="chip" data-wx="t2" aria-pressed="false">Nhiệt độ</button>
-            <button type="button" class="chip" data-wx="wind" aria-pressed="true">Gió (hạt chuyển động)</button>
+            <button type="button" class="chip" data-wx="wind" aria-pressed="true">Gió</button>
           </div>
           <div class="cloudctl">
             <button type="button" class="btn btn--sm play" id="cplay" aria-label="Chạy dự báo theo giờ"><svg class="ico ico-play" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><svg class="ico ico-pause" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/></svg></button>
@@ -943,7 +945,7 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
           <div class="ckey" id="ckey"></div>
         </div>
         <div>
-          <h2 class="ph">Đêm nay ở 6 điểm ứng viên</h2>
+          <h2 class="ph">Xếp hạng tức thời</h2>
           <p class="hint">Xếp từ hợp quan sát nhất; ngôi sao trên bản đồ đổi màu theo đánh giá. Bấm một điểm để xem chi tiết từng giờ.</p>
           <ol class="tn-list" id="tonight"></ol>
         </div>
@@ -1052,10 +1054,10 @@ input[type="range"]:disabled { opacity: 0.55; cursor: not-allowed; }
 
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
 <script>
-const FIGV = '1a49ac70';
+const FIGV = '91d50dba';
 const LIBS = {"maplibre": "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js", "proj4": "https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"};
 'use strict';
-/* Atlas thiên văn Việt Nam: bản đồ khám phá, trọng số, điểm ứng viên và dự báo đêm nay. */
+/* Atlas tiềm năng thiên văn Việt Nam: bản đồ khám phá, trọng số, điểm ứng viên và dự báo đêm nay. */
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEYS = ['May', 'DoCao', 'Seeing', 'PWV', 'AnhSang', 'AOD'];
 const KNAME = { May: 'Mây', DoCao: 'Độ cao', Seeing: 'Seeing', PWV: 'PWV', AnhSang: 'Ánh sáng', AOD: 'AOD' };
@@ -2189,8 +2191,8 @@ async function loadFigs() {
   buildGallery(man.figures);
 }
 function buildGallery(figs) {
-  $('#gallery').innerHTML = figs.map(f => { const t = `Hình ${f.so}. ${f.ten}`; return `<article class="card"><a class="thumb" href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener"><img src="maps/xem/nho/${f.id}.webp?v=${FIGV}" srcset="maps/xem/nho/${f.id}.webp?v=${FIGV} 720w, maps/xem/${f.id}.webp?v=${FIGV} 1600w" sizes="(max-width: 640px) 92vw, 380px" alt="${t}" loading="lazy" decoding="async" width="${f.w || 1600}" height="${f.h || 1400}"></a>
-    <div class="c"><b>${t}</b><span>${f.mo_ta}</span><div class="links"><a href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener">PNG 300 dpi</a><a href="maps/${f.id}.pdf?v=${FIGV}" target="_blank" rel="noopener">PDF</a></div></div></article>`; }).join('');
+  $('#gallery').innerHTML = figs.map(f => { const t = f.ten; return `<article class="card"><a class="thumb" href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener"><img src="maps/xem/nho/${f.id}.webp?v=${FIGV}" srcset="maps/xem/nho/${f.id}.webp?v=${FIGV} 720w, maps/xem/${f.id}.webp?v=${FIGV} 1600w" sizes="(max-width: 640px) 92vw, 380px" alt="${t}" loading="lazy" decoding="async" width="${f.w || 1600}" height="${f.h || 1400}"></a>
+    <div class="c"><b>${t}</b><div class="links"><a href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener">PNG 300 dpi</a><a href="maps/${f.id}.pdf?v=${FIGV}" target="_blank" rel="noopener">PDF</a></div></div></article>`; }).join('');
   const n = $('#gallery-count'); if (n) n.textContent = figs.length;
 }
 function buildThr() {
@@ -2812,7 +2814,7 @@ function renderCompare() {
 async function copyShare(btn) {
   const url = shareURL(), out = btn.parentElement.querySelector('.shared');
   try {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Atlas thiên văn Việt Nam', url }); return; }
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Atlas tiềm năng thiên văn Việt Nam', url }); return; }
     await navigator.clipboard.writeText(url); if (out) out.textContent = 'Đã chép liên kết.';
   } catch (e) { if (out) out.textContent = url; }
 }

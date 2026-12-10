@@ -501,7 +501,7 @@ function renderCompare() {
 async function copyShare(btn) {
   const url = shareURL(), out = btn.parentElement.querySelector('.shared');
   try {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Atlas thiên văn Việt Nam', url }); return; }
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Atlas tiềm năng thiên văn Việt Nam', url }); return; }
     await navigator.clipboard.writeText(url); if (out) out.textContent = 'Đã chép liên kết.';
   } catch (e) { if (out) out.textContent = url; }
 }

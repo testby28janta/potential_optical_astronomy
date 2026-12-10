@@ -1,5 +1,5 @@
 'use strict';
-/* Atlas thiên văn Việt Nam: bản đồ khám phá, trọng số, điểm ứng viên và dự báo đêm nay. */
+/* Atlas tiềm năng thiên văn Việt Nam: bản đồ khám phá, trọng số, điểm ứng viên và dự báo đêm nay. */
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEYS = ['May', 'DoCao', 'Seeing', 'PWV', 'AnhSang', 'AOD'];
 const KNAME = { May: 'Mây', DoCao: 'Độ cao', Seeing: 'Seeing', PWV: 'PWV', AnhSang: 'Ánh sáng', AOD: 'AOD' };
@@ -1133,8 +1133,8 @@ async function loadFigs() {
   buildGallery(man.figures);
 }
 function buildGallery(figs) {
-  $('#gallery').innerHTML = figs.map(f => { const t = `Hình ${f.so}. ${f.ten}`; return `<article class="card"><a class="thumb" href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener"><img src="maps/xem/nho/${f.id}.webp?v=${FIGV}" srcset="maps/xem/nho/${f.id}.webp?v=${FIGV} 720w, maps/xem/${f.id}.webp?v=${FIGV} 1600w" sizes="(max-width: 640px) 92vw, 380px" alt="${t}" loading="lazy" decoding="async" width="${f.w || 1600}" height="${f.h || 1400}"></a>
-    <div class="c"><b>${t}</b><span>${f.mo_ta}</span><div class="links"><a href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener">PNG 300 dpi</a><a href="maps/${f.id}.pdf?v=${FIGV}" target="_blank" rel="noopener">PDF</a></div></div></article>`; }).join('');
+  $('#gallery').innerHTML = figs.map(f => { const t = f.ten; return `<article class="card"><a class="thumb" href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener"><img src="maps/xem/nho/${f.id}.webp?v=${FIGV}" srcset="maps/xem/nho/${f.id}.webp?v=${FIGV} 720w, maps/xem/${f.id}.webp?v=${FIGV} 1600w" sizes="(max-width: 640px) 92vw, 380px" alt="${t}" loading="lazy" decoding="async" width="${f.w || 1600}" height="${f.h || 1400}"></a>
+    <div class="c"><b>${t}</b><div class="links"><a href="maps/${f.id}.png?v=${FIGV}" target="_blank" rel="noopener">PNG 300 dpi</a><a href="maps/${f.id}.pdf?v=${FIGV}" target="_blank" rel="noopener">PDF</a></div></div></article>`; }).join('');
   const n = $('#gallery-count'); if (n) n.textContent = figs.length;
 }
 function buildThr() {

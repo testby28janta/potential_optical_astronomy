@@ -1,4 +1,4 @@
-# Atlas thiên văn Việt Nam
+# Atlas tiềm năng thiên văn Việt Nam
 
 Website tĩnh đi kèm tiểu luận môn **Trực quan hóa địa lý** (Trường Đại học Khoa học Tự nhiên, ĐHQGHN, 2026):
 tiềm năng quan sát thiên văn quang học Việt Nam độ phân giải 1km, mùa khô 2015–2025.
@@ -10,7 +10,7 @@ tiềm năng quan sát thiên văn quang học Việt Nam độ phân giải 1km
 - **Độ bền khi trọng số thay đổi**: hai lớp từ 1 000 lần Monte Carlo (tỷ lệ lần giữ mức gốc, xác suất đạt mức Trung bình trở lên, SI ≥ 0,4); tạo bằng `tools/sens.py`.
 - **Tự đặt trọng số**: 6 thanh trượt, SI tính lại trên toàn lưới trong trình duyệt; xếp hạng 6 điểm ứng viên và diện tích theo mức (hiệu chỉnh theo vĩ độ).
 - **Điểm ứng viên**: 6 tỉnh, bảng tiêu chí khí hậu, dự báo đêm nay từ ba mô hình ECMWF, GFS, ICON (Open-Meteo) và đánh giá có hợp quan sát không. Đường link giữ tỉnh đang chọn, ví dụ `#lao-cai`, `#lam-dong`.
-- **Tại điểm** (`#tai-diem?p=<vĩ độ>,<kinh độ>`): một ô 1 km bất kỳ (bấm vào bản đồ hoặc nút "Tìm nơi tối gần tôi"):
+- **Dự báo** (thẻ trên trang Bản đồ, `#tai-diem?p=<vĩ độ>,<kinh độ>`): một ô 1 km bất kỳ (bấm vào bản đồ hoặc nút "Tìm nơi tối gần tôi"):
   - SI và 6 tiêu chí của ô, triển vọng 3 đêm tới, biểu đồ bầu trời đêm (độ cao Mặt Trăng, giờ tối thiên văn) và dự báo theo giờ;
   - **Nơi tối và trong hơn gần đây**: tối đa 5 ô có SI cao hơn trong bán kính 50, 100 hoặc 200 km, cách nhau đủ xa, kèm khoảng cách, hướng, độ cao, tần suất mây và dự báo đêm nay ở từng nơi; vòng bán kính và số thứ tự hiện trên bản đồ;
   - **Lịch trăng 30 đêm**: lưới theo tuần, mỗi ô ghi số giờ tối hẳn và không trăng của đêm đó (SunCalc), kèm đêm trăng mới, trăng tròn, chuỗi đêm tối nhất và đêm cuối tuần tối nhất; bấm một đêm để vẽ lại biểu đồ bầu trời. Đêm cực đại mưa sao băng có vạch màu hổ phách.

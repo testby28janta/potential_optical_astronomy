@@ -13,7 +13,7 @@ ap.add_argument('--fragment', help='ghi thêm bản rút gọn không có khung 
 a = ap.parse_args()
 
 rd = lambda p: (SRC / p).read_text(encoding='utf-8')
-HEAD = '''<title>Atlas thiên văn Việt Nam</title>
+HEAD = '''<title>Atlas tiềm năng thiên văn Việt Nam</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Atlas web về tiềm năng quan sát thiên văn quang học ở Việt Nam, lưới 1 km. Người xem khám phá bản đồ chỉ số phù hợp, tự đặt trọng số, xem 6 điểm ứng viên, dự báo mây và bầu trời đêm tại bất kỳ điểm nào, ảnh mây vệ tinh Himawari và so sánh các điểm đã ghim. Giao diện tối màu đêm với điểm nhấn hổ phách.">
 <meta name="description" content="Tiềm năng quan sát thiên văn quang học Việt Nam trên lưới 1 km, mùa khô 2015 đến 2025: bản đồ khám phá, tự đặt trọng số, 6 điểm ứng viên, dự báo trực tiếp và bầu trời đêm tại mọi điểm, ảnh mây vệ tinh.">
