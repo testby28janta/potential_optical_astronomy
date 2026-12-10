@@ -40,6 +40,22 @@ const S = {
 };
 
 async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
+// tệp dùng ở nhiều chỗ (thống kê, bản chụp dự báo) chỉ tải một lần
+const jsonP = {};
+const getJSON1 = u => jsonP[u] || (jsonP[u] = getJSON(u).catch(e => { delete jsonP[u]; throw e; }));
+// thư viện bản đồ: nạp khi mở bản đồ hoặc lúc trình duyệt rảnh, không chặn trang chủ
+function loadScript(src) {
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
+}
+let libP = null;
+function mapLibs() {
+  if (libP) return libP;
+  const L = typeof LIBS === 'undefined' ? {} : LIBS;
+  const ml = window.maplibregl ? Promise.resolve() : loadScript(L.maplibre);
+  if (!window.proj4 && L.proj4) loadScript(L.proj4).catch(() => {}); // chỉ để ghi tọa độ VN-2000 trong bảng giá trị, thiếu cũng không sao
+  libP = ml; libP.catch(() => (libP = null));
+  return libP;
+}
 async function loadBin(id) {
   // mỗi lớp là PNG RGB: R = byte cao, G = byte thấp của giá trị uint16 (0 = không có dữ liệu)
   const r = await fetch(`data/${id}.png`);
@@ -85,39 +101,49 @@ function siClass(v) { const b = S.cfg.breaks; let k = 0; while (k < 4 && v > b[k
 /* ---------- vẽ lưới lên canvas ---------- */
 function paint() {
   if (!S.canvas) return;
-  const { w, h } = S.grid; const img = S.img; const px = img.data;
-  if (S.layer === 'SI' && S.customOn) {
-    const si = S.custom, cols = SI_COLORS();
-    for (let i = 0; i < w * h; i++) {
-      const v = si[i], o = i * 4;
-      if (v < 0) { px[o + 3] = 0; continue; }
+  const custom = S.layer === 'SI' && S.customOn;
+  if (!custom && !S.arrays[S.layer]) return; // lớp chưa tải xong: setLayer vẽ lại khi có
+  const px = S.img.data;
+  px.fill(0); // ô không có dữ liệu trong suốt; chỉ tô các ô có dữ liệu
+  if (custom) {
+    const si = S.custom, cols = SI_COLORS(), idx = scoreIdx();
+    for (let j = 0; j < idx.length; j++) {
+      const i = idx[j], v = si[i], o = i * 4;
+      if (v < 0) continue;
       const c = cols[siClass(v)]; px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
     }
   } else {
-    const arr = S.arrays[S.layer], lut = buildLut(S.layer);
-    for (let i = 0; i < w * h; i++) {
-      const q = arr[i], o = i * 4;
-      if (!q) { px[o + 3] = 0; continue; }
-      px[o] = lut[q * 3]; px[o + 1] = lut[q * 3 + 1]; px[o + 2] = lut[q * 3 + 2]; px[o + 3] = 255;
+    const arr = S.arrays[S.layer], lut = buildLut(S.layer), idx = validIdx(S.layer);
+    for (let j = 0; j < idx.length; j++) {
+      const i = idx[j], q = arr[i] * 3, o = i * 4;
+      px[o] = lut[q]; px[o + 1] = lut[q + 1]; px[o + 2] = lut[q + 2]; px[o + 3] = 255;
     }
   }
-  S.ctx.putImageData(img, 0, 0);
+  S.ctx.putImageData(S.img, 0, 0);
   const src = S.map && S.map.getSource('grid');
   if (src) { src.play(); S.map.triggerRepaint(); requestAnimationFrame(() => requestAnimationFrame(() => src.pause())); }
 }
 
 /* ---------- tải dữ liệu ---------- */
-async function loadAll() {
-  if (S.loadingP) return S.loadingP;
-  S.loadingP = (async () => {
-    const [grid, cfg, stats] = await Promise.all([getJSON('data/grid.json'), getJSON('data/layers.json'), getJSON('data/stats.json')]);
+// phần nhẹ (khung lưới, thang màu, thống kê ~20 KB) dựng được bảng điều khiển và bảng ngưỡng ở trang Phương pháp
+let metaP = null;
+function loadMeta() {
+  return metaP || (metaP = Promise.all([getJSON('data/grid.json'), getJSON('data/layers.json'), getJSON1('data/stats.json')]).then(([grid, cfg, stats]) => {
     Object.assign(S, { grid, cfg, stats });
     S.weights = { ...cfg.weights_round };
     S.cand = stats.candidates;
+    return S;
+  }).catch(e => { metaP = null; throw e; }));
+}
+// phần nặng: bản đồ nền và lưới SI, chỉ cần khi mở bản đồ
+async function loadAll() {
+  if (S.loadingP) return S.loadingP;
+  S.loadingP = (async () => {
+    const { grid } = await loadMeta();
     const names = ['lang_gieng', 'lanh_tho', 'tinh', 'bien_gioi', 'song', 'ho', 'thanh_pho', 'dai_thien_van', 'nhan'];
     const geo = await Promise.all(names.map(n => getJSON(`data/base/${n}.json`)));
     names.forEach((n, i) => (S.base[n] = geo[i]));
-    S.arrays.SI = await loadBin('SI');
+    await loadLayer('SI');
     // trọng số diện tích theo hàng: ô Mercator 1 km có diện tích thật ∝ cos²(vĩ độ)
     S.rowW = new Float64Array(grid.h);
     for (let r = 0; r < grid.h; r++) {
@@ -126,14 +152,34 @@ async function loadAll() {
     }
     return S;
   })();
+  S.loadingP.catch(() => (S.loadingP = null));
   return S.loadingP;
 }
-let restP = null;
-function loadRest() {
-  if (restP) return restP;
-  const ids = [...KEYS, ...KEYS.map(k => 'D' + k), 'OnDinh', 'PTB'];
-  restP = Promise.all(ids.map(async id => { S.arrays[id] = await loadBin(id); })).then(() => S);
-  return restP;
+// mỗi lớp tải riêng khi cần: xem lớp Mây chỉ tải lớp Mây (~120 KB), không phải cả 14 lớp (~3,6 MB)
+const binP = {};
+function loadLayer(id) {
+  return binP[id] || (binP[id] = loadBin(id).then(a => (S.arrays[id] = a)).catch(e => { delete binP[id]; throw e; }));
+}
+const loadLayers = ids => Promise.all(ids.map(loadLayer)).then(() => S);
+const SCORE_IDS = KEYS.map(k => 'D' + k), POINT_IDS = [...KEYS, ...SCORE_IDS];
+const loadScores = () => loadLayers(SCORE_IDS); // tự đặt trọng số: 6 lớp điểm
+const loadPoint = () => loadLayers(POINT_IDS); // giá trị tại một ô: 6 giá trị gốc và 6 điểm
+const loadRest = () => loadLayers([...POINT_IDS, 'OnDinh', 'PTB']); // bảng giá trị khi bấm bản đồ: thêm hai lớp độ bền
+/* chỉ mục các ô có dữ liệu: chỉ khoảng 12 % trong 3 triệu ô của khung lưới là đất liền, nên tính và vẽ trên
+   danh sách này nhanh hơn chừng 8 lần so với duyệt cả khung */
+const idxCache = {};
+function validIdx(id) {
+  if (idxCache[id]) return idxCache[id];
+  const a = S.arrays[id]; let n = 0;
+  for (let i = 0; i < a.length; i++) if (a[i]) n++;
+  const out = new Uint32Array(n);
+  for (let i = 0, j = 0; i < a.length; i++) if (a[i]) out[j++] = i;
+  return (idxCache[id] = out);
+}
+function scoreIdx() { // ô có đủ cả 6 điểm thành phần: chỉ ở đó SI tự đặt mới tính được
+  if (idxCache._scores) return idxCache._scores;
+  const A = SCORE_IDS.map(id => S.arrays[id]), base = validIdx(SCORE_IDS[0]);
+  return (idxCache._scores = base.filter(i => A.every(a => a[i])));
 }
 
 /* ---------- bản đồ ---------- */
@@ -236,7 +282,21 @@ function provinceAt(lng, lat) {
     const g = f.geometry, polys = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
     for (const p of polys) if (pip([lng, lat], p[0]) && !p.slice(1).some(h => pip([lng, lat], h))) return f.properties.ten_tinh;
   }
-  return null;
+  // Ô nằm sát ranh giới (đường đã giản lược hở vài trăm mét): lấy tỉnh có cạnh gần nhất trong vòng ~3 km
+  const k = Math.cos(lat * Math.PI / 180); let best = 0.03 * 0.03, name = null;
+  for (const f of S.base.tinh.features) {
+    const g = f.geometry, polys = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+    for (const p of polys) {
+      const r = p[0];
+      for (let i = 1; i < r.length; i++) {
+        const ax = (r[i - 1][0] - lng) * k, ay = r[i - 1][1] - lat, bx = (r[i][0] - lng) * k, by = r[i][1] - lat;
+        const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0;
+        const ex = ax + t * dx, ey = ay + t * dy, d = ex * ex + ey * ey;
+        if (d < best) { best = d; name = f.properties.ten_tinh; }
+      }
+    }
+  }
+  return name;
 }
 function siNow(i) {
   if (S.customOn) return S.custom[i] >= 0 ? S.custom[i] : NaN;
@@ -250,7 +310,18 @@ async function onMapClick(e) {
   const cand = S.cand.find(c => c.tinh === prov);
   if (currentTab() === 'uv' && cand) { location.hash = SLUG[cand.ten]; return; }
   if (currentTab() === 'pt') { if (popup) popup.remove(); goPoint(lat, lng); return; }
-  await loadRest();
+  // lần bấm đầu phải tải 14 lớp: mở bảng ngay với SI đã có, điền phần còn lại khi tải xong
+  const ll = `${lat.toFixed(4)},${lng.toFixed(4)}`, act = `<div class="popact"><button type="button" class="btn btn--sm btn--primary" data-open-pt="${ll}">Đêm nay tại đây</button><button type="button" class="btn btn--sm" data-pin-pt="${ll}">Ghim để so sánh</button></div>`;
+  if (popup) popup.remove();
+  const pop = popup = new maplibregl.Popup({ maxWidth: '300px', closeButton: true }).setLngLat(e.lngLat);
+  const si0 = siNow(i), cls0 = siClass(si0);
+  if (!KEYS.every(k => S.arrays[k] && S.arrays['D' + k]) || !S.arrays.PTB || !S.arrays.OnDinh) {
+    pop.setHTML(`<div class="pop" aria-busy="true"><h3>${prov || 'Ngoài ranh giới tỉnh'}</h3><div class="sub">Ô lưới 1 km, khí hậu mùa khô 2015 đến 2025</div>
+      <div class="si"><span>SI <span class="num">${fmt(si0, 2)}</span></span><span class="pill" style="background:${S.cfg.colors[cls0]}">${S.cfg.classes[cls0]}</span></div>
+      <p class="xy">Đang tải 6 giá trị gốc và 6 điểm thành phần…</p>${act}</div>`).addTo(S.map);
+    try { await loadRest(); } catch (err) { if (popup === pop) pop.setHTML(`<div class="pop"><h3>${prov || 'Ngoài ranh giới tỉnh'}</h3><p class="xy">Không tải được các lớp thành phần. Hãy bấm lại.</p>${act}</div>`); return; }
+    if (popup !== pop || !pop.isOpen()) return;
+  }
   const rows = KEYS.map(k => {
     const raw = decode(k, S.arrays[k][i]), sc = decode('D' + k, S.arrays['D' + k][i]);
     const unit = k === 'AnhSang' ? ' ' + lightUnit : '';
@@ -258,15 +329,13 @@ async function onMapClick(e) {
   }).join('');
   const si = siNow(i), cls = siClass(si), col = S.cfg.colors[cls];
   let xy = '';
-  try { const p = proj4('EPSG:4326', VN2000, [lng, lat]); xy = `VN-2000 Lambert: x = ${fmt(p[0] / 1000, 1)} km, y = ${fmt(p[1] / 1000, 1)} km`; } catch (err) { xy = ''; }
+  try { const p = window.proj4('EPSG:4326', VN2000, [lng, lat]); xy = `VN-2000 Lambert: x = ${fmt(p[0] / 1000, 1)} km, y = ${fmt(p[1] / 1000, 1)} km`; } catch (err) { xy = ''; }
   const html = `<div class="pop"><h3>${prov || 'Ngoài ranh giới tỉnh'}</h3><div class="sub">Ô lưới 1 km, khí hậu mùa khô 2015 đến 2025</div>
     <table><tr><td>Tiêu chí</td><td class="n">Giá trị gốc</td><td class="n">Điểm</td></tr>${rows}</table>
     <div class="si"><span>SI ${S.customOn ? '(trọng số của bạn) ' : ''}<span class="num">${fmt(si, 2)}</span></span><span class="pill" style="background:${col}">${S.cfg.classes[cls]}</span></div>
     <div class="xy">Khi trọng số dao động (1 000 lần Monte Carlo): giữ mức gốc ${fmt(decode('OnDinh', S.arrays.OnDinh[i]) * 100, 0)} % số lần; đạt mức Trung bình trở lên ${fmt(decode('PTB', S.arrays.PTB[i]) * 100, 0)} % số lần.</div>
-    <div class="xy">WGS 84: ${fmt(lat, 4)}°B, ${fmt(lng, 4)}°Đ<br>${xy}</div>
-    <div class="popact"><button type="button" class="btn btn--sm btn--primary" data-open-pt="${lat.toFixed(4)},${lng.toFixed(4)}">Đêm nay tại đây</button><button type="button" class="btn btn--sm" data-pin-pt="${lat.toFixed(4)},${lng.toFixed(4)}">Ghim để so sánh</button></div></div>`;
-  if (popup) popup.remove();
-  popup = new maplibregl.Popup({ maxWidth: '300px', closeButton: true }).setLngLat(e.lngLat).setHTML(html).addTo(S.map);
+    <div class="xy">WGS 84: ${fmt(lat, 4)}°B, ${fmt(lng, 4)}°Đ<br>${xy}</div>${act}</div>`;
+  pop.setHTML(html); if (!pop.isOpen()) pop.addTo(S.map);
 }
 
 /* ---------- chú giải và chọn lớp ---------- */
@@ -314,8 +383,11 @@ function setLayer(id) {
   const k = id.replace(/^D/, '');
   $('#lyrdesc').innerHTML = DESC[id] || DESC[KEYS.includes(k) ? k : 'SI'];
   renderLegend();
-  if (id !== 'SI' && !S.arrays[id]) { $('#loading').hidden = false; loadRest().then(() => { $('#loading').hidden = true; paint(); }); }
-  else paint();
+  if (id !== 'SI' && !S.arrays[id]) {
+    const L = $('#loading'); L.textContent = `Đang tải lớp ${layerCfg(id).name.toLowerCase()}…`; L.hidden = false;
+    loadLayer(id).then(() => { if (S.layer === id) { L.hidden = true; paint(); } })
+      .catch(() => { if (S.layer === id) L.textContent = 'Không tải được lớp này. Hãy thử lại.'; setTimeout(() => { if (S.layer === id) L.hidden = true; }, 2500); });
+  } else paint();
 }
 function renderLegend() {
   const L = $('#legend');
@@ -340,7 +412,7 @@ function buildLayerList() {
   $$('[data-layer]').forEach(b => b.addEventListener('click', () => setLayer(b.dataset.layer)));
   $('#opac').addEventListener('input', e => {
     S.opacity = e.target.value / 100; $('#opacv').textContent = e.target.value + ' %';
-    if (S.map && S.map.getLayer('grid')) S.map.setPaintProperty('grid', 'raster-opacity', (S.map.getContainer().classList.contains('map-tonight') && CL.on ? 0.35 : 1) * S.opacity);
+    if (S.map && S.map.getLayer('grid')) S.map.setPaintProperty('grid', 'raster-opacity', gridOpacity());
   });
 }
 
@@ -382,29 +454,30 @@ async function recompute() {
   await loadAll();
   const def = isDefaultW();
   if (def) { S.customOn = false; } else {
-    await loadRest();
+    await loadScores();
     const w = normW(S.weights), n = S.grid.w * S.grid.h;
-    if (!S.custom) S.custom = new Float32Array(n);
-    const A = KEYS.map(k => S.arrays['D' + k]), W = KEYS.map(k => w[k] * 1e-4);
-    const si = S.custom;
-    for (let i = 0; i < n; i++) {
-      let s = 0, ok = true;
-      for (let j = 0; j < 6; j++) { const q = A[j][i]; if (!q) { ok = false; break; } s += W[j] * (q - 1); }
-      si[i] = ok ? s : -1;
+    if (!S.custom) S.custom = new Float32Array(n).fill(-1); // ô thiếu một trong 6 điểm giữ −1
+    const [A0, A1, A2, A3, A4, A5] = SCORE_IDS.map(id => S.arrays[id]), [W0, W1, W2, W3, W4, W5] = KEYS.map(k => w[k] * 1e-4);
+    const si = S.custom, idx = scoreIdx();
+    for (let j = 0; j < idx.length; j++) {
+      const i = idx[j];
+      si[i] = W0 * (A0[i] - 1) + W1 * (A1[i] - 1) + W2 * (A2[i] - 1) + W3 * (A3[i] - 1) + W4 * (A4[i] - 1) + W5 * (A5[i] - 1);
     }
     S.customOn = true;
   }
   areaBar();
   if (S.layer !== 'SI') setLayer('SI'); else { renderLegend(); paint(); }
 }
+let areaDone = false;
+function areaOnce() { if (!areaDone && S.arrays.SI && S.rowW && $('#areabar')) { areaDone = true; areaBar(); } }
 function areaBar() {
-  const { w, h } = S.grid, acc = [0, 0, 0, 0, 0];
-  for (let r = 0; r < h; r++) {
-    const rw = S.rowW[r];
-    for (let c = 0; c < w; c++) {
-      const i = r * w + c; const v = S.customOn ? S.custom[i] : (S.arrays.SI[i] ? (S.arrays.SI[i] - 1) * 1e-4 : -1);
-      if (v >= 0) acc[siClass(v)] += rw;
-    }
+  const w = S.grid.w, acc = [0, 0, 0, 0, 0], rowW = S.rowW, b = S.cfg.breaks;
+  const idx = S.customOn ? scoreIdx() : validIdx('SI'), cu = S.custom, SI = S.arrays.SI;
+  for (let j = 0; j < idx.length; j++) {
+    const i = idx[j], v = S.customOn ? cu[i] : (SI[i] - 1) * 1e-4;
+    if (v < 0) continue;
+    const k = v > b[0] ? v > b[1] ? v > b[2] ? v > b[3] ? 4 : 3 : 2 : 1 : 0; // = siClass(v)
+    acc[k] += rowW[(i / w) | 0];
   }
   const tot = acc.reduce((a, b) => a + b, 0);
   $('#areabar').innerHTML = acc.map((a, k) => { const p = a / tot * 100; return `<div style="flex-basis:${p}%;background:${S.cfg.colors[k]}" title="${S.cfg.classes[k]}: ${fmt(p, 1)} %">${p >= 6 ? fmt(p, 0) : ''}</div>`; }).join('');
@@ -581,12 +654,29 @@ async function fetchFC(c) {
     throw r1.reason;
   }
   const res = { at: Date.now(), fc: r1.value, aq: r2.status === 'fulfilled' ? r2.value : null };
-  fcCache[key] = res; try { localStorage.setItem(key, JSON.stringify(res)); } catch (e) { /* bỏ qua */ }
+  fcCache[key] = res; lsPut(key, res);
   return res;
+}
+/* bộ nhớ đệm dự báo trong trình duyệt: mỗi điểm ~40 KB và chỉ dùng trong 30 phút, nên giữ một sổ ghi thời điểm
+   (fc:idx) và xóa bản cũ hơn 6 giờ; bản ghi của phiên bản trước không có trong sổ cũng xóa. Hết chỗ thì xóa hết. */
+let lsSwept = false;
+function lsPut(key, res) {
+  let idx = {};
+  try {
+    idx = JSON.parse(localStorage.getItem('fc:idx') || '{}') || {};
+    const now = Date.now();
+    for (const [k, t] of Object.entries(idx)) if (!(now - t < 6 * 36e5)) { localStorage.removeItem(k); delete idx[k]; }
+    if (!lsSwept) { lsSwept = true; Object.keys(localStorage).forEach(k => { if (k.startsWith('fc:') && k !== 'fc:idx' && !(k in idx)) localStorage.removeItem(k); }); }
+    localStorage.setItem(key, JSON.stringify(res)); idx[key] = res.at;
+  } catch (e) { // hết chỗ hoặc bị chặn
+    try { Object.keys(localStorage).forEach(k => { if (k.startsWith('fc:')) localStorage.removeItem(k); }); idx = {}; localStorage.setItem(key, JSON.stringify(res)); idx[key] = res.at; } catch (e2) { return; }
+  }
+  try { localStorage.setItem('fc:idx', JSON.stringify(idx)); } catch (e) { /* bỏ qua */ }
 }
 const hhmm = d => new Date(d.getTime() + 7 * 3600e3).toISOString().slice(11, 16);
 const dmy = d => { const s = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${s.slice(8, 10)}/${s.slice(5, 7)}`; };
-async function loadForecast(c, box = $('#fc'), alive = () => S.sel === c) {
+// onDone(E) chạy mỗi khi có dự báo, kể cả sau khi bấm Thử lại; onFail() khi không tải được
+async function loadForecast(c, box = $('#fc'), alive = () => S.sel === c, onDone = null, onFail = null) {
   if (!box) return null;
   const win = nightWindow(c.lat, c.lon);
   box.innerHTML = `<div class="hd"><h3>Dự báo ${win.current ? 'đêm này' : 'đêm nay'}</h3><span class="kind">Dự báo 3 mô hình</span></div>
@@ -597,7 +687,9 @@ async function loadForecast(c, box = $('#fc'), alive = () => S.sel === c) {
     if (!alive()) return null;
     box.innerHTML = `<div class="hd"><h3>Dự báo đêm nay</h3><span class="kind">Dự báo</span></div>
       <div class="err"><span>Chưa tải được dự báo từ Open-Meteo. Bảng tiêu chí ở trên vẫn dùng được.${liveHint()}</span><button type="button" class="btn btn--sm" data-retry>Thử lại</button></div>`;
-    $('[data-retry]', box).onclick = () => loadForecast(c, box, alive); return null;
+    $('[data-retry]', box).onclick = () => loadForecast(c, box, alive, onDone, onFail);
+    if (onFail) onFail();
+    return null;
   }
   if (!alive()) return null;
   const E = evaluate(data.fc, data.aq, c, win); E.data = data;
@@ -631,6 +723,7 @@ async function loadForecast(c, box = $('#fc'), alive = () => S.sel === c) {
     $$('[data-hrs] > div', box).forEach((d, i) => (d.style.animationDelay = i * 45 + 'ms'));
     setTimeout(() => { const v = $('[data-verd]', box); if (v) { v.style.transition = 'opacity .4s'; v.style.opacity = 1; } }, E.hours.length * 45 + 250);
   }
+  if (onDone) onDone(E);
   return E;
 }
 function drawCloudChart(el, E) {
@@ -654,7 +747,7 @@ let liveP = null;
 function loadLive() {
   if (liveP) return liveP;
   const wx = getJSON('data/live/thoi_tiet.json').catch(() => getJSON('data/live/may.json')); // may.json: bản chụp cũ chỉ có mây
-  liveP = Promise.allSettled([wx, getJSON('data/live/dem_nay.json')]).then(([a, b]) => {
+  liveP = Promise.allSettled([wx, getJSON1('data/live/dem_nay.json')]).then(([a, b]) => {
     S.cloud = a.status === 'fulfilled' ? prepWx(a.value) : null;
     S.live = b.status === 'fulfilled' ? b.value : null;
     return S;
@@ -891,22 +984,28 @@ function setWind(on) {
   WD.ctx.clearRect(0, 0, WD.w, WD.h); WD.cv.hidden = !on;
   if (on) { WD.fit(); if (REDUCED) drawWindStatic(); else WD.raf = requestAnimationFrame(windFrame); }
 }
+// lớp SI lùi xuống làm nền khi lớp thời tiết hay ảnh vệ tinh đang hiện, để chúng đọc rõ
+const gridOpacity = () => (S.map && S.map.getContainer().classList.contains('map-tonight') && (CL.on || SAT.on) ? 0.35 : 1) * S.opacity;
+const onTonight = () => currentTab() === 'dn' && !$('#v-app').hidden;
+// bật hoặc tắt mọi thứ của thẻ Đêm nay: lớp thời tiết, hạt gió, ảnh vệ tinh. Tắt cũng dừng mọi vòng chạy,
+// để rời thẻ hay rời trang bản đồ thì không còn hoạt ảnh chạy ngầm
 function showCloud(on) {
   const map = S.map; if (!map) return;
   map.getContainer().classList.toggle('map-tonight', on);
-  // lớp SI lùi xuống làm nền để lớp thời tiết đọc rõ
-  if (map.getLayer('grid')) map.setPaintProperty('grid', 'raster-opacity', (on && CL.on) || SAT.on ? 0.35 * S.opacity : S.opacity);
+  if (map.getLayer('grid')) map.setPaintProperty('grid', 'raster-opacity', gridOpacity());
   if (map.getLayer('cloud')) map.setLayoutProperty('cloud', 'visibility', on && CL.on ? 'visible' : 'none');
   setWind(on && CL.on && CL.wind);
+  satVisible(on && SAT.on);
   if (!on) stopCloud();
 }
 async function openTonight() {
   await loadLive();
-  const ready = () => { initCloud(); $('#cloudbox').hidden = false; showCloud(MAPVIEWS[hashName()] === 'dn'); };
+  const ready = () => { initCloud(); $('#cloudbox').hidden = false; showCloud(onTonight()); };
   if (S.cloud && S.ready) ready();
   else if (S.cloud) document.addEventListener('mapready', ready, { once: true });
-  renderTonight(); showCloud(true);
+  renderTonight(); showCloud(onTonight());
 }
+function leaveMap() { tourOn = false; showCloud(false); }
 
 /* ---------- bay qua 6 điểm ứng viên ---------- */
 let tourOn = false;
@@ -1050,10 +1149,12 @@ const hashName = () => (location.hash || '#ke-chuyen').slice(1).split('?')[0] ||
 const hashQuery = () => new URLSearchParams((location.hash.split('?')[1]) || '');
 function currentTab() { const b = $('.tabs [aria-selected="true"]'); return b ? b.dataset.tab : 'lop'; }
 function setTab(t) {
-  $$('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  $$('.tabs [data-tab]').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }); // một thẻ nhận Tab, mũi tên chuyển thẻ
   ['lop', 'ts', 'uv', 'dn', 'pt'].forEach(k => ($('#pane-' + k).hidden = t !== k));
   if (t === 'dn') openTonight(); else showCloud(false);
   $('#map').classList.toggle('pick', t === 'pt');
+  if (t === 'pt' && popup) popup.remove(); // thẻ Tại điểm thay popup bằng bảng bên phải
+  if (S.map && S.map.getLayer('near-r')) S.map.setLayoutProperty('near-r', 'visibility', t === 'pt' ? 'visible' : 'none');
   const tb = $('#tab-' + t), bar = $('.tabs');
   if (tb && bar && bar.scrollWidth > bar.clientWidth) { const cr = tb.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollLeft += cr.left - br.left - (br.width - cr.width) / 2; }
   if (t === 'pt' && !PT.cur) showEmpty();
@@ -1074,20 +1175,27 @@ function showView(id, nav) {
 async function route() {
   const h = hashName();
   const slugs = Object.values(SLUG);
-  if (h === 'thu-vien') { showView('v-thu-vien', 'thu-vien'); window.scrollTo(0, 0); return; }
-  if (h === 'phuong-phap') { showView('v-phuong-phap', 'phuong-phap'); window.scrollTo(0, 0); return; }
+  if (h === 'thu-vien') { leaveMap(); showView('v-thu-vien', 'thu-vien'); window.scrollTo(0, 0); return; }
+  if (h === 'phuong-phap') { leaveMap(); showView('v-phuong-phap', 'phuong-phap'); window.scrollTo(0, 0); return; }
   if (MAPVIEWS[h] || slugs.includes(h)) {
     showView('v-app', slugs.includes(h) || h === 'diem-ung-vien' ? 'diem-ung-vien' : h === 'dem-nay' ? 'dem-nay' : 'ban-do');
-    await loadAll();
+    const L = $('#loading');
+    if (!S.ready) { L.textContent = 'Đang tải bản đồ và lưới 1 km…'; L.hidden = false; }
+    try { await Promise.all([loadAll(), mapLibs()]); } catch (err) {
+      L.textContent = 'Không tải được bản đồ hoặc dữ liệu lưới. Hãy kiểm tra kết nối rồi tải lại trang.'; L.hidden = false; console.error(err); return;
+    }
+    if (hashName() !== h) return; // người xem đã sang trang khác trong lúc chờ
+    areaOnce();
     initMap(); if (S.map) S.map.resize();
     applyQuery(hashQuery());
     if (slugs.includes(h)) { selectCand(h); return; }
     setTab(MAPVIEWS[h]);
     if (h !== 'diem-ung-vien') clearSel();
-    if (h === 'trong-so') loadRest();
+    if (h === 'trong-so') loadScores().catch(() => {});
     if (h === 'tai-diem') openPointFromQuery(hashQuery());
     return;
   }
+  leaveMap();
   showView('v-ke-chuyen', 'ke-chuyen');
 }
 
@@ -1097,7 +1205,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // câu chuyện: chọn yếu tố
   $$('.strip6 button').forEach(b => b.addEventListener('click', () => {
     $$('.strip6 button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    const f = FIG[b.dataset.fig]; const im = $('#fig6'); im.src = `maps/xem/${b.dataset.fig}.jpg`; if (f) { if (f.w) { im.width = f.w; im.height = f.h; } $('#fig6cap').textContent = f.chu_thich; }
+    const f = FIG[b.dataset.fig], id = b.dataset.fig, im = $('#fig6'); im.srcset = `maps/xem/nho/${id}.jpg 720w, maps/xem/${id}.jpg 1600w`; im.src = `maps/xem/${id}.jpg`; im.dataset.fig = id; if (f) { if (f.w) { im.width = f.w; im.height = f.h; } $('#fig6cap').textContent = f.chu_thich; }
   }));
   document.addEventListener('click', e => { const a = e.target.closest('[data-goto]'); if (a) { setTimeout(() => setLayer(a.dataset.goto), 50); } });
   // phím mũi tên, Home, End chuyển giữa các thẻ (theo mẫu tab của WAI-ARIA)
@@ -1110,24 +1218,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     const t = b.dataset.tab; const target = t === 'lop' ? 'ban-do' : t === 'ts' ? 'trong-so' : t === 'dn' ? 'dem-nay' : t === 'pt' ? ptHash() : (S.sel ? SLUG[S.sel.ten] : 'diem-ung-vien');
     if (location.hash !== '#' + target) location.hash = target; else setTab(t);
   }));
-  try { proj4.defs('VN2000', VN2000); } catch (e) { /* proj4 chưa tải */ }
   window.addEventListener('hashchange', route);
   loadFigs().catch(err => console.error(err));
   revealOnScroll();
   initStory();
   initPoint(); liveChip();
-  // trang chủ, thư viện, phương pháp: hiện ngay, tải lưới 1 km sau khi trang đã tải xong để ảnh mở đầu không phải chờ
-  const h0 = hashName();
-  if (!(MAPVIEWS[h0] || Object.values(SLUG).includes(h0))) { route(); await new Promise(r => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true }))); }
+  // trang chủ, thư viện, phương pháp hiện ngay. Thư viện bản đồ (~800 KB) và lưới 1 km tải sau: lúc trình duyệt rảnh,
+  // hoặc ngay khi người xem rê chuột, chạm hay đặt tiêu điểm vào một liên kết tới bản đồ; khi bật tiết kiệm dữ liệu
+  // thì chờ tới lúc mở bản đồ mới tải
+  const h0 = hashName(), mapFirst = !!(MAPVIEWS[h0] || Object.values(SLUG).includes(h0));
+  if (!mapFirst) route();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel && !$('#v-app').hidden) unselect(); });
   $('#tourbtn').addEventListener('click', runTour);
   try {
-    await loadAll();
+    await loadMeta();
     buildLayerList(); buildWeights(); buildCands(); buildThr();
-    setLayer('SI'); areaBar();
+    setLayer('SI');
   } catch (err) {
     $('#loading').textContent = 'Không tải được dữ liệu bản đồ. Hãy tải lại trang.';
-    console.error(err);
+    console.error(err); return;
   }
-  route();
+  const warm = () => { mapLibs().catch(() => {}); loadAll().then(areaOnce).catch(() => {}); };
+  if (mapFirst) { warm(); route(); return; }
+  const isMapLink = a => { const h = (a.getAttribute('href') || '').slice(1).split('?')[0]; return MAPVIEWS[h] || Object.values(SLUG).includes(h); };
+  const intent = e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && isMapLink(a)) warm(); };
+  ['pointerover', 'focusin', 'touchstart'].forEach(t => document.addEventListener(t, intent, { passive: true }));
+  const net = navigator.connection || {};
+  if (!net.saveData && !/(^|-)2g$/.test(net.effectiveType || '')) {
+    await new Promise(r => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true })));
+    (window.requestIdleCallback || (f => setTimeout(f, 1200)))(warm, { timeout: 4000 });
+  }
 });

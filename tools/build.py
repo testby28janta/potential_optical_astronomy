@@ -3,7 +3,7 @@
     python3 tools/build.py                       # ghi index.html cho GitHub Pages
     python3 tools/build.py --fragment out.html   # thêm bản không có <html>/<head> (dùng cho Claude Artifact)
 """
-import argparse
+import argparse, json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,10 +31,12 @@ OWN = f"{head_css}{rd('tokens.css')}\n{rd('base.css')}\n{body_css}"
 MAPLIBRE_LINK = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">'
 STYLE = f"{MAPLIBRE_LINK}\n<style>\n{OWN}\n</style>"
 STYLE_FRAG = f"<style>\n{rd('vendor/maplibre-gl.css')}\n</style>\n<style>\n{OWN}\n</style>"
-SCRIPTS = '''<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
-<script>\n''' + rd('app.js') + '\n' + rd('diem.js') + '\n</script>'
+# MapLibre (~800 KB) và proj4 chỉ cần khi mở bản đồ: app.js nạp chúng theo LIBS lúc cần (hoặc lúc rảnh),
+# để trang chủ, thư viện, phương pháp không phải chờ. SunCalc nhỏ và dùng ngay ở trang chủ nên nạp sẵn.
+LIBS = {'maplibre': 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js',
+        'proj4': 'https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js'}
+SCRIPTS = '''<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script>\n''' + f'const LIBS = {json.dumps(LIBS)};\n' + rd('app.js') + '\n' + rd('diem.js') + '\n</script>'
 BODY = rd('body.html')
 
 full = f'''<!doctype html>

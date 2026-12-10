@@ -10,6 +10,10 @@ tiềm năng quan sát thiên văn quang học Việt Nam độ phân giải 1km
 - **Độ bền khi trọng số thay đổi**: hai lớp từ 1 000 lần Monte Carlo (tỷ lệ lần giữ mức gốc, xác suất đạt mức Trung bình trở lên, SI ≥ 0,4); tạo bằng `tools/sens.py`.
 - **Tự đặt trọng số**: 6 thanh trượt, SI tính lại trên toàn lưới trong trình duyệt; xếp hạng 6 điểm ứng viên và diện tích theo mức (hiệu chỉnh theo vĩ độ).
 - **Điểm ứng viên**: 6 tỉnh, bảng tiêu chí khí hậu, dự báo đêm nay từ ba mô hình ECMWF, GFS, ICON (Open-Meteo) và đánh giá có hợp quan sát không. Đường link giữ tỉnh đang chọn, ví dụ `#lao-cai`, `#lam-dong`.
+- **Tại điểm** (`#tai-diem?p=<vĩ độ>,<kinh độ>`): một ô 1 km bất kỳ (bấm vào bản đồ hoặc nút "Tìm nơi tối gần tôi"):
+  - SI và 6 tiêu chí của ô, triển vọng 3 đêm tới, biểu đồ bầu trời đêm (độ cao Mặt Trăng, giờ tối thiên văn) và dự báo theo giờ;
+  - **Nơi tối và trong hơn gần đây**: tối đa 5 ô có SI cao hơn trong bán kính 50, 100 hoặc 200 km, cách nhau đủ xa, kèm khoảng cách, hướng, độ cao, tần suất mây và dự báo đêm nay ở từng nơi; vòng bán kính và số thứ tự hiện trên bản đồ;
+  - **Lịch trăng 30 đêm**: lưới theo tuần, mỗi ô ghi số giờ tối hẳn và không trăng của đêm đó (SunCalc), kèm đêm trăng mới, trăng tròn, chuỗi đêm tối nhất và đêm cuối tuần tối nhất; bấm một đêm để vẽ lại biểu đồ bầu trời.
 - **Thư viện**: các bản đồ in của tiểu luận theo QCVN 80:2024 (PNG 300 dpi, PDF), liệt kê trong `data/figures.json`.
 - **Phương pháp**: nguồn dữ liệu, ngưỡng, trọng số, quy tắc dự báo, hạn chế.
 
@@ -20,6 +24,14 @@ tiềm năng quan sát thiên văn quang học Việt Nam độ phân giải 1km
 - Khung dự báo của từng điểm vẫn gọi Open-Meteo trực tiếp từ trình duyệt; khi không gọi được thì dùng bản chụp.
 - Hiệu ứng: bay qua 6 điểm ứng viên (tab Điểm ứng viên), các chương trong phần Câu chuyện hiện dần khi cuộn. Mọi chuyển động tắt khi hệ điều hành bật "giảm chuyển động".
 - GitHub tạm dừng lịch chạy định kỳ nếu repo không có hoạt động trong 60 ngày; khi đó vào tab Actions bấm bật lại hoặc chạy tay (Run workflow).
+
+## Tải trang
+
+- Trang chủ chỉ tải phần chữ, ảnh và SunCalc. MapLibre, proj4, bản đồ nền và lớp SI được tải sẵn lúc trình duyệt rảnh (bỏ qua khi bật tiết kiệm dữ liệu hoặc mạng 2G), hoặc ngay khi rê chuột, chạm vào đường link sang bản đồ.
+- Mỗi lớp lưới chỉ tải khi được chọn; 6 lớp điểm tải khi mở thẻ Trọng số, các lớp còn lại khi bấm vào một ô.
+- Tính lại SI và vẽ lưới chỉ duyệt ô có dữ liệu (khoảng 12 % lưới).
+- Dự báo Open-Meteo từng điểm được nhớ 30 phút trong `localStorage`; bản cũ hơn 6 giờ tự xóa.
+- Hoạt ảnh gió, mây và ảnh vệ tinh dừng khi rời thẻ Đêm nay hoặc khi tab trình duyệt bị ẩn.
 
 ## Cấu trúc
 
@@ -49,7 +61,7 @@ Các bước cần Python 3 với Pillow; bước dữ liệu cần thêm NumPy 
 
 ## Dữ liệu
 
-`data/*.png` là lưới uint16 trên EPSG:3857, ô 1 km, gói vào PNG RGB (R = byte cao, G = byte thấp; 0 = không có dữ liệu); cách giải mã ghi trong `data/layers.json`.
+`data/*.png` là lưới uint16 trên EPSG:3857, ô 1 km, gói vào PNG RGB (R = byte cao, G = byte thấp; 0 = không có dữ liệu); cách giải mã ghi trong `data/layers.json`. Nếu có `pyoxipng` (`pip install pyoxipng`), `tools/prep_web.py` nén lại các PNG này không mất dữ liệu (nhẹ hơn khoảng 8 %).
 Bản đồ nền trong `data/base/*.json` (GeoJSON) dựng từ dữ liệu nền của tiểu luận, thể hiện quần đảo Hoàng Sa và Trường Sa.
 Số liệu diện tích trong `data/stats.json` và `data/sensitivity.json` tính trên lưới VN-2000 1 km².
 
