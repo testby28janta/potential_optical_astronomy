@@ -164,6 +164,8 @@ for name, lyr, simp, where in BASE:
     if simp:
         cmd += ['-simplify', str(simp)]
 
+    if lyr == 'nuoc_lang_gieng':
+        cmd += ['-select', 'ADM0_A3,ten']  # bỏ trường bo_bien (WKT dài), bờ biển đi riêng vào bo_bien.json
     if lyr == 'song':
         cmd += ['-clipsrc', '-1000000', '0', '1300000', '2600000']
     subprocess.run(cmd, check=True)
@@ -183,6 +185,9 @@ for name, lyr, simp, where in BASE:
                 raise SystemExit(f"{name}: mất toàn bộ đa giác của {f['properties']}")
         json.dump(gj, open(dst, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(name, os.path.getsize(dst) // 1024, 'KB')
+
+from coast_web import write_coast
+print('bo_bien', write_coast(GP, f'{OUT}/base/bo_bien.json', VN2000), 'đoạn')
 
 # thống kê theo tỉnh trên lưới VN-2000 (gán ô theo tâm ô)
 ref = gdal.Open(f'{P}/du_lieu/FAHP_MuaKho.tif')

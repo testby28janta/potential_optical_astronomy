@@ -30,7 +30,7 @@
   --color-bad: oklch(70% 0.12 40); --color-bad-bg: oklch(27% 0.05 40);
   --color-series-1: oklch(76% 0.09 235); --color-series-2: oklch(80% 0.07 60); --color-series-3: oklch(78% 0.08 155);
   --map-sea: #0c1321; --map-land: #1c2331; --map-land-line: #2a3242; --map-nodata: #3a4253; --map-lake: #15233a;
-  --map-river: #3e6590; --map-prov: #9aa3b8; --map-vn-line: #c3c7d2; --map-border: #ece4d4; --map-dim: #04070d; --map-sel: #f0b45a; --map-cloud: #e6ebf2;
+  --map-river: #3e6590; --map-prov: #9aa3b8; --map-vn-line: #c3c7d2; --map-coast: #4f94d4; --map-border: #ece4d4; --map-dim: #04070d; --map-sel: #f0b45a; --map-cloud: #e6ebf2;
   --map-label: oklch(84% 0.014 85); --map-label-soft: oklch(66% 0.02 255); --map-sea-label: oklch(62% 0.05 245); --map-halo: oklch(13.2% 0.022 258);
   --star-fill: oklch(82% 0.11 72); --star-edge: oklch(30% 0.06 60);
   --nav-h: 72px; --horizon-h: clamp(190px, 30svh, 300px);

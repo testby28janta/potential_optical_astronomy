@@ -140,7 +140,7 @@ async function loadAll() {
   if (S.loadingP) return S.loadingP;
   S.loadingP = (async () => {
     const { grid } = await loadMeta();
-    const names = ['lang_gieng', 'lanh_tho', 'tinh', 'bien_gioi', 'song', 'ho', 'thanh_pho', 'dai_thien_van', 'nhan'];
+    const names = ['lang_gieng', 'lanh_tho', 'tinh', 'bien_gioi', 'bo_bien', 'song', 'ho', 'thanh_pho', 'dai_thien_van', 'nhan'];
     const geo = await Promise.all(names.map(n => getJSON(`data/base/${n}.json`)));
     names.forEach((n, i) => (S.base[n] = geo[i]));
     await loadLayer('SI');
@@ -206,6 +206,7 @@ function initMap() {
     map.addSource('vn', { type: 'geojson', data: B.lanh_tho });
     map.addSource('tinh', { type: 'geojson', data: B.tinh, promoteId: 'ten_tinh' });
     map.addSource('bg2', { type: 'geojson', data: B.bien_gioi });
+    map.addSource('coast', { type: 'geojson', data: B.bo_bien });
     map.addSource('song', { type: 'geojson', data: B.song });
     map.addSource('ho', { type: 'geojson', data: B.ho });
     map.addSource('grid', { type: 'canvas', canvas: S.canvas, coordinates: g.corners, animate: false });
@@ -218,6 +219,8 @@ function initMap() {
     map.addLayer({ id: 'tinh-dim', type: 'fill', source: 'tinh', paint: { 'fill-color': TK('--map-dim'), 'fill-opacity': ['case', ['boolean', ['feature-state', 'dim'], false], 0.38, 0], 'fill-opacity-transition': { duration: REDUCED ? 0 : 700 } } });
     map.addLayer({ id: 'tinh-l', type: 'line', source: 'tinh', paint: { 'line-color': TK('--map-prov'), 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 8, 0.9], 'line-opacity': 0.35 } });
     map.addLayer({ id: 'vn-l', type: 'line', source: 'vn', paint: { 'line-color': TK('--map-vn-line'), 'line-width': 0.6 } });
+    // bờ biển và đảo: màu biển, tách khỏi màu ranh giới trên đất liền
+    map.addLayer({ id: 'coast', type: 'line', source: 'coast', paint: { 'line-color': TK('--map-coast'), 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.9, 8, 1.6] } });
     map.addLayer({ id: 'bg2', type: 'line', source: 'bg2', paint: { 'line-color': TK('--map-border'), 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.3, 8, 2.4], 'line-dasharray': [3, 1.2] } });
     map.addLayer({ id: 'tinh-sel', type: 'line', source: 'tinh', filter: ['==', ['get', 'ten_tinh'], ''], paint: { 'line-color': TK('--map-sel'), 'line-width': 3 } });
     addLabels();
