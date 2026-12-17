@@ -12,7 +12,7 @@ tiềm năng quan sát thiên văn quang học Việt Nam độ phân giải 1km
 - **Điểm ứng viên**: 6 tỉnh, bảng tiêu chí khí hậu, dự báo đêm nay từ ba mô hình ECMWF, GFS, ICON (Open-Meteo) và đánh giá có hợp quan sát không. Đường link giữ tỉnh đang chọn, ví dụ `#lao-cai`, `#lam-dong`.
 - **Dự báo** (thẻ trên trang Bản đồ, `#tai-diem?p=<vĩ độ>,<kinh độ>`): một ô 1 km bất kỳ (bấm vào bản đồ hoặc nút "Tìm nơi tối gần tôi"):
   - SI và 6 tiêu chí của ô, triển vọng 3 đêm tới, biểu đồ bầu trời đêm (độ cao Mặt Trăng, giờ tối thiên văn) và dự báo theo giờ;
-  - **Nơi tối và trong hơn gần đây**: tối đa 5 ô có SI cao hơn trong bán kính 50, 100 hoặc 200 km, cách nhau đủ xa, kèm khoảng cách, hướng, độ cao, tần suất mây và dự báo đêm nay ở từng nơi; vòng bán kính và số thứ tự hiện trên bản đồ;
+  - **Nơi tối và trong hơn gần đây**: tối đa 5 ô có SI cao hơn trong bán kính 50, 100 hoặc 200 km, cách nhau đủ xa, kèm khoảng cách, hướng, độ cao, tỉ lệ che phủ mây và dự báo đêm nay ở từng nơi; vòng bán kính và số thứ tự hiện trên bản đồ;
   - **Lịch trăng 30 đêm**: lưới theo tuần, mỗi ô ghi số giờ tối hẳn và không trăng của đêm đó (SunCalc), kèm đêm trăng mới, trăng tròn, chuỗi đêm tối nhất và đêm cuối tuần tối nhất; bấm một đêm để vẽ lại biểu đồ bầu trời. Đêm cực đại mưa sao băng có vạch màu hổ phách.
   - **Mưa sao băng sắp tới**: 4 trận chính kế tiếp trong danh mục IMO (Song Tử, Anh Tiên, Mục Phu…), ngày cực đại tính từ kinh độ Mặt Trời, ZHR, độ sáng trăng, độ cao radiant tại điểm đang xem và số giờ trời tối, không trăng, radiant trên 25°.
 - **Thư viện**: các bản đồ in của tiểu luận theo QCVN 80:2024 (PNG 300 dpi, PDF), liệt kê trong `data/figures.json`.

@@ -10,18 +10,18 @@
    "chu_thich": "Bản đồ khu vực nghiên cứu",
    "w": 1600,
    "h": 1945,
-   "v": "c9ef102b"
+   "v": "988e3bde"
   },
   {
    "id": "hinh-4-1-may",
    "so": "4.1",
    "nguon": "H4_May",
-   "ten": "Bản đồ tần suất mây mùa khô",
+   "ten": "Bản đồ tỉ lệ che phủ mây mùa khô",
    "mo_ta": "Giá trị gốc và điểm phù hợp; 1:19 000 000, khung phụ hai quần đảo",
-   "chu_thich": "Bản đồ tần suất mây mùa khô",
+   "chu_thich": "Bản đồ tỉ lệ che phủ mây mùa khô",
    "w": 1600,
    "h": 1432,
-   "v": "38308cbc"
+   "v": "1f5a84c1"
   },
   {
    "id": "hinh-4-2-do-cao",
@@ -32,7 +32,7 @@
    "chu_thich": "Bản đồ độ cao địa hình",
    "w": 1600,
    "h": 1492,
-   "v": "e54272d7"
+   "v": "b056ecad"
   },
   {
    "id": "hinh-4-3-seeing",
@@ -87,7 +87,7 @@
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học Việt Nam",
    "w": 1600,
    "h": 1610,
-   "v": "51295111"
+   "v": "3603a234"
   },
   {
    "id": "hinh-4-8-mien-bac",
@@ -98,7 +98,7 @@
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Bắc",
    "w": 1600,
    "h": 1610,
-   "v": "145fc02e"
+   "v": "f8dada31"
   },
   {
    "id": "hinh-4-9-mien-trung",
@@ -109,7 +109,7 @@
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Trung",
    "w": 1600,
    "h": 2278,
-   "v": "0b050e89"
+   "v": "3b9121df"
   },
   {
    "id": "hinh-4-10-mien-nam",
@@ -120,7 +120,7 @@
    "chu_thich": "Bản đồ tiềm năng quan sát thiên văn quang học miền Nam",
    "w": 1600,
    "h": 1122,
-   "v": "11226059"
+   "v": "6a40f4f1"
   },
   {
    "id": "hinh-4-13-do-ben",
@@ -131,7 +131,7 @@
    "chu_thich": "Bản đồ độ ổn định của kết quả khi trọng số thay đổi",
    "w": 1600,
    "h": 1180,
-   "v": "9aed43d0"
+   "v": "51cc0045"
   }
  ]
 }

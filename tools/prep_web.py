@@ -30,7 +30,7 @@ TOWGS = '-191.90441429,-39.30318279,-111.45032835,0.00928836,-0.01975479,0.00427
 VN2000 = f'+proj=lcc +lat_0=4 +lon_0=108 +lat_1=11 +lat_2=21 +x_0=0 +y_0=0 +ellps=WGS84 +towgs84={TOWGS} +units=m +no_defs'
 
 RAW = [  # id, tệp, tên, đơn vị, offset, scale, qml
-    ('May', 'May_MuaKho.tif', 'Tần suất mây ban đêm', '%', 0, 0.001, '01_May.qml'),
+    ('May', 'May_MuaKho.tif', 'Tỉ lệ che phủ mây ban đêm', '%', 0, 0.001, '01_May.qml'),
     ('DoCao', 'DoCao.tif', 'Độ cao địa hình', 'm', -20, 1, '02_DoCao.qml'),
     ('Seeing', 'Seeing_MuaKho.tif', 'Seeing thiên văn (mô hình)', '″', 2, 0.0001, '03_Seeing.qml'),
     ('PWV', 'PWV_MuaKho.tif', 'Lượng hơi nước khả giáng (PWV)', 'mm', 0, 0.01, '04_PWV.qml'),
